@@ -1,0 +1,190 @@
+name: CSS batch browser parity
+
+on:
+  push:
+    branches:
+      - migration/css-cp02d-native-batch
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - name: Install frozen frontend
+        run: bun install --frozen-lockfile
+      - name: Audit baseline callers
+        run: |
+          git grep -n -E '<(Checkbox|Switch|Avatar(Image|Fallback)?|Spinner|Alert(Title|Description)?|Breadcrumb(List|Item|Link|Page|Separator|Ellipsis)?|Collapsible(Trigger|Content)?|Table(Header|Body|Footer|Row|Head|Cell|Caption)?|Tabs(List|Trigger|Content)?|ScrollArea|ScrollBar)([[:space:]]|>|/|$)' aadbff09cc9cd1c91c4e6d26b82c3e92e3c92166 -- src
+      - name: Install isolated Chromium test tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/css-browser"
+          cd "$RUNNER_TEMP/css-browser"
+          printf '{"name":"css-browser-parity","private":true,"type":"module"}\n' > package.json
+          bun add --exact playwright@1.56.1
+          bun run playwright install --with-deps chromium
+      - name: Compare baseline and candidate in Chromium
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/css-baseline"
+          git worktree add --detach "$baseline" aadbff09cc9cd1c91c4e6d26b82c3e92e3c92166
+          (cd "$baseline" && bun install --frozen-lockfile)
+          mkdir -p "$RUNNER_TEMP/css-evidence"
+          cat > css-parity-fixture.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/__css_parity_fixture__.tsx"></script></body></html>
+          HTML
+          cat > src/__css_parity_fixture__.tsx <<'TSX'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import "./index.css";
+          import { Checkbox } from "./components/ui/checkbox";
+          import { Switch } from "./components/ui/switch";
+          import { Avatar, AvatarImage, AvatarFallback } from "./components/ui/avatar";
+          import { Spinner } from "./components/ui/spinner";
+          import { Alert, AlertTitle, AlertDescription } from "./components/ui/alert";
+          import { Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis } from "./components/ui/breadcrumb";
+          import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "./components/ui/collapsible";
+          import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell, TableCaption } from "./components/ui/table";
+          import { Tabs, TabsList, TabsTrigger, TabsContent } from "./components/ui/tabs";
+          import { ScrollArea, ScrollBar } from "./components/ui/scroll-area";
+          document.documentElement.classList.toggle("dark", new URLSearchParams(location.search).get("theme") === "dark");
+          const Icon=()=> <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>;
+          createRoot(document.getElementById("root")!).render(
+            <main style={{padding:16,maxWidth:560,display:"grid",gap:12}}>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <Checkbox id="check" aria-label="Check"/>
+                <Checkbox id="checked" defaultChecked aria-label="Checked"/>
+                <Checkbox id="mixed" checked="indeterminate" aria-label="Mixed"/>
+                <Checkbox id="check-disabled" disabled aria-label="Disabled"/>
+                <Checkbox id="check-invalid" aria-invalid="true" aria-label="Invalid"/>
+                <Checkbox id="check-override" className="size-6" aria-label="Custom"/>
+                <Switch id="switch" aria-label="Switch"/>
+                <Switch id="switch-on" defaultChecked aria-label="On"/>
+                <Switch id="switch-disabled" disabled aria-label="Disabled switch"/>
+              </div>
+              <div style={{display:"flex",gap:8}}>
+                <Avatar id="avatar"><AvatarFallback>KM</AvatarFallback></Avatar>
+                <Avatar id="avatar-large" className="size-12"><AvatarFallback>AB</AvatarFallback></Avatar>
+                <Avatar id="avatar-image"><AvatarImage alt="Guest" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Crect width='32' height='32' fill='blue'/%3E%3C/svg%3E"/><AvatarFallback>G</AvatarFallback></Avatar>
+                <Spinner id="spinner"/><Spinner id="spinner-large" className="size-6"/>
+              </div>
+              <Alert id="alert"><Icon/><AlertTitle id="alert-title">Notice</AlertTitle><AlertDescription id="alert-description"><p>Details</p></AlertDescription></Alert>
+              <Alert id="alert-error" variant="destructive"><AlertTitle>Failure</AlertTitle><AlertDescription id="alert-error-description">Try again</AlertDescription></Alert>
+              <Breadcrumb><BreadcrumbList id="crumb-list"><BreadcrumbItem id="crumb-item"><BreadcrumbLink id="crumb-link" href="#home">Home</BreadcrumbLink></BreadcrumbItem><BreadcrumbSeparator id="crumb-separator"/><BreadcrumbItem><BreadcrumbEllipsis id="crumb-ellipsis"/></BreadcrumbItem><BreadcrumbItem><BreadcrumbPage id="crumb-page">Rooms</BreadcrumbPage></BreadcrumbItem></BreadcrumbList></Breadcrumb>
+              <Collapsible id="collapse"><CollapsibleTrigger id="collapse-trigger">Toggle details</CollapsibleTrigger><CollapsibleContent id="collapse-content">Details</CollapsibleContent></Collapsible>
+              <Table id="table"><TableHeader id="table-header"><TableRow><TableHead id="table-head"><Checkbox aria-label="Select all"/></TableHead><TableHead>Room</TableHead></TableRow></TableHeader><TableBody id="table-body"><TableRow id="table-row"><TableCell id="table-cell"><Checkbox aria-label="Select room"/></TableCell><TableCell>Deluxe</TableCell></TableRow><TableRow id="table-selected" data-state="selected"><TableCell>2</TableCell><TableCell>Suite</TableCell></TableRow></TableBody><TableFooter id="table-footer"><TableRow><TableCell colSpan={2}>Total</TableCell></TableRow></TableFooter><TableCaption id="table-caption">Rooms</TableCaption></Table>
+              <Tabs id="tabs" defaultValue="one"><TabsList id="tabs-list"><TabsTrigger id="tab-one" value="one"><Icon/>One</TabsTrigger><TabsTrigger id="tab-two" value="two">Two</TabsTrigger><TabsTrigger id="tab-disabled" disabled value="three">Three</TabsTrigger></TabsList><TabsContent id="tab-content" value="one">First</TabsContent><TabsContent id="tab-content-two" value="two">Second</TabsContent></Tabs>
+              <ScrollArea id="scroll" type="always" className="h-24 w-48 rounded-md"><div style={{height:240,width:350}}>Scrollable content</div><ScrollBar orientation="horizontal"/></ScrollArea>
+            </main>
+          );
+          TSX
+          cp css-parity-fixture.html "$baseline/"
+          cp src/__css_parity_fixture__.tsx "$baseline/src/"
+          (cd "$baseline" && bun run vp dev --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/css-evidence/baseline-server.log" 2>&1) &
+          basepid=$!
+          bun run vp dev --host 127.0.0.1 --port 4174 --strictPort > "$RUNNER_TEMP/css-evidence/candidate-server.log" 2>&1 &
+          candpid=$!
+          trap 'kill "$basepid" "$candpid" 2>/dev/null || true; rm -f css-parity-fixture.html src/__css_parity_fixture__.tsx' EXIT
+          for port in 4173 4174; do
+            for i in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null
+          done
+          cat > "$RUNNER_TEMP/css-browser/compare.mjs" <<'JS'
+          import { chromium } from "playwright";
+          import assert from "node:assert/strict";
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          const dir=path.join(process.env.RUNNER_TEMP,"css-evidence");
+          const browser=await chromium.launch({headless:true});
+          const ids=["check","checked","mixed","check-disabled","check-invalid","check-override","switch","switch-on","switch-disabled","avatar","avatar-large","avatar-image","spinner","spinner-large","alert","alert-title","alert-description","alert-error","alert-error-description","crumb-list","crumb-item","crumb-link","crumb-separator","crumb-ellipsis","crumb-page","collapse","collapse-trigger","table","table-header","table-body","table-head","table-row","table-cell","table-selected","table-footer","table-caption","tabs","tabs-list","tab-one","tab-two","tab-disabled","tab-content","scroll"];
+          const props=["display","position","width","height","minHeight","flexShrink","flexDirection","alignItems","justifyContent","justifyItems","gap","overflow","overflowWrap","borderRadius","borderTopColor","borderTopWidth","borderBottomWidth","borderLeftWidth","paddingTop","paddingRight","paddingBottom","paddingLeft","fontSize","fontWeight","lineHeight","color","backgroundColor","opacity","cursor","pointerEvents","boxShadow","translate","gridTemplateColumns","gridColumnStart","verticalAlign","captionSide","whiteSpace","animationDuration","animationTimingFunction","animationIterationCount"];
+          const visibleShadow=value=>value.split(/,(?![^()]*\))/).map(x=>x.trim()).filter(x=>!(/rgba\(0, 0, 0, 0\)|transparent/.test(x)&&/0px 0px 0px(?: 0px)?$/.test(x))).join(", ")||"none";
+          async function read(loc){
+            const d=await loc.evaluate((e,props)=>{
+              const s=getComputedStyle(e);const o=Object.fromEntries(props.map(p=>[p,s[p]]));
+              o.animationActive=s.animationName!=="none";
+              return o;
+            },props);
+            d.boxShadow=visibleShadow(d.boxShadow);return d;
+          }
+          const report=[];
+          async function measure(port,theme,width,name){
+            const page=await browser.newPage({viewport:{width,height:1200}});
+            const errors=[];page.on("pageerror",e=>errors.push(e.message));
+            page.on("console",m=>{if(m.type()==="error")console.error("Browser console",port,m.text());});
+            await page.goto("http://127.0.0.1:"+port+"/css-parity-fixture.html?theme="+theme);
+            await page.locator("#scroll [data-slot=scroll-area-thumb]").first().waitFor({timeout:20000});
+            await page.locator("#avatar-image img").waitFor();
+            await page.evaluate(()=>document.fonts.ready);
+            const normal={},interactions={};
+            for(const id of ids)normal[id]=await read(page.locator("#"+id));
+            for(const [id,selector] of [["check-indicator","#checked [data-slot=checkbox-indicator]"],["check-icon","#checked svg"],["mixed-indicator","#mixed [data-slot=checkbox-indicator]"],["switch-thumb","#switch [data-slot=switch-thumb]"],["switch-on-thumb","#switch-on [data-slot=switch-thumb]"],["avatar-fallback","#avatar [data-slot=avatar-fallback]"],["avatar-img","#avatar-image img"],["alert-icon","#alert svg"],["alert-paragraph","#alert-description p"],["crumb-icon","#crumb-separator svg"],["crumb-more","#crumb-ellipsis svg"],["scroll-viewport","#scroll [data-slot=scroll-area-viewport]"],["scroll-vertical","#scroll [data-orientation=vertical]"],["scroll-horizontal","#scroll [data-orientation=horizontal]"],["scroll-thumb","#scroll [data-slot=scroll-area-thumb]"]])normal[id]=await read(page.locator(selector).first());
+            await page.locator("#check").focus();
+            await page.keyboard.press("Space");
+            assert.equal(await page.locator("#check").getAttribute("aria-checked"),"true");
+            await page.waitForTimeout(200);interactions.check=await read(page.locator("#check"));
+            await page.locator("#switch").focus();await page.keyboard.press("Space");
+            assert.equal(await page.locator("#switch").getAttribute("aria-checked"),"true");
+            await page.waitForTimeout(200);interactions.switch=await read(page.locator("#switch"));interactions.thumb=await read(page.locator("#switch [data-slot=switch-thumb]"));
+            await page.locator("#crumb-link").hover();await page.waitForTimeout(180);interactions.crumb=await read(page.locator("#crumb-link"));
+            await page.locator("#collapse-trigger").click();await page.locator("#collapse-content").waitFor();
+            assert.equal(await page.locator("#collapse-trigger").getAttribute("aria-expanded"),"true");
+            interactions.collapse=await read(page.locator("#collapse-content"));
+            await page.locator("#collapse-trigger").click();
+            assert.equal(await page.locator("#collapse-trigger").getAttribute("aria-expanded"),"false");
+            await page.locator("#table-row").hover();await page.waitForTimeout(180);interactions.row=await read(page.locator("#table-row"));
+            await page.locator("#tab-one").focus();await page.keyboard.press("ArrowRight");
+            await page.locator("#tab-content-two").waitFor();assert.equal(await page.locator("#tab-two").getAttribute("aria-selected"),"true");
+            await page.waitForTimeout(180);interactions.tab=await read(page.locator("#tab-two"));interactions.panel=await read(page.locator("#tab-content-two"));
+            const viewport=page.locator("#scroll [data-slot=scroll-area-viewport]");
+            await viewport.evaluate(e=>{e.scrollTop=100;e.scrollLeft=50;});
+            assert.ok(await viewport.evaluate(e=>e.scrollTop>0&&e.scrollLeft>0));
+            await page.emulateMedia({reducedMotion:"reduce"});
+            if(port===4174)assert.equal(await page.locator("#spinner").evaluate(e=>getComputedStyle(e).animationName),"none");
+            await page.emulateMedia({reducedMotion:"no-preference"});
+            assert.deepEqual(errors,[]);
+            await page.screenshot({path:path.join(dir,name+".png"),animations:"disabled",fullPage:true});
+            await page.close();return {normal,interactions};
+          }
+          try{
+            const diffs=[];
+            for(const theme of ["light","dark"])for(const width of [390,1440]){
+              const before=await measure(4173,theme,width,"before-"+theme+"-"+width);
+              const after=await measure(4174,theme,width,"after-"+theme+"-"+width);
+              report.push({theme,width,before,after});
+              for(const state of Object.keys(before))for(const id of Object.keys(before[state]))for(const key of Object.keys(before[state][id])){
+                if(JSON.stringify(before[state][id][key])!==JSON.stringify(after[state][id][key]))diffs.push({theme,width,state,id,key,before:before[state][id][key],after:after[state][id][key]});
+              }
+              await fs.writeFile(path.join(dir,"computed-style-report.json"),JSON.stringify(report,null,2));
+            }
+            await fs.writeFile(path.join(dir,"differences.json"),JSON.stringify(diffs,null,2));
+            console.log("BATCH_DIFF "+JSON.stringify(diffs));assert.deepEqual(diffs,[]);
+            console.log("PASS: ten primitive families across four theme/viewport combinations and interactive states.");
+          }finally{await browser.close();}
+          JS
+          if ! node "$RUNNER_TEMP/css-browser/compare.mjs"; then
+            cat "$RUNNER_TEMP/css-evidence/"*-server.log
+            exit 1
+          fi
+      - name: Upload browser evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-batch-parity
+          path: ${{ runner.temp }}/css-evidence/
+          if-no-files-found: warn
