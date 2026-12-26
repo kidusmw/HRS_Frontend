@@ -1,0 +1,139 @@
+name: CSS primitive browser parity
+
+on:
+  push:
+    branches:
+      - migration/css-cp02a-native-primitives
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - name: Install frozen frontend
+        run: bun install --frozen-lockfile
+      - name: Audit baseline callers
+        run: |
+          git grep -n -E '<(Skeleton|Separator)([[:space:]]|>|/)' 33c794a648cf104463772a286e2bd03037e6b9fc -- src
+      - name: Install isolated Chromium test tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/css-browser"
+          cd "$RUNNER_TEMP/css-browser"
+          printf '{"name":"css-browser-parity","private":true,"type":"module"}\n' > package.json
+          bun add --exact playwright@1.56.1
+          bun run playwright install --with-deps chromium
+      - name: Compare baseline and candidate in Chromium
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/css-baseline"
+          git worktree add --detach "$baseline" 33c794a648cf104463772a286e2bd03037e6b9fc
+          ln -s "$PWD/node_modules" "$baseline/node_modules"
+          mkdir -p "$RUNNER_TEMP/css-evidence"
+          cat > css-parity-fixture.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/__css_parity_fixture__.tsx"></script></body></html>
+          HTML
+          cat > src/__css_parity_fixture__.tsx <<'TSX'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import "./index.css";
+          import { Skeleton } from "./components/ui/skeleton";
+          import { Separator } from "./components/ui/separator";
+          document.documentElement.classList.toggle("dark", new URLSearchParams(location.search).get("theme") === "dark");
+          createRoot(document.getElementById("root")!).render(
+            <main style={{ padding: 16, maxWidth: 560, display: "grid", gap: 12 }}>
+              <Skeleton id="s-default" className="h-4 w-24" />
+              <Skeleton id="s-circle" className="h-10 w-10 rounded-full bg-muted" />
+              <Skeleton id="s-override" className="h-6 w-full rounded-none bg-red-500 animate-none" />
+              <Skeleton id="s-responsive" className="h-8 w-full md:w-48" />
+              <div style={{ width: "100%", height: 60, display: "flex", flexDirection: "column" }}>
+                <Separator id="sep-default" />
+                <Separator id="sep-h-override" className="my-2 h-2 w-24 bg-red-500" />
+              </div>
+              <div style={{ height: 60, display: "flex", alignItems: "start" }}>
+                <Separator id="sep-v" orientation="vertical" decorative={false} />
+                <Separator id="sep-v-override" orientation="vertical" className="h-6 w-2 bg-muted" />
+                <Separator id="sep-data-override" orientation="vertical" className="data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-3" />
+              </div>
+            </main>
+          );
+          TSX
+          cp css-parity-fixture.html "$baseline/"
+          cp src/__css_parity_fixture__.tsx "$baseline/src/"
+          (cd "$baseline" && bun run vp dev --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/css-evidence/baseline-server.log" 2>&1) &
+          basepid=$!
+          bun run vp dev --host 127.0.0.1 --port 4174 --strictPort > "$RUNNER_TEMP/css-evidence/candidate-server.log" 2>&1 &
+          candpid=$!
+          trap 'kill "$basepid" "$candpid" 2>/dev/null || true; rm -f css-parity-fixture.html src/__css_parity_fixture__.tsx' EXIT
+          for port in 4173 4174; do
+            for i in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null
+          done
+          cat > "$RUNNER_TEMP/css-browser/compare.mjs" <<'JS'
+          import { chromium } from "playwright";
+          import assert from "node:assert/strict";
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          const dir = path.join(process.env.RUNNER_TEMP, "css-evidence");
+          const browser = await chromium.launch({ headless: true });
+          const ids = ["s-default","s-circle","s-override","s-responsive","sep-default","sep-h-override","sep-v","sep-v-override","sep-data-override"];
+          const report = [];
+          async function measure(port, theme, width, reduced, name) {
+            const page = await browser.newPage({viewport:{width,height:800}, reducedMotion:reduced});
+            const errors = [];
+            page.on("pageerror", err => errors.push(err.message));
+            await page.goto("http://127.0.0.1:"+port+"/css-parity-fixture.html?theme="+theme);
+            await page.locator("#sep-data-override").waitFor();
+            await page.evaluate(() => document.fonts.ready);
+            const values = await page.evaluate(ids => Object.fromEntries(ids.map(id => {
+              const element = document.getElementById(id);
+              const s = getComputedStyle(element);
+              return [id, {backgroundColor:s.backgroundColor,borderRadius:s.borderRadius,width:s.width,height:s.height,flexShrink:s.flexShrink,animationActive:s.animationName!=="none",animationDuration:s.animationDuration,animationTimingFunction:s.animationTimingFunction,animationIterationCount:s.animationIterationCount,role:element.getAttribute("role"),orientation:element.getAttribute("data-orientation"),ariaOrientation:element.getAttribute("aria-orientation")}];
+            })), ids);
+            assert.deepEqual(errors, []);
+            if (name) await page.screenshot({path:path.join(dir,name+".png"), animations:"disabled"});
+            await page.close();
+            return values;
+          }
+          try {
+            for (const theme of ["light","dark"]) for (const width of [390,1440]) {
+              const before=await measure(4173,theme,width,"no-preference","before-"+theme+"-"+width);
+              const after=await measure(4174,theme,width,"no-preference","after-"+theme+"-"+width);
+              report.push({theme,width,before,after});
+              await fs.writeFile(path.join(dir,"computed-style-report.json"),JSON.stringify(report,null,2));
+              assert.deepEqual(after,before,theme+" "+width+" computed-style parity");
+              assert.equal(after["sep-default"].height,"1px");
+              assert.equal(after["sep-v"].width,"1px");
+              assert.equal(after["s-default"].animationActive,true);
+              assert.equal(after["s-override"].animationActive,false);
+              const reduced=await measure(4174,theme,width,"reduce");
+              assert.equal(reduced["s-default"].animationActive,false);
+              assert.equal(reduced["s-circle"].animationActive,false);
+              assert.equal(reduced["s-responsive"].animationActive,false);
+            }
+            console.log("PASS: 9 fixtures x 4 viewport/theme combinations; reduced motion verified.");
+          } finally { await browser.close(); }
+          JS
+          node "$RUNNER_TEMP/css-browser/compare.mjs"
+      - name: Upload browser evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-primitive-parity
+          path: ${{ runner.temp }}/css-evidence/
+          if-no-files-found: warn
