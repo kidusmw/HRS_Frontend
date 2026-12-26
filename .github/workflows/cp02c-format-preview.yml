@@ -1,0 +1,32 @@
+name: CP02C formatting preview
+on:
+  push:
+    branches:
+      - migration/css-cp02c-native-form
+permissions:
+  contents: read
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - run: bun install --frozen-lockfile
+      - name: Format migrated forms
+        run: |
+          bun run vp fmt src/components/ui/button.tsx src/components/ui/input.tsx src/components/ui/textarea.tsx src/components/ui/button.module.css src/components/ui/input.module.css src/components/ui/textarea.module.css src/components/ui/native-form.test.tsx
+          bun run format:check
+          python3 - <<'PY'
+          import pathlib, json, hashlib, subprocess
+          for name in filter(None,subprocess.check_output(['git','diff','--name-only','-z']).decode().split('\0')):
+              raw=pathlib.Path(name).read_bytes()
+              digest=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              print('FMT_FILE '+json.dumps({'path':name,'text':raw.decode(),'blob':digest}))
+          PY
