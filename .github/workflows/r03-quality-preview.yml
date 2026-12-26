@@ -1,0 +1,78 @@
+name: R03 formatting and lint inventory preview
+
+on:
+  push:
+    branches:
+      - migration/css-cp01-r03-quality
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Install pinned dependencies
+        run: bun install --frozen-lockfile
+      - name: Capture baseline diagnostics
+        run: |
+          set -eu
+          bun run vp lint --help
+          status=0
+          bun run vp lint . --format json >/tmp/lint-before.json || status=$?
+          echo "Raw lint exit: $status"
+          test "$status" -eq 0 || test "$status" -eq 1
+          node -e 'const a=JSON.parse(require("fs").readFileSync("/tmp/lint-before.json","utf8"));console.log(JSON.stringify({keys:Object.keys(a),first:a.diagnostics?.[0],count:a.diagnostics?.length}));if(!Array.isArray(a.diagnostics))process.exit(1)'
+      - name: Apply Oxfmt mechanically
+        run: |
+          bun run format
+          bun run format:check
+          git diff --check
+          git diff --stat
+          git diff --exit-code -- bun.lock package.json
+      - name: Capture formatted diagnostics
+        run: |
+          status=0
+          bun run vp lint . --format json >/tmp/lint-after.json || status=$?
+          echo "Raw lint exit: $status"
+          test "$status" -eq 0 || test "$status" -eq 1
+          node -e 'const a=JSON.parse(require("fs").readFileSync("/tmp/lint-after.json","utf8"));if(!Array.isArray(a.diagnostics))process.exit(1); console.log(JSON.stringify({keys:Object.keys(a),count:a.diagnostics.length,first:a.diagnostics[0]}))'
+      - name: Typecheck and build
+        run: bun run build
+      - name: Unit tests
+        run: bun run test run
+      - name: Export exact formatting and diagnostic evidence
+        if: ${{ !cancelled() }}
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, hashlib, subprocess
+          names = subprocess.check_output(['git','diff','--name-only','-z']).decode().split('\0')
+          for name in [n for n in names if n] + ['/tmp/lint-before.json','/tmp/lint-after.json']:
+              p = pathlib.Path(name)
+              if not p.is_file():
+                  raise SystemExit(f"Missing file: {name}")
+              raw = p.read_bytes()
+              data = raw.decode('utf-8')
+              chunks = [data[i:i+3000] for i in range(0,len(data),3000)] or ['']
+              digest = hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+              for i, part in enumerate(chunks):
+                  print('R03_FILE ' + json.dumps({'path':name,'index':i,'total':len(chunks),'text':part,'blob':digest},ensure_ascii=True))
+          PY
+      - name: Upload preview evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: r03-lint-inventory
+          path: |
+            /tmp/lint-before.json
+            /tmp/lint-after.json
