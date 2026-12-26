@@ -3,8 +3,8 @@
 ## Scope and source of truth
 - This repository is the existing React/Vite frontend for StayFinder. Preserve supported routes, behavior, API contracts and accessibility.
 - Read [STYLE.md](STYLE.md) before changing presentation code. It is the normative styling contract.
-- Follow the current migration checkpoint. Do not introduce Svelte, Inertia, a package-manager change, TypeScript upgrade, new UI framework, backend changes, or a broad redesign during the CSS-only checkpoints. CSS-CP01-R01 explicitly permits Vite+, Oxlint, Oxfmt and Bun package-manager adoption after the npm resolver failure, while preserving the runtime framework and application behavior.
-- Future frontend targets are Svelte 5, TypeScript 7 (required), eventual Laravel/Inertia integration. TypeScript 7 and Svelte remain future requirements, not current dependencies. Bun 1.5.0 is the candidate package manager and Vite+ 1.12.0 the candidate toolchain; Node 22.22.0 runs the tooling.
+- Follow the current migration checkpoint. Do not introduce Svelte, Inertia, a package-manager change, TypeScript upgrade, new UI framework, backend changes, or a broad redesign during the CSS-only checkpoints. CSS-CP01-R02 explicitly permits TypeScript 7 adoption without changing compiler strictness or application behavior. CSS-CP01-R01 explicitly permits Vite+, Oxlint, Oxfmt and Bun package-manager adoption after the npm resolver failure, while preserving the runtime framework and application behavior.
+- Future frontend targets are Svelte 5, TypeScript 7 (required), eventual Laravel/Inertia integration. TypeScript 7.1.2 is the project compiler in CSS-CP01-R02; Svelte remains a future requirement. Bun 1.5.0 is the candidate package manager and Vite+ 1.12.0 the candidate toolchain; Node 22.22.0 runs the tooling.
 
 ## Working rules
 - Inspect existing components, tokens, tests and callers before editing. Reuse existing accessible behavior; do not replace Radix or other interaction primitives solely to remove utility classes.

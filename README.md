@@ -69,4 +69,4 @@ bun run typecheck
 bun run test run
 ```
 
-Use `bun run format` to format deliberately scoped work. See AGENTS.md and STYLE.md. The R01 candidate retains the existing React application, Tailwind and TypeScript 5.9 until their own checkpoints; the lint and formatting debt must be reviewed before integration.
+Use `bun run format` to format deliberately scoped work. See AGENTS.md and STYLE.md. The R01 candidate retains the existing React application and Tailwind until their own checkpoints; CSS-CP01-R02 upgrades the compiler to TypeScript 7.1.2; the lint and formatting debt must be reviewed before integration.
