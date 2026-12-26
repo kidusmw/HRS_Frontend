@@ -3,8 +3,7 @@ name: CSS migration verification
 on:
   pull_request:
     branches:
-      - main
-      - 'migration/**'
+      - migration/css-cp00-style-contract
   push:
     branches:
       - migration/css-cp01-native-foundation

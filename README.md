@@ -1,18 +1,19 @@
 # StayFinder (HRS) Frontend
 
-React + TypeScript + Vite frontend for the **Hotel Reservation System (StayFinder)**.
+React + TypeScript + Vite+ frontend for the **Hotel Reservation System (StayFinder)**.
 
 ## Requirements
 
-- Node.js **20+**
-- npm **9+** (or compatible)
+- Node.js **22.22.0** (tooling runtime)
+- Bun **1.5.0** (package manager)
+- Vite+ **1.12.0** (project-local CLI)
 
 ## Setup
 
 Install dependencies:
 
 ```bash
-npm install
+bun install --frozen-lockfile
 ```
 
 Create an env file (recommended):
@@ -35,13 +36,13 @@ VITE_API_BASE_URL=http://localhost:8000/api
 ## Run (development)
 
 ```bash
-npm run dev
+bun run dev
 ```
 
 ## Build (production)
 
 ```bash
-npm run build
+bun run build
 ```
 
 ## Notes
@@ -58,3 +59,14 @@ Vite supports multiple React plugins:
 ### React Compiler
 
 The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+
+## Quality checks
+
+```sh
+bun run lint
+bun run format:check
+bun run typecheck
+bun run test run
+```
+
+Use `bun run format` to format deliberately scoped work. See AGENTS.md and STYLE.md. The R01 candidate retains the existing React application, Tailwind and TypeScript 5.9 until their own checkpoints; the lint and formatting debt must be reviewed before integration.
