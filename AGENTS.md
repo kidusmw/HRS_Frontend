@@ -3,8 +3,8 @@
 ## Scope and source of truth
 - This repository is the existing React/Vite frontend for StayFinder. Preserve supported routes, behavior, API contracts and accessibility.
 - Read [STYLE.md](STYLE.md) before changing presentation code. It is the normative styling contract.
-- Follow the current migration checkpoint. Do not introduce Svelte, Inertia, a package-manager change, TypeScript upgrade, new UI framework, backend changes, or a broad redesign during the CSS-only checkpoints. CSS-CP01-R01 explicitly permits Vite+, Oxlint and Oxfmt adoption while preserving the current package manager, runtime framework and behavior.
-- Future frontend targets are Svelte 5, TypeScript 7 (required), Bun as preferred package manager and eventual Laravel/Inertia integration. Compatibility must be validated in their own checkpoints; these are not current dependencies.
+- Follow the current migration checkpoint. Do not introduce Svelte, Inertia, a package-manager change, TypeScript upgrade, new UI framework, backend changes, or a broad redesign during the CSS-only checkpoints. CSS-CP01-R01 explicitly permits Vite+, Oxlint, Oxfmt and Bun package-manager adoption after the npm resolver failure, while preserving the runtime framework and application behavior.
+- Future frontend targets are Svelte 5, TypeScript 7 (required), eventual Laravel/Inertia integration. TypeScript 7 and Svelte remain future requirements, not current dependencies. Bun 1.5.0 is the candidate package manager and Vite+ 1.12.0 the candidate toolchain; Node 22.22.0 runs the tooling.
 
 ## Working rules
 - Inspect existing components, tokens, tests and callers before editing. Reuse existing accessible behavior; do not replace Radix or other interaction primitives solely to remove utility classes.
@@ -15,6 +15,6 @@
 
 ## Review and evidence
 - Work on a dedicated branch with focused commits and a reviewable PR; no direct changes to main or automatic merge without authorization.
-- Establish baseline results before converting a slice. Use the existing package manager and lockfile during CSS migration. Run applicable repository scripts for clean installation, lint, formatting, type checking, build and non-watch tests. During CSS-CP01-R01 compare legacy and native tooling diagnostics before retiring legacy checks.
+- Establish baseline results before converting a slice. Use the committed lockfile and pinned package manager. After R01 approval, use bun install --frozen-lockfile and do not recreate package-lock.json. Run applicable repository scripts for clean installation, lint, formatting, type checking, build and non-watch tests. During CSS-CP01-R01 compare legacy and native tooling diagnostics. Run bun run lint, bun run format:check, bun run typecheck, bun run build and bun run test run. Do not use automatic lint fixes or repo-wide formatting in unrelated changes; do not suppress errors to make CI green.
 - Record failures honestly; distinguish pre-existing failures from regressions. Capture representative desktop/mobile and light/dark screenshots before and after the slice, verify keyboard/focus behavior, and report CSS/JS asset sizes when available.
 - Do not claim checks passed unless executed. If the environment cannot run a check, record it as unverified. See STYLE.md for cutover requirements.

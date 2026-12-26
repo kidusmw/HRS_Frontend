@@ -1,0 +1,77 @@
+name: Native frontend verification
+
+on:
+  push:
+    branches:
+      - migration/css-cp01-r01-native-toolchain
+  pull_request:
+    branches:
+      - main
+      - 'migration/**'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Runtime and toolchain versions
+        run: node --version && bun --version
+      - name: Clean frozen installation
+        id: install
+        run: time bun install --frozen-lockfile
+      - name: Native lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: time bun run lint
+      - name: Native formatting check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: time bun run format:check
+      - name: Type check
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: time bun run typecheck
+      - name: Production build
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: time bun run build
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run test run
+      - name: Asset evidence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 - <<'PY' | tee asset-report.txt
+          from pathlib import Path
+          import gzip, hashlib
+          totals = {}
+          for path in sorted(Path("dist").rglob("*")):
+              if not path.is_file() or path.suffix not in (".css", ".js"):
+                  continue
+              data = path.read_bytes()
+              compressed = len(gzip.compress(data, mtime=0))
+              print(f"{path}: raw={len(data)} gzip={compressed} sha256={hashlib.sha256(data).hexdigest()}")
+              raw, gz = totals.get(path.suffix, (0, 0))
+              totals[path.suffix] = (raw + len(data), gz + compressed)
+          assert totals, "No CSS/JS assets found"
+          for kind, (raw, gz) in sorted(totals.items()):
+              print(f"TOTAL {kind}: raw={raw} gzip={gz}")
+          PY
+      - name: Upload asset evidence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-assets
+          path: |
+            asset-report.txt
+            dist/**/*.css
+          if-no-files-found: error

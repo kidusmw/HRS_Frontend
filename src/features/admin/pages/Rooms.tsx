@@ -274,7 +274,7 @@ export function Rooms() {
   // Fetch rooms (server-side pagination + server-side filters)
   useEffect(() => {
     fetchRooms()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [roomsQuery]);
 
   const handleEditRoom = (room: RoomListItem) => {

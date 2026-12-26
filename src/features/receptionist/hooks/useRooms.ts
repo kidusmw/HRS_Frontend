@@ -78,7 +78,7 @@ export function useRooms(args?: { notify?: Notify; availability?: RoomsAvailabil
       checkOut: availability.checkOut,
       roomType: availability.roomType,
     })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [availabilityKey])
 
   return {

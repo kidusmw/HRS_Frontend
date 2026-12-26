@@ -3,7 +3,7 @@
 Status: proposed CSS-CP00 foundation for review. This contract governs new and explicitly migrated styles; existing Tailwind styles remain supported until cutover.
 
 ## Goals and non-goals
-Use standards-based CSS, semantic custom properties, local component ownership and reusable accessible primitives. Make styling portable to Svelte scoped styles later. The CSS migration preserves existing UX and functionality by default; the approved marketplace/partner/console redesign is separate work, not blanket permission to change flows. Do not change React, routing, API/auth, package management or backend contracts during these checkpoints. CSS-CP01-R01 is a separately authorized build/lint/format tooling migration, not a framework or runtime migration.
+Use standards-based CSS, semantic custom properties, local component ownership and reusable accessible primitives. Make styling portable to Svelte scoped styles later. The CSS migration preserves existing UX and functionality by default; the approved marketplace/partner/console redesign is separate work, not blanket permission to change flows. Do not change React, routing, API/auth, package management or backend contracts during these checkpoints. CSS-CP01-R01 is a separately authorized build/lint/format tooling migration. Bun is the candidate package manager after npm resolver failures; Node remains the tooling runtime. No framework or application-runtime migration.
 
 ## Ownership and structure
 - Current baseline: src/index.css imports Tailwind and tw-animate-css and defines light/dark semantic OKLCH variables; src/components/ui contains Tailwind/shadcn/Radix primitives; src/lib/utils.ts uses clsx and tailwind-merge.
@@ -46,6 +46,6 @@ After CSS-CP05 approval, start the React-to-Svelte foundation as a distinct migr
 1. Identify changed components, their callers, variants and expected states; capture baseline.
 2. Convert styling only; preserve public props, route URLs, events, behavior and API data.
 3. Compare desktop and mobile (including narrow 390px), light/dark and keyboard states; include loading/error/empty/disabled where relevant. Review overflow, reduced motion and focus.
-4. Run existing lint, build and non-watch tests; report exact commands and results, including blockers. Track any needed browser/visual test tooling separately before claiming parity.
+4. Run the committed package manager's lint, format check, type check, build and non-watch tests; report exact commands and results, including blockers. Track any needed browser/visual test tooling separately before claiming parity.
 5. Record remaining Tailwind usage, bundle size changes (compressed and raw when feasible), known deviations and rollback path. No performance claims without measurements.
 6. Stop at the agreed checkpoint and request review; do not delete the legacy styling until all consumers are converted and independently reviewed.

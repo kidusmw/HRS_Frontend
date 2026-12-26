@@ -176,12 +176,12 @@ export function Settings() {
 
     try {
       setUploadingImages(true);
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log('[gallery] uploading images', files.map((f) => ({ name: f.name, size: f.size, type: f.type })));
       await createHotelImages({
         images: files,
       });
-      // eslint-disable-next-line no-console
+      // oxlint-disable-next-line no-console
       console.log('[gallery] uploaded images');
 
       toast.success('Images uploaded successfully');
