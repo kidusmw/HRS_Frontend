@@ -9,6 +9,7 @@ on:
       - migration/css-cp01-r04-portable-types
       - migration/css-cp02a-native-primitives
       - migration/css-cp02b-native-display
+      - migration/css-cp02c-native-form
   pull_request:
     branches:
       - main
