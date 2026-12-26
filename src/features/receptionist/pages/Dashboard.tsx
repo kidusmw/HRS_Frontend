@@ -1,20 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
+import { Calendar, Bed, LogIn, LogOut, Users, Plus } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Calendar,
-  Bed,
-  LogIn,
-  LogOut,
-  Users,
-  Plus,
-} from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Link } from 'react-router-dom';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getDashboardMetrics, getReservations, type ReceptionistReservation } from '../api/receptionistApi';
-import { toast } from 'sonner';
-import { format } from 'date-fns';
+  getDashboardMetrics,
+  getReservations,
+  type ReceptionistReservation,
+} from "../api/receptionistApi";
+import { toast } from "sonner";
+import { format } from "date-fns";
 
 export function Dashboard() {
   const [loading, setLoading] = useState(true);
@@ -28,7 +25,7 @@ export function Dashboard() {
     const loadData = async () => {
       try {
         setLoading(true);
-        const today = new Date().toISOString().split('T')[0];
+        const today = new Date().toISOString().split("T")[0];
 
         // Load dashboard metrics
         const metricsData = await getDashboardMetrics();
@@ -38,19 +35,19 @@ export function Dashboard() {
         // Get reservations with check-in date today and status pending or confirmed
         // (matching the backend dashboard metrics query)
         const arrivalsData = await getReservations({
-          status: 'all',
+          status: "all",
           date_from: today,
           date_to: today,
           per_page: 100,
         });
-        
+
         // Normalize dates for comparison - extract just the date part
         // Show arrivals that are checking in today and are pending or confirmed
         // (matching backend logic: whereIn('status', ['pending', 'confirmed']))
         const arrivals = (arrivalsData.data || []).filter((r) => {
-          const checkInDate = r.check_in?.split('T')[0] || r.check_in;
+          const checkInDate = r.check_in?.split("T")[0] || r.check_in;
           const isToday = checkInDate === today;
-          const isRelevantStatus = ['pending', 'confirmed'].includes(r.status);
+          const isRelevantStatus = ["pending", "confirmed"].includes(r.status);
           const matches = isToday && isRelevantStatus;
           return matches;
         });
@@ -58,26 +55,28 @@ export function Dashboard() {
 
         // Load today's departures (checked-in guests with check-out today)
         const departuresData = await getReservations({
-          status: 'checked_in',
+          status: "checked_in",
           per_page: 100,
         });
-        
+
         const departures = (departuresData.data || []).filter((r) => {
-          const checkOutDate = r.check_out?.split('T')[0] || r.check_out;
-          const matches = checkOutDate === today && r.status === 'checked_in';
+          const checkOutDate = r.check_out?.split("T")[0] || r.check_out;
+          const matches = checkOutDate === today && r.status === "checked_in";
           return matches;
         });
         setTodayDepartures(departures);
 
         // Get pending and confirmed counts
-        const allReservations = await getReservations({ status: 'all', per_page: 100 });
-        const pending = (allReservations.data || []).filter((r) => r.status === 'pending').length;
-        const confirmed = (allReservations.data || []).filter((r) => r.status === 'confirmed').length;
+        const allReservations = await getReservations({ status: "all", per_page: 100 });
+        const pending = (allReservations.data || []).filter((r) => r.status === "pending").length;
+        const confirmed = (allReservations.data || []).filter(
+          (r) => r.status === "confirmed",
+        ).length;
         setPendingCount(pending);
         setConfirmedCount(confirmed);
       } catch (error: any) {
-        console.error('[Dashboard] Failed to load dashboard data:', error);
-        toast.error(error.response?.data?.message || 'Failed to load dashboard data');
+        console.error("[Dashboard] Failed to load dashboard data:", error);
+        toast.error(error.response?.data?.message || "Failed to load dashboard data");
       } finally {
         setLoading(false);
       }
@@ -110,9 +109,7 @@ export function Dashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Receptionist Dashboard</h1>
-          <p className="text-muted-foreground">
-            Overview of today's operations and quick actions
-          </p>
+          <p className="text-muted-foreground">Overview of today's operations and quick actions</p>
         </div>
         <div className="flex gap-2">
           <Button asChild>
@@ -185,23 +182,26 @@ export function Dashboard() {
               </p>
             ) : (
               todayArrivals.map((arrival) => {
-                const checkInDate = arrival.check_in ? format(new Date(arrival.check_in), 'MMM d, yyyy') : 'N/A';
-                const canCheckIn = arrival.status === 'pending' || arrival.status === 'confirmed';
-                
+                const checkInDate = arrival.check_in
+                  ? format(new Date(arrival.check_in), "MMM d, yyyy")
+                  : "N/A";
+                const canCheckIn = arrival.status === "pending" || arrival.status === "confirmed";
+
                 return (
                   <div
                     key={arrival.id}
                     className="flex items-center justify-between rounded-lg border p-3 text-sm"
                   >
                     <div className="flex-1">
-                      <div className="font-semibold">{arrival.user?.name || 'Guest'}</div>
+                      <div className="font-semibold">{arrival.user?.name || "Guest"}</div>
                       <div className="text-muted-foreground">
-                        Room {arrival.room?.id || 'N/A'} · {arrival.room?.type || 'N/A'} · {checkInDate}
+                        Room {arrival.room?.id || "N/A"} · {arrival.room?.type || "N/A"} ·{" "}
+                        {checkInDate}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge variant="secondary" className="capitalize">
-                        {arrival.status.replace('_', ' ')}
+                        {arrival.status.replace("_", " ")}
                       </Badge>
                       {canCheckIn && (
                         <Button asChild size="sm" variant="outline">
@@ -233,17 +233,20 @@ export function Dashboard() {
               </p>
             ) : (
               todayDepartures.map((departure) => {
-                const checkOutDate = departure.check_out ? format(new Date(departure.check_out), 'MMM d, yyyy') : 'N/A';
-                
+                const checkOutDate = departure.check_out
+                  ? format(new Date(departure.check_out), "MMM d, yyyy")
+                  : "N/A";
+
                 return (
                   <div
                     key={departure.id}
                     className="flex items-center justify-between rounded-lg border p-3 text-sm"
                   >
                     <div className="flex-1">
-                      <div className="font-semibold">{departure.user?.name || 'Guest'}</div>
+                      <div className="font-semibold">{departure.user?.name || "Guest"}</div>
                       <div className="text-muted-foreground">
-                        Room {departure.room?.id || 'N/A'} · {departure.room?.type || 'N/A'} · {checkOutDate}
+                        Room {departure.room?.id || "N/A"} · {departure.room?.type || "N/A"} ·{" "}
+                        {checkOutDate}
                       </div>
                     </div>
                     <Button asChild size="sm" variant="outline">
@@ -318,4 +321,3 @@ export function Dashboard() {
     </div>
   );
 }
-

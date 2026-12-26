@@ -1,7 +1,7 @@
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useEffect, useState, useRef } from 'react';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useEffect, useState, useRef } from "react";
 import {
   Form,
   FormControl,
@@ -10,29 +10,33 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import type { UserListItem, Role } from '@/types/admin';
-import { createUser, getHotels, updateUser } from '../api';
-import { toast } from 'sonner';
-import { Eye, EyeOff } from 'lucide-react';
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import type { UserListItem, Role } from "@/types/admin";
+import { createUser, getHotels, updateUser } from "../api";
+import { toast } from "sonner";
+import { Eye, EyeOff } from "lucide-react";
 
 const userFormSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  role: z.enum(['admin', 'super_admin']),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
+  role: z.enum(["admin", "super_admin"]),
   hotelId: z.number().nullable().optional(),
-  phoneNumber: z.string().min(1, 'Phone number is required'),
-  password: z.string().min(8, 'Password must be at least 8 characters').optional().or(z.literal('')),
+  phoneNumber: z.string().min(1, "Phone number is required"),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .optional()
+    .or(z.literal("")),
   generatePassword: z.boolean(),
   isActive: z.boolean(),
 });
@@ -45,12 +49,12 @@ interface UserFormProps {
   onCancel: () => void;
 }
 
-const roles: Role[] = ['admin', 'super_admin'];
+const roles: Role[] = ["admin", "super_admin"];
 
-function getInitialRole(role: string | undefined): 'admin' | 'super_admin' {
-  if (role === 'super_admin' || role === 'superadmin') return 'super_admin';
-  if (role === 'admin') return 'admin';
-  return 'admin';
+function getInitialRole(role: string | undefined): "admin" | "super_admin" {
+  if (role === "super_admin" || role === "superadmin") return "super_admin";
+  if (role === "admin") return "admin";
+  return "admin";
 }
 
 export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
@@ -64,8 +68,8 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
         const response = await getHotels({ perPage: 100 });
         setHotels(response.data.map((h) => ({ id: h.id, name: h.name })));
       } catch (error) {
-        console.error('Failed to load hotels:', error);
-        toast.error('Failed to load hotels');
+        console.error("Failed to load hotels:", error);
+        toast.error("Failed to load hotels");
       }
     };
     fetchHotels();
@@ -74,18 +78,19 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
   const form = useForm<UserFormValues>({
     resolver: zodResolver(userFormSchema),
     defaultValues: {
-      name: user?.name || '',
-      email: user?.email || '',
+      name: user?.name || "",
+      email: user?.email || "",
       // If editing a client, keep their role as admin (clients can't be edited via this form)
       // Note: client role is not in the schema, but we handle it in defaultValues
       // The backend will prevent changing TO client or creating clients
       // If backend returns a role not editable in this form, default to ADMIN and show a warning.
-      role: user?.role && user.role !== 'client' && roles.includes(user.role as Role)
-        ? (user.role as 'admin' | 'super_admin')
-        : getInitialRole(user?.role),
+      role:
+        user?.role && user.role !== "client" && roles.includes(user.role as Role)
+          ? (user.role as "admin" | "super_admin")
+          : getInitialRole(user?.role),
       hotelId: user?.hotelId || null,
-      phoneNumber: user?.phoneNumber || '',
-      password: '',
+      phoneNumber: user?.phoneNumber || "",
+      password: "",
       generatePassword: !isEditing,
       isActive: user?.isActive ?? true,
     },
@@ -108,36 +113,39 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
         if (
           !warnedUnsupportedRoleRef.current &&
           user.role &&
-          rawRole !== 'client' &&
+          rawRole !== "client" &&
           !roles.includes(user.role as Role) &&
-          rawRole !== 'superadmin'
+          rawRole !== "superadmin"
         ) {
           warnedUnsupportedRoleRef.current = true;
-          toast.error(`This user has role "${user.role}", which isn't editable here. Defaulting to ADMIN.`);
+          toast.error(
+            `This user has role "${user.role}", which isn't editable here. Defaulting to ADMIN.`,
+          );
         }
 
         // Reset all form fields with fresh user data
         form.reset({
-          name: user.name || '',
-          email: user.email || '',
-          role: user.role && user.role !== 'client' && roles.includes(user.role as Role)
-            ? (user.role as 'admin' | 'super_admin')
-            : getInitialRole(user.role),
+          name: user.name || "",
+          email: user.email || "",
+          role:
+            user.role && user.role !== "client" && roles.includes(user.role as Role)
+              ? (user.role as "admin" | "super_admin")
+              : getInitialRole(user.role),
           hotelId: user.hotelId || null,
-          phoneNumber: user.phoneNumber || '',
-          password: '',
+          phoneNumber: user.phoneNumber || "",
+          password: "",
           generatePassword: false,
           isActive: user.isActive ?? true,
         });
       } else {
         // Reset to empty values for new user
         form.reset({
-          name: '',
-          email: '',
-          role: 'admin',
+          name: "",
+          email: "",
+          role: "admin",
           hotelId: null,
-          phoneNumber: '',
-          password: '',
+          phoneNumber: "",
+          password: "",
           generatePassword: true,
           isActive: true,
         });
@@ -145,11 +153,11 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
     }
   }, [user?.id, form]);
 
-  const generatePassword = form.watch('generatePassword');
-  const selectedRole = form.watch('role');
+  const generatePassword = form.watch("generatePassword");
+  const selectedRole = form.watch("role");
 
   // Some roles require hotel assignment
-  const requiresHotel = selectedRole === 'admin';
+  const requiresHotel = selectedRole === "admin";
 
   const onSubmit = async (values: UserFormValues) => {
     try {
@@ -161,21 +169,21 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
           email: values.email,
           hotelId: values.hotelId || null,
           // Phone number is required for creation, but can be empty for updates (will be sent as empty string, backend handles it)
-          phoneNumber: values.phoneNumber || '',
+          phoneNumber: values.phoneNumber || "",
           active: values.isActive,
         };
-        
+
         // Only update role if user is not a client (clients can't have their role changed)
         // Always include role in update if user is not a client to ensure role changes are saved
-        if (user.role !== 'client') {
+        if (user.role !== "client") {
           updateData.role = values.role;
         }
-        
+
         if (values.password && values.password.length >= 8) {
           updateData.password = values.password;
         }
         await updateUser(user.id, updateData);
-        toast.success('User updated successfully');
+        toast.success("User updated successfully");
       } else {
         // Create user
         const createData = {
@@ -189,13 +197,12 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
           ...(values.generatePassword ? {} : { password: values.password }),
         };
         await createUser(createData);
-        toast.success('User created successfully');
+        toast.success("User created successfully");
       }
       onSuccess();
     } catch (error: any) {
-      console.error('Error submitting form:', error);
-      const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to save user';
+      console.error("Error submitting form:", error);
+      const errorMessage = error.response?.data?.message || error.message || "Failed to save user";
       toast.error(errorMessage);
     }
   };
@@ -204,13 +211,9 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <div>
-          <h2 className="text-2xl font-bold">
-            {isEditing ? 'Edit User' : 'Create User'}
-          </h2>
+          <h2 className="text-2xl font-bold">{isEditing ? "Edit User" : "Create User"}</h2>
           <p className="text-muted-foreground">
-            {isEditing
-              ? 'Update user information and permissions'
-              : 'Create a new user account'}
+            {isEditing ? "Update user information and permissions" : "Create a new user account"}
           </p>
         </div>
 
@@ -248,10 +251,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Role</FormLabel>
-              <Select
-                onValueChange={field.onChange}
-                value={field.value}
-              >
+              <Select onValueChange={field.onChange} value={field.value}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a role" />
@@ -261,7 +261,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                   {/* Only show non-client roles - clients must self-register */}
                   {roles.map((role) => (
                     <SelectItem key={role} value={role}>
-                      {role.replace('_', ' ').toUpperCase()}
+                      {role.replace("_", " ").toUpperCase()}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -279,10 +279,8 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
               <FormItem>
                 <FormLabel>Hotel</FormLabel>
                 <Select
-                  onValueChange={(value) =>
-                    field.onChange(value === 'null' ? null : Number(value))
-                  }
-                  value={field.value?.toString() || 'null'}
+                  onValueChange={(value) => field.onChange(value === "null" ? null : Number(value))}
+                  value={field.value?.toString() || "null"}
                 >
                   <FormControl>
                     <SelectTrigger>
@@ -298,9 +296,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                     ))}
                   </SelectContent>
                 </Select>
-                <FormDescription>
-                  Select the hotel this user will be assigned to
-                </FormDescription>
+                <FormDescription>Select the hotel this user will be assigned to</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -321,7 +317,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                   type="tel"
                   placeholder="+1234567890"
                   {...field}
-                  value={field.value || ''}
+                  value={field.value || ""}
                   required
                 />
               </FormControl>
@@ -338,18 +334,13 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
               render={({ field }) => (
                 <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormLabel className="text-base">
-                      Auto-generate Password
-                    </FormLabel>
+                    <FormLabel className="text-base">Auto-generate Password</FormLabel>
                     <FormDescription>
                       Generate a secure random password and email it to the user
                     </FormDescription>
                   </div>
                   <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
                 </FormItem>
               )}
@@ -365,7 +356,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                     <FormControl>
                       <div className="relative">
                         <Input
-                          type={showPassword ? 'text' : 'password'}
+                          type={showPassword ? "text" : "password"}
                           placeholder="Enter password"
                           {...field}
                           className="pr-10"
@@ -374,15 +365,17 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
                           type="button"
                           className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
                           onClick={() => setShowPassword((v) => !v)}
-                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          aria-label={showPassword ? "Hide password" : "Show password"}
                         >
-                          {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
                         </button>
                       </div>
                     </FormControl>
-                    <FormDescription>
-                      Must be at least 8 characters long
-                    </FormDescription>
+                    <FormDescription>Must be at least 8 characters long</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -398,9 +391,7 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
             <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
               <div className="space-y-0.5">
                 <FormLabel className="text-base">Active Status</FormLabel>
-                <FormDescription>
-                  Inactive users cannot log in to the system
-                </FormDescription>
+                <FormDescription>Inactive users cannot log in to the system</FormDescription>
               </div>
               <FormControl>
                 <Switch checked={field.value} onCheckedChange={field.onChange} />
@@ -414,11 +405,10 @@ export function UserForm({ user, onSuccess, onCancel }: UserFormProps) {
             Cancel
           </Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : isEditing ? 'Update' : 'Create'}
+            {form.formState.isSubmitting ? "Saving..." : isEditing ? "Update" : "Create"}
           </Button>
         </div>
       </form>
     </Form>
   );
 }
-

@@ -1,26 +1,39 @@
-import { useState, useEffect } from 'react';
-import { FileText, Users, Bed, LogIn, LogOut, Download } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getReports, type ReceptionistReportData } from '../api/receptionistApi';
-import { downloadReceptionistReportAsExcel } from '@/lib/reportToExcel';
-import { toast } from 'sonner';
+import { useState, useEffect } from "react";
+import { FileText, Users, Bed, LogIn, LogOut, Download } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getReports, type ReceptionistReportData } from "../api/receptionistApi";
+import { downloadReceptionistReportAsExcel } from "@/lib/reportToExcel";
+import { toast } from "sonner";
 
-type ReportRange = 'today' | 'yesterday' | 'last_7_days' | 'last_30_days';
+type ReportRange = "today" | "yesterday" | "last_7_days" | "last_30_days";
 
 const rangeLabels: Record<ReportRange, string> = {
-  today: 'Today',
-  yesterday: 'Yesterday',
-  last_7_days: 'Last 7 days',
-  last_30_days: 'Last 30 days',
+  today: "Today",
+  yesterday: "Yesterday",
+  last_7_days: "Last 7 days",
+  last_30_days: "Last 30 days",
 };
 
 export function Reports() {
-  const [range, setRange] = useState<ReportRange>('today');
+  const [range, setRange] = useState<ReportRange>("today");
   const [reportData, setReportData] = useState<ReceptionistReportData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -34,8 +47,8 @@ export function Reports() {
       const data = await getReports({ range });
       setReportData(data);
     } catch (error: any) {
-      console.error('Failed to load report:', error);
-      toast.error(error.response?.data?.message || 'Failed to load report');
+      console.error("Failed to load report:", error);
+      toast.error(error.response?.data?.message || "Failed to load report");
     } finally {
       setLoading(false);
     }
@@ -43,7 +56,7 @@ export function Reports() {
 
   const handleDownload = () => {
     if (!reportData) {
-      toast.error('Please generate a report first');
+      toast.error("Please generate a report first");
       return;
     }
     try {
@@ -74,10 +87,10 @@ export function Reports() {
       };
 
       downloadReceptionistReportAsExcel(excelData, range);
-      toast.success('Report downloaded successfully');
+      toast.success("Report downloaded successfully");
     } catch (error) {
-      console.error('Failed to download report:', error);
-      toast.error('Failed to download report');
+      console.error("Failed to download report:", error);
+      toast.error("Failed to download report");
     }
   };
 
@@ -220,7 +233,7 @@ export function Reports() {
                           <TableCell>{arrival.checkIn}</TableCell>
                           <TableCell>
                             <Badge variant="secondary" className="capitalize">
-                              {arrival.status.replace('_', ' ')}
+                              {arrival.status.replace("_", " ")}
                             </Badge>
                           </TableCell>
                         </TableRow>
@@ -338,4 +351,3 @@ export function Reports() {
     </div>
   );
 }
-

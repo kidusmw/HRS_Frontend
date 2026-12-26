@@ -1,5 +1,5 @@
-import { User } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { User } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,11 +7,11 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { useDispatch, useSelector } from 'react-redux';
-import type { AppDispatch, RootState } from '@/app/store';
-import { logoutUserThunk } from '@/features/auth/authSlice';
-import { useNavigate } from 'react-router-dom';
+} from "@/components/ui/dropdown-menu";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "@/app/store";
+import { logoutUserThunk } from "@/features/auth/authSlice";
+import { useNavigate } from "react-router-dom";
 
 export function ReceptionistTopbar() {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ export function ReceptionistTopbar() {
 
   const handleLogout = async () => {
     await dispatch(logoutUserThunk());
-    navigate('/login');
+    navigate("/login");
   };
 
   return (
@@ -40,7 +40,7 @@ export function ReceptionistTopbar() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate('/receptionist/profile')}>
+            <DropdownMenuItem onClick={() => navigate("/receptionist/profile")}>
               Profile
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -51,4 +51,3 @@ export function ReceptionistTopbar() {
     </div>
   );
 }
-

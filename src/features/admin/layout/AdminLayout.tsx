@@ -1,5 +1,5 @@
-import { AppSidebar } from '@/features/admin/layout/AppSidebar';
-import { Topbar } from '@/features/admin/layout/Topbar';
+import { AppSidebar } from "@/features/admin/layout/AppSidebar";
+import { Topbar } from "@/features/admin/layout/Topbar";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -16,4 +16,3 @@ export function AdminLayout({ children }: AdminLayoutProps) {
     </div>
   );
 }
-

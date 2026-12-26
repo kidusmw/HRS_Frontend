@@ -1,96 +1,97 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { toast } from 'sonner'
-import type { HotelListItem } from '@/types/admin'
-import { deleteHotel, getHotels } from '../api'
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { HotelListItem } from "@/types/admin";
+import { deleteHotel, getHotels } from "../api";
 
 export function useSuperAdminHotels() {
-  const [isLoading, setIsLoading] = useState(true)
-  const [hotels, setHotels] = useState<HotelListItem[]>([])
+  const [isLoading, setIsLoading] = useState(true);
+  const [hotels, setHotels] = useState<HotelListItem[]>([]);
 
-  const [globalFilter, setGlobalFilter] = useState('')
-  const [adminFilter, setAdminFilter] = useState<string>('all')
+  const [globalFilter, setGlobalFilter] = useState("");
+  const [adminFilter, setAdminFilter] = useState<string>("all");
 
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-  const [selectedHotel, setSelectedHotel] = useState<HotelListItem | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedHotel, setSelectedHotel] = useState<HotelListItem | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<{ open: boolean; hotel: HotelListItem | null }>({
     open: false,
     hotel: null,
-  })
+  });
 
   const refresh = useCallback(async () => {
     try {
-      setIsLoading(true)
-      const response = await getHotels({ perPage: 100 })
-      setHotels(response.data)
+      setIsLoading(true);
+      const response = await getHotels({ perPage: 100 });
+      setHotels(response.data);
     } catch (error) {
-      console.error('Failed to load hotels:', error)
-      toast.error('Failed to load hotels')
+      console.error("Failed to load hotels:", error);
+      toast.error("Failed to load hotels");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    refresh()
-  }, [refresh])
+    refresh();
+  }, [refresh]);
 
   const openCreate = useCallback(() => {
-    setSelectedHotel(null)
-    setIsDialogOpen(true)
-  }, [])
+    setSelectedHotel(null);
+    setIsDialogOpen(true);
+  }, []);
 
   const openEdit = useCallback((hotel: HotelListItem) => {
-    setSelectedHotel(hotel)
-    setIsDialogOpen(true)
-  }, [])
+    setSelectedHotel(hotel);
+    setIsDialogOpen(true);
+  }, []);
 
   const openDelete = useCallback((hotel: HotelListItem) => {
-    setDeleteDialog({ open: true, hotel })
-  }, [])
+    setDeleteDialog({ open: true, hotel });
+  }, []);
 
   const confirmDelete = useCallback(async () => {
-    if (!deleteDialog.hotel) return
-    const hotelToDelete = deleteDialog.hotel
+    if (!deleteDialog.hotel) return;
+    const hotelToDelete = deleteDialog.hotel;
     try {
-      await deleteHotel(hotelToDelete.id)
-      toast.success('Hotel deleted successfully')
-      setDeleteDialog({ open: false, hotel: null })
-      setHotels((prev) => prev.filter((h) => h.id !== hotelToDelete.id))
-      await refresh()
+      await deleteHotel(hotelToDelete.id);
+      toast.success("Hotel deleted successfully");
+      setDeleteDialog({ open: false, hotel: null });
+      setHotels((prev) => prev.filter((h) => h.id !== hotelToDelete.id));
+      await refresh();
     } catch (error: any) {
-      console.error('Failed to delete hotel:', error)
-      const errorMessage = error.response?.data?.message || error.message || 'Failed to delete hotel'
-      toast.error(errorMessage)
+      console.error("Failed to delete hotel:", error);
+      const errorMessage =
+        error.response?.data?.message || error.message || "Failed to delete hotel";
+      toast.error(errorMessage);
     }
-  }, [deleteDialog.hotel, refresh])
+  }, [deleteDialog.hotel, refresh]);
 
   const onFormSuccess = useCallback(
     async (updatedHotel?: HotelListItem) => {
-      setIsDialogOpen(false)
-      setSelectedHotel(null)
+      setIsDialogOpen(false);
+      setSelectedHotel(null);
 
       if (updatedHotel) {
         setHotels((prev) => {
-          const index = prev.findIndex((h) => h.id === updatedHotel.id)
+          const index = prev.findIndex((h) => h.id === updatedHotel.id);
           if (index !== -1) {
-            const next = [...prev]
-            next[index] = updatedHotel
-            return next
+            const next = [...prev];
+            next[index] = updatedHotel;
+            return next;
           }
-          return [...prev, updatedHotel]
-        })
+          return [...prev, updatedHotel];
+        });
       }
 
       try {
-        await refresh()
+        await refresh();
       } catch {
         // refresh already toasts; no-op
       }
     },
-    [refresh]
-  )
+    [refresh],
+  );
 
-  const data = useMemo(() => [...hotels], [hotels])
+  const data = useMemo(() => [...hotels], [hotels]);
 
   return {
     isLoading,
@@ -111,7 +112,5 @@ export function useSuperAdminHotels() {
     confirmDelete,
     onFormSuccess,
     refresh,
-  }
+  };
 }
-
-

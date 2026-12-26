@@ -1,12 +1,12 @@
-import { format } from 'date-fns'
-import { Star } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import type { Review } from '../types'
+import { format } from "date-fns";
+import { Star } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import type { Review } from "../types";
 
 type Props = {
-  reviews: Review[]
-}
+  reviews: Review[];
+};
 
 export function GuestReviewsCard({ reviews }: Props) {
   return (
@@ -30,7 +30,7 @@ export function GuestReviewsCard({ reviews }: Props) {
                     </div>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {format(new Date(review.date), 'MMM d, yyyy')}
+                    {format(new Date(review.date), "MMM d, yyyy")}
                   </div>
                   <p className="text-sm text-muted-foreground mt-1">{review.comment}</p>
                 </div>
@@ -40,6 +40,5 @@ export function GuestReviewsCard({ reviews }: Props) {
         )}
       </CardContent>
     </Card>
-  )
+  );
 }
-

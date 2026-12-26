@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo } from "react";
 import {
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
-} from '@tanstack/react-table';
-import type { ColumnDef, SortingState } from '@tanstack/react-table';
+} from "@tanstack/react-table";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -13,134 +13,122 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Download, Eye } from 'lucide-react';
-import { format } from 'date-fns';
-import { toast } from 'sonner';
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Download, Eye } from "lucide-react";
+import { format } from "date-fns";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { getPayments, getPayment } from '../api/adminApi';
-import type { PaymentListItem, PaymentStatus, PaymentMethod } from '@/types/admin';
+} from "@/components/ui/dialog";
+import { getPayments, getPayment } from "../api/adminApi";
+import type { PaymentListItem, PaymentStatus, PaymentMethod } from "@/types/admin";
 
 function getStatusBadgeVariant(status: PaymentStatus) {
   switch (status) {
-    case 'completed':
-      return 'default';
-    case 'pending':
-      return 'secondary';
-    case 'failed':
-      return 'destructive';
-    case 'refunded':
-      return 'outline';
+    case "completed":
+      return "default";
+    case "pending":
+      return "secondary";
+    case "failed":
+      return "destructive";
+    case "refunded":
+      return "outline";
     default:
-      return 'outline';
+      return "outline";
   }
 }
 
 function formatPaymentMethod(method: PaymentMethod): string {
   const methods: Record<PaymentMethod, string> = {
-    credit_card: 'Credit Card',
-    debit_card: 'Debit Card',
-    cash: 'Cash',
-    bank_transfer: 'Bank Transfer',
-    online: 'Online',
+    credit_card: "Credit Card",
+    debit_card: "Debit Card",
+    cash: "Cash",
+    bank_transfer: "Bank Transfer",
+    online: "Online",
   };
   return methods[method] || method;
 }
 
 function formatCurrency(amount: number, currency: string): string {
-  const formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: currency || 'ETB',
+  const formatter = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency || "ETB",
   });
   return formatter.format(amount);
 }
 
 const createColumns = (
-  handleViewDetails: (payment: PaymentListItem) => void
+  handleViewDetails: (payment: PaymentListItem) => void,
 ): ColumnDef<PaymentListItem>[] => [
   {
-    accessorKey: 'paidAt',
-    header: 'Date',
+    accessorKey: "paidAt",
+    header: "Date",
     cell: ({ row }) => {
-      const date = row.getValue('paidAt') as string;
-      return (
-        <span className="text-sm">
-          {format(new Date(date), 'MMM dd, yyyy HH:mm')}
-        </span>
-      );
+      const date = row.getValue("paidAt") as string;
+      return <span className="text-sm">{format(new Date(date), "MMM dd, yyyy HH:mm")}</span>;
     },
   },
   {
-    accessorKey: 'reservationNumber',
-    header: 'Reservation',
+    accessorKey: "reservationNumber",
+    header: "Reservation",
     cell: ({ row }) => {
-      const reservationNumber = row.getValue('reservationNumber') as string | null;
+      const reservationNumber = row.getValue("reservationNumber") as string | null;
       const reservationId = row.original.reservationId;
-      return (
-        <span className="text-sm">
-          {reservationNumber || `#${reservationId}`}
-        </span>
-      );
+      return <span className="text-sm">{reservationNumber || `#${reservationId}`}</span>;
     },
   },
   {
-    accessorKey: 'guestName',
-    header: 'Guest',
+    accessorKey: "guestName",
+    header: "Guest",
     cell: ({ row }) => {
-      const guestName = row.getValue('guestName') as string;
+      const guestName = row.getValue("guestName") as string;
       const guestEmail = row.original.guestEmail;
       return (
         <div className="flex flex-col">
           <span className="font-medium">{guestName}</span>
-          {guestEmail && (
-            <span className="text-xs text-muted-foreground">{guestEmail}</span>
-          )}
+          {guestEmail && <span className="text-xs text-muted-foreground">{guestEmail}</span>}
         </div>
       );
     },
   },
   {
-    accessorKey: 'amount',
-    header: 'Amount',
+    accessorKey: "amount",
+    header: "Amount",
     cell: ({ row }) => {
-      const amount = row.getValue('amount') as number;
+      const amount = row.getValue("amount") as number;
       const currency = row.original.currency;
-      return (
-        <span className="font-medium">{formatCurrency(amount, currency)}</span>
-      );
+      return <span className="font-medium">{formatCurrency(amount, currency)}</span>;
     },
   },
   {
-    accessorKey: 'paymentMethod',
-    header: 'Method',
+    accessorKey: "paymentMethod",
+    header: "Method",
     cell: ({ row }) => {
-      const method = row.getValue('paymentMethod') as PaymentMethod;
+      const method = row.getValue("paymentMethod") as PaymentMethod;
       return <span className="text-sm">{formatPaymentMethod(method)}</span>;
     },
   },
   {
-    accessorKey: 'status',
-    header: 'Status',
+    accessorKey: "status",
+    header: "Status",
     cell: ({ row }) => {
-      const status = row.getValue('status') as PaymentStatus;
+      const status = row.getValue("status") as PaymentStatus;
       return (
         <Badge variant={getStatusBadgeVariant(status)}>
           {status.charAt(0).toUpperCase() + status.slice(1)}
@@ -149,15 +137,11 @@ const createColumns = (
     },
   },
   {
-    id: 'actions',
+    id: "actions",
     cell: ({ row }) => {
       const payment = row.original;
       return (
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => handleViewDetails(payment)}
-        >
+        <Button variant="ghost" size="sm" onClick={() => handleViewDetails(payment)}>
           <Eye className="h-4 w-4" />
         </Button>
       );
@@ -165,14 +149,11 @@ const createColumns = (
   },
 ];
 
-
 export function Payments() {
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'paidAt', desc: true },
-  ]);
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [sorting, setSorting] = useState<SortingState>([{ id: "paidAt", desc: true }]);
+  const [globalFilter, setGlobalFilter] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [payments, setPayments] = useState<PaymentListItem[]>([]);
   const [selectedPayment, setSelectedPayment] = useState<PaymentListItem | null>(null);
@@ -218,7 +199,7 @@ export function Payments() {
           params.search = debouncedSearch;
         }
 
-        if (statusFilter !== 'all') {
+        if (statusFilter !== "all") {
           params.status = statusFilter;
         }
 
@@ -226,8 +207,8 @@ export function Payments() {
         setPayments(response.data);
         setPaginationMeta(response.meta);
       } catch (error) {
-        console.error('Failed to load payments:', error);
-        toast.error('Failed to load payments');
+        console.error("Failed to load payments:", error);
+        toast.error("Failed to load payments");
       } finally {
         setIsLoading(false);
       }
@@ -244,8 +225,8 @@ export function Payments() {
       setSelectedPayment(response.data);
       setIsDetailsDialogOpen(true);
     } catch (error) {
-      console.error('Failed to load payment details:', error);
-      toast.error('Failed to load payment details');
+      console.error("Failed to load payment details:", error);
+      toast.error("Failed to load payment details");
       // Fallback to using the payment from the list
       setSelectedPayment(payment);
       setIsDetailsDialogOpen(true);
@@ -267,7 +248,7 @@ export function Payments() {
         params.search = globalFilter;
       }
 
-      if (statusFilter !== 'all') {
+      if (statusFilter !== "all") {
         params.status = statusFilter;
       }
 
@@ -276,56 +257,51 @@ export function Payments() {
 
       // Convert payments to CSV
       const headers = [
-        'Date',
-        'Reservation',
-        'Guest',
-        'Guest Email',
-        'Amount',
-        'Currency',
-        'Payment Method',
-        'Status',
-        'Transaction ID',
+        "Date",
+        "Reservation",
+        "Guest",
+        "Guest Email",
+        "Amount",
+        "Currency",
+        "Payment Method",
+        "Status",
+        "Transaction ID",
       ];
       const rows = allPayments.map((payment) => [
-        format(new Date(payment.paidAt), 'yyyy-MM-dd HH:mm:ss'),
+        format(new Date(payment.paidAt), "yyyy-MM-dd HH:mm:ss"),
         payment.reservationNumber || `#${payment.reservationId}`,
         payment.guestName,
-        payment.guestEmail || '',
+        payment.guestEmail || "",
         payment.amount.toString(),
         payment.currency,
         formatPaymentMethod(payment.paymentMethod),
         payment.status,
-        payment.transactionId || '',
+        payment.transactionId || "",
       ]);
 
       const csvContent = [
-        headers.join(','),
-        ...rows.map((row) =>
-          row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')
-        ),
-      ].join('\n');
+        headers.join(","),
+        ...rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")),
+      ].join("\n");
 
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
       const url = URL.createObjectURL(blob);
-      link.setAttribute('href', url);
-      link.setAttribute('download', `hotel-payments-${format(new Date(), 'yyyy-MM-dd')}.csv`);
-      link.style.visibility = 'hidden';
+      link.setAttribute("href", url);
+      link.setAttribute("download", `hotel-payments-${format(new Date(), "yyyy-MM-dd")}.csv`);
+      link.style.visibility = "hidden";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      toast.success('Payments exported successfully');
+      toast.success("Payments exported successfully");
     } catch (error) {
-      console.error('Failed to export payments:', error);
-      toast.error('Failed to export payments');
+      console.error("Failed to export payments:", error);
+      toast.error("Failed to export payments");
     }
   };
 
   const data = useMemo(() => payments, [payments]);
-  const columns = useMemo(
-    () => createColumns(handleViewDetails),
-    [handleViewDetails]
-  );
+  const columns = useMemo(() => createColumns(handleViewDetails), [handleViewDetails]);
 
   const table = useReactTable({
     data,
@@ -350,10 +326,10 @@ export function Payments() {
   // Calculate summary statistics from current page
   // Note: For accurate totals, we'd need a separate endpoint for summary stats
   const summary = useMemo(() => {
-    const completed = payments.filter((p) => p.status === 'completed');
+    const completed = payments.filter((p) => p.status === "completed");
     const totalRevenue = completed.reduce((sum, p) => sum + p.amount, 0);
-    const pending = payments.filter((p) => p.status === 'pending');
-    const failed = payments.filter((p) => p.status === 'failed');
+    const pending = payments.filter((p) => p.status === "pending");
+    const failed = payments.filter((p) => p.status === "failed");
 
     return {
       totalRevenue,
@@ -391,9 +367,7 @@ export function Payments() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Payments</h1>
-          <p className="text-muted-foreground">
-            View payments and financial data for your hotel
-          </p>
+          <p className="text-muted-foreground">View payments and financial data for your hotel</p>
         </div>
         <Button variant="outline" onClick={handleExport}>
           <Download className="mr-2 h-4 w-4" />
@@ -407,7 +381,7 @@ export function Payments() {
           <CardHeader className="pb-2">
             <CardDescription>Total Revenue</CardDescription>
             <CardTitle className="text-2xl">
-              {formatCurrency(summary.totalRevenue, payments[0]?.currency || 'ETB')}
+              {formatCurrency(summary.totalRevenue, payments[0]?.currency || "ETB")}
             </CardTitle>
           </CardHeader>
         </Card>
@@ -481,10 +455,7 @@ export function Payments() {
                       <TableHead key={header.id}>
                         {header.isPlaceholder
                           ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
+                          : flexRender(header.column.columnDef.header, header.getContext())}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -496,20 +467,14 @@ export function Payments() {
                     <TableRow key={row.id}>
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
+                    <TableCell colSpan={columns.length} className="h-24 text-center">
                       No payments found.
                     </TableCell>
                   </TableRow>
@@ -522,7 +487,7 @@ export function Payments() {
           {paginationMeta && paginationMeta.total > 0 && (
             <div className="flex items-center justify-between mt-4">
               <div className="text-sm text-muted-foreground">
-                Showing {paginationMeta.from ?? 0} to {paginationMeta.to ?? 0} of{' '}
+                Showing {paginationMeta.from ?? 0} to {paginationMeta.to ?? 0} of{" "}
                 {paginationMeta.total} payments
               </div>
               {paginationMeta.last_page > 1 && (
@@ -551,27 +516,27 @@ export function Payments() {
                           for (let i = 1; i <= 5; i++) {
                             pages.push(i);
                           }
-                          pages.push('...');
+                          pages.push("...");
                           pages.push(totalPages);
                         } else if (currentPage >= totalPages - 3) {
                           pages.push(1);
-                          pages.push('...');
+                          pages.push("...");
                           for (let i = totalPages - 4; i <= totalPages; i++) {
                             pages.push(i);
                           }
                         } else {
                           pages.push(1);
-                          pages.push('...');
+                          pages.push("...");
                           for (let i = currentPage - 1; i <= currentPage + 1; i++) {
                             pages.push(i);
                           }
-                          pages.push('...');
+                          pages.push("...");
                           pages.push(totalPages);
                         }
                       }
 
                       return pages.map((page, index) => {
-                        if (page === '...') {
+                        if (page === "...") {
                           return (
                             <span key={`ellipsis-${index}`} className="px-2 text-muted-foreground">
                               ...
@@ -582,7 +547,7 @@ export function Payments() {
                         return (
                           <Button
                             key={pageNum}
-                            variant={currentPage === pageNum ? 'default' : 'outline'}
+                            variant={currentPage === pageNum ? "default" : "outline"}
                             size="sm"
                             onClick={() => table.setPageIndex(pageNum - 1)}
                           >
@@ -649,7 +614,8 @@ export function Payments() {
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Status</p>
                   <Badge variant={getStatusBadgeVariant(selectedPayment.status)}>
-                    {selectedPayment.status.charAt(0).toUpperCase() + selectedPayment.status.slice(1)}
+                    {selectedPayment.status.charAt(0).toUpperCase() +
+                      selectedPayment.status.slice(1)}
                   </Badge>
                 </div>
                 {selectedPayment.transactionId && (
@@ -660,9 +626,7 @@ export function Payments() {
                 )}
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Paid At</p>
-                  <p className="text-sm">
-                    {format(new Date(selectedPayment.paidAt), 'PPpp')}
-                  </p>
+                  <p className="text-sm">{format(new Date(selectedPayment.paidAt), "PPpp")}</p>
                 </div>
               </div>
             </div>

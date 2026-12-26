@@ -1,22 +1,29 @@
-import { CalendarRange } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { CardContent } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import type { ReceptionistReservation } from '../api/receptionistApi'
-import type { ReservationStatus } from '../hooks/useReservations'
-import { reservationStatusLabels } from '../hooks/useReservations'
-import { ReservationActions } from './ReservationActions'
+import { CalendarRange } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { ReceptionistReservation } from "../api/receptionistApi";
+import type { ReservationStatus } from "../hooks/useReservations";
+import { reservationStatusLabels } from "../hooks/useReservations";
+import { ReservationActions } from "./ReservationActions";
 
 type Props = {
-  loading: boolean
-  reservations: ReceptionistReservation[]
-  onConfirm: (r: ReceptionistReservation) => void
-  onCheckIn: (r: ReceptionistReservation) => void
-  onCheckOut: (r: ReceptionistReservation) => void
-  onEdit: (r: ReceptionistReservation) => void
-  onCancel: (r: ReceptionistReservation) => void
-}
+  loading: boolean;
+  reservations: ReceptionistReservation[];
+  onConfirm: (r: ReceptionistReservation) => void;
+  onCheckIn: (r: ReceptionistReservation) => void;
+  onCheckOut: (r: ReceptionistReservation) => void;
+  onEdit: (r: ReceptionistReservation) => void;
+  onCancel: (r: ReceptionistReservation) => void;
+};
 
 export function ReservationsTable({
   loading,
@@ -54,12 +61,12 @@ export function ReservationsTable({
                 <TableCell>#{r.id}</TableCell>
                 <TableCell>
                   <div>
-                    <div className="font-semibold">{r.user?.name || 'Guest'}</div>
-                    <div className="text-xs text-muted-foreground">{r.user?.email || ''}</div>
+                    <div className="font-semibold">{r.user?.name || "Guest"}</div>
+                    <div className="text-xs text-muted-foreground">{r.user?.email || ""}</div>
                   </div>
                 </TableCell>
                 <TableCell>
-                  {r.room?.id || 'N/A'} · {r.room?.type || 'N/A'}
+                  {r.room?.id || "N/A"} · {r.room?.type || "N/A"}
                 </TableCell>
                 <TableCell className="text-sm text-muted-foreground">
                   <div className="flex items-center gap-1">
@@ -70,11 +77,11 @@ export function ReservationsTable({
                 <TableCell>
                   <Badge variant="secondary" className="capitalize">
                     {reservationStatusLabels[r.status as ReservationStatus] ||
-                      r.status.replace('_', ' ')}
+                      r.status.replace("_", " ")}
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  {r.currency || 'ETB'} {(r.amount_paid ?? 0).toLocaleString()}
+                  {r.currency || "ETB"} {(r.amount_paid ?? 0).toLocaleString()}
                 </TableCell>
                 <TableCell>
                   <ReservationActions
@@ -99,7 +106,5 @@ export function ReservationsTable({
         </Table>
       )}
     </CardContent>
-  )
+  );
 }
-
-

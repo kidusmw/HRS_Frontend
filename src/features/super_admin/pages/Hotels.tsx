@@ -1,6 +1,6 @@
-import { Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -8,12 +8,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 // Note: Using Dialog instead of AlertDialog if alert-dialog doesn't exist
-import { HotelForm } from '@/features/super_admin/components/HotelForm';
-import { DeleteHotelDialog } from '@/features/super_admin/components/hotels/DeleteHotelDialog';
-import { HotelsTable } from '@/features/super_admin/components/hotels/HotelsTable';
-import { useSuperAdminHotels } from '@/features/super_admin/hooks/useSuperAdminHotels';
+import { HotelForm } from "@/features/super_admin/components/HotelForm";
+import { DeleteHotelDialog } from "@/features/super_admin/components/hotels/DeleteHotelDialog";
+import { HotelsTable } from "@/features/super_admin/components/hotels/HotelsTable";
+import { useSuperAdminHotels } from "@/features/super_admin/hooks/useSuperAdminHotels";
 
 export function Hotels() {
   const hotelsState = useSuperAdminHotels();
@@ -41,9 +41,7 @@ export function Hotels() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Hotels</h1>
-          <p className="text-muted-foreground">
-            Manage hotel properties and configurations
-          </p>
+          <p className="text-muted-foreground">Manage hotel properties and configurations</p>
         </div>
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
           <DialogTrigger asChild>
@@ -54,17 +52,15 @@ export function Hotels() {
           </DialogTrigger>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>
-                {selectedHotel ? 'Edit Hotel' : 'Create Hotel'}
-              </DialogTitle>
+              <DialogTitle>{selectedHotel ? "Edit Hotel" : "Create Hotel"}</DialogTitle>
               <DialogDescription>
                 {selectedHotel
-                  ? 'Update hotel information and settings'
-                  : 'Add a new hotel to the system'}
+                  ? "Update hotel information and settings"
+                  : "Add a new hotel to the system"}
               </DialogDescription>
             </DialogHeader>
             <HotelForm
-              key={selectedHotel ? `hotel-${selectedHotel.id}` : 'hotel-new'}
+              key={selectedHotel ? `hotel-${selectedHotel.id}` : "hotel-new"}
               hotel={selectedHotel}
               onSuccess={onFormSuccess}
               onCancel={() => setIsDialogOpen(false)}
@@ -102,4 +98,3 @@ export function Hotels() {
     </div>
   );
 }
-

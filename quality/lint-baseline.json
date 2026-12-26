@@ -1,0 +1,2118 @@
+{
+  "version": 1,
+  "ruleCount": 132,
+  "entries": [
+    {
+      "path": "src/components/ui/badge.tsx",
+      "rule": "react(only-export-components)",
+      "severity": "error",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+      "anchor": "f7fb5a30c3e4243ba0dad2d3c4fc85f93fdbd0f4e62bf19a81d5bd00ce09f044",
+      "count": 1
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "rule": "react(only-export-components)",
+      "severity": "error",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+      "anchor": "9087f9a6583c8f6a90bb28c43bb0244806a926270364a5f53e7c2afb6400e9c5",
+      "count": 1
+    },
+    {
+      "path": "src/components/ui/chart.tsx",
+      "rule": "typescript(restrict-template-expressions)",
+      "severity": "warning",
+      "message": "Invalid type used in template literal expression.",
+      "anchor": "4019005891802a48d3b83d31ff3e909917aabbbf1aa1fe6e04664db9e5814a83",
+      "count": 1
+    },
+    {
+      "path": "src/components/ui/form.tsx",
+      "rule": "react(only-export-components)",
+      "severity": "error",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+      "anchor": "2e063a7ed72becfb70e59f27cbb8d67492ecfe405acfe3b870e21d999183a8c6",
+      "count": 1
+    },
+    {
+      "path": "src/components/ui/sonner.tsx",
+      "rule": "typescript(no-useless-default-assignment)",
+      "severity": "warning",
+      "message": "Default value is useless because the property has type `string` (not nullish). This default assignment will never be used.",
+      "anchor": "afca87505c3a19b120313e688c6ae0609f1efe0b4bc130a311cd7377eba2fc01",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/api/adminApi.ts",
+      "rule": "typescript(no-empty-object-type)",
+      "severity": "error",
+      "message": "Do not use an empty interface declaration.",
+      "anchor": "df213d8cda43166e17f4a34b7ca30f900af8bb2d0bd85441c760ddb7b5643020",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/api/adminApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c0cf8701f37e2ea0cd7cb36e1a97fb9b6f9df98615d47ac064613d88f7b2dbe3",
+      "count": 4
+    },
+    {
+      "path": "src/features/admin/api/adminApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c25613696a8a7b3367f06f330e234065786ca0c09e916734920a4b7dd6a04b63",
+      "count": 2
+    },
+    {
+      "path": "src/features/admin/components/NotificationBell.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "04c929482ab13003d7abb217d82f19c56674c9532ab42f1ba0ea501b931606b5",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/NotificationBell.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "decb4c151f8cb8ff3f700dc245d5a05e53a21f8987051c839ea0eb939eb56002",
+      "count": 2
+    },
+    {
+      "path": "src/features/admin/components/RoomForm.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Variable 'isAvailable' is declared but never used. Unused variables should start with a '_'.",
+      "anchor": "2c93e6c842b4b740ecb837fa8b12d6da5a2a9be1d465f3e0ec2344f371211542",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/RoomForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/RoomForm.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "d6fa463184aff430f118962f0a387d0dc0dafa5975dcc0a1ad8396304a202a65",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "a86c6a3dd3be8dd720c59454c9c5cf358dd7c9ce4c34fa33b0168db6c23d28e0",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "176a41797453182d0604455ea248bc776727d22bb78cd00976a5e26cd56a0033",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "3f02e9764d1e2951f89a95a59816a8584a444bb00d24be6bb59d7b980924b303",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "8057d098ae7799e2572d8f05a70744f87b660b3e7f949cb5e0c6b1f46ec88b85",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 2
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c3edc00b9fc4f0b408901a77079fb77bd8c7288ad6907fe1d6db4aa0c31301c7",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "fa64803b663de59e5209051fdbe75a7065b0df3f362cc06dbdaa423443bd3bda",
+      "count": 2
+    },
+    {
+      "path": "src/features/admin/components/UserForm.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "b7e316c6a85b3f37050994b92094ff12f4418d1bb2635f374107a60810011817",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/layout/AppSidebar.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Catch parameter 'error' is caught but never used.",
+      "anchor": "7a9b78c9d21162522e694917a89f05d73292fb75bff89f0cb933a7f3e63a983a",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/layout/AppSidebar.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "101423528d8cd012948aa096aa01161cec14bfd1093764b19d3264b1dacc5e2a",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/layout/AppSidebar.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "6988eb0a73d6e7c3e54b226eadfd79fe076da204d9c37b13ec1b917cc7948463",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/layout/AppSidebar.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "77d05ba847ae0fff6d14442748200a5b9f052938e9a3d20d5eed2b5d402b1fe0",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/layout/AppSidebar.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "85a14e61c0e045b30e64b4b6eea809f37f46206b2df8e413f97e9e7e0bc73e0c",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/layout/Topbar.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Backups.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Backups.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 2
+    },
+    {
+      "path": "src/features/admin/pages/Backups.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "16d1f41722775b6c297f8c82fceab7b1d0cdbcb86450137b4ac6e5589804c10f",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Backups.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "ee613d44a1f3a52eade7c945877305c810973bbe3f60e5a5feb6a52a5a892da0",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Dashboard.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "6f83757ae4b2b01320fc628abd186f3ca67211b24dd30f6242862495357a841b",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Logs.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Logs.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "b77078495ebf5907a87f044d4979f25002a57a69b40cbbbcde58d9cf4f831438",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Logs.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has a missing dependency: 'log'",
+      "anchor": "6e72ad9bf5c7778d7a254a948033c6d9d0e46f314f69c6eb96bba600a561a05d",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Logs.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "03e80858318c3844f1d94e1978cb3ebd0df224ab00bab17065a2454f2e0b0972",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Logs.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "df7a5f4187b813eae7f4ab6bcfc0d5d3f483328813971b7ef6d4604cd5d880c2",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Payments.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Payments.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React hook useMemo depends on `handleViewDetails`, which changes every render",
+      "anchor": "d40e2839429028f29f0274a4c04d54155406a8e111f48ff18de84ee850bf6422",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Payments.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "049d478e274eda3db679fbc0a7fd8688923ed4bae539911c32c3ed1de4022b4d",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Parameter 'value' is declared but never used. Unused parameters should start with a '_'.",
+      "anchor": "364c471125372656e1a3dae6f1dceeb5ce3d101e5232d7c31e5995d9a8689c43",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "07a0c7a385637a2de7799ef407cce0282eb15154524f70c0590de515b18a5735",
+      "count": 2
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "3ec3440dd1c1b0e043b675ad89122c9611b960702a33efc884621957920c9a7f",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "aea78242a7f1f19fc25a47ac5000c3f75c7eef125ac89d84c5e5181b5522959f",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c16c89bdfbda7c7292edc1b301b4c7776e4fcf246373a5608d2587163ec22cd5",
+      "count": 2
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "b47c629a94456650eb008ffcf55184a006570b220bdf53c9782646a2136fd4b7",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Rooms.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Rooms.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has a missing dependency: 'roomImagePreviews'",
+      "anchor": "251576b7345f104be6ddceb5465aba39f34168160494e5a02f2377f53ccf914c",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Rooms.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 8
+    },
+    {
+      "path": "src/features/admin/pages/Rooms.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "ea904bf9b29cd7f7586dc0819c8c17f0e3f1bea4dea8276565884eaf62f61710",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Rooms.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "37aca4f692607f1e2aafffef23585b4ee3cb8ef41e955991554cfec4eba22e6e",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Settings.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "c92f49e0b20bf4e1570f0aee3ac148a0d0492ad61b3c39ba4d718e5fed961ad9",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Settings.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "f08d2d5bb23de58f35d8de7ffaebce6fc45cc69ca1afb0d64b3feeff7537c210",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Settings.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has a missing dependency: 'selectedPreviews'",
+      "anchor": "47e5e8a6fe776cd93a602a70da91edbe6c3d37cd40e02e905fee0bb99809b054",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Settings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Settings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "f187452ebdfcbb54090e738e4eff9a79f934b3c087790e9ed8e9d0dff7ad4fd9",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Settings.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "c555ea21ba76e5abaa0c04b01aa9048001b3274bf2813d626f90a2d5ddd75307",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Users.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/admin/pages/Users.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 4
+    },
+    {
+      "path": "src/features/admin/pages/Users.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "7978dd47b71847f4677826ba6758beb8d8499455c6d93a04362171ee6901329e",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/api/authApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "64b20d0450ce11a129983535e7aef4be0f6178d0c18b4cc12ff2b5b1ca960e35",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/api/authApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "f4df7e00cce23876c334ac6ec911f9882b201861c825d4c7ea6d9233c8185069",
+      "count": 2
+    },
+    {
+      "path": "src/features/auth/authSlice.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 4
+    },
+    {
+      "path": "src/features/auth/components/login-form.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Catch parameter 'error' is caught but never used.",
+      "anchor": "7a9b78c9d21162522e694917a89f05d73292fb75bff89f0cb933a7f3e63a983a",
+      "count": 2
+    },
+    {
+      "path": "src/features/auth/components/login-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "221fdbadc41d850c5be005bd7f499768c5d38e195a87ba2218e2ac4334f80068",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/login-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "80cfb94b5515152631260b51c01f8c84e6506afe952c9564a8b7baa9c28c51b0",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/login-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "c69c574a31d2b35fbc3874a5af0ec602c9e5df9434fbfb4369daacd5052c0c51",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/login-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "cd39f1d524e048c094df079b53abc1695ec73bb46516c6b4ecdc573dc6243d8c",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/login-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "e5e7a991593ee119bb7b9b377604f7aef202aa607afab255a2a20468961f510d",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/signup-form.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Catch parameter 'error' is caught but never used.",
+      "anchor": "7a9b78c9d21162522e694917a89f05d73292fb75bff89f0cb933a7f3e63a983a",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/signup-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "221fdbadc41d850c5be005bd7f499768c5d38e195a87ba2218e2ac4334f80068",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/signup-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "c69c574a31d2b35fbc3874a5af0ec602c9e5df9434fbfb4369daacd5052c0c51",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/signup-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "cd39f1d524e048c094df079b53abc1695ec73bb46516c6b4ecdc573dc6243d8c",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/components/signup-form.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "e5e7a991593ee119bb7b9b377604f7aef202aa607afab255a2a20468961f510d",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/hooks/useGoogleOAuthCallback.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "551cbfe38c533f1e6535fde45f2d3038e43087e1b6dcc9b93e04d155c23bb5f1",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/hooks/useGoogleOAuthCallback.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "629d6c3a6285167ebb331bee63174135342fd7fa758f8d12febd6291cb0c42f4",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/hooks/useGoogleOAuthCallback.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "0ce97b20017bfb53100f28731968bcb2ef7ccd759786b239c4cfbb9510c8e01a",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/mappers/userMapper.ts",
+      "rule": "typescript(no-redundant-type-constituents)",
+      "severity": "warning",
+      "message": "\"\\\"admin\\\"\" | \"\\\"client\\\"\" | \"\\\"manager\\\"\" | \"\\\"receptionist\\\"\" | \"\\\"super_admin\\\"\" | \"\\\"superadmin\\\"\" is overridden by string in this union type.",
+      "anchor": "8be68842e42fa47dc4c2a30e7340b42c05e8c0c75b60ee177e627b0f20072f7b",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/pages/ResetPasswordPage.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "e238b88a5fbafde83d8ad5a72f6245bd06f8c7e895eba8c36a63b16b92453137",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/pages/ResetPasswordPage.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/pages/ResetPasswordPage.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/pages/VerifyEmailPage.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "11a032d3ec607e538c3dd1dcb4f3f93aff26e50330e51cd2b77c6aeb4eba9dc0",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/pages/VerifyEmailPage.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "e3a8343eb3c4632ead6de469360532c9600c26d8453905a6d97a366cbd3a18cc",
+      "count": 1
+    },
+    {
+      "path": "src/features/auth/pages/VerifyEmailPage.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "318da74bb4de9a8062aca75fe02f626421ec70e53e4e05c2cf7fd63d5fbb6b8d",
+      "count": 2
+    },
+    {
+      "path": "src/features/auth/pages/VerifyEmailPage.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/api/customerApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "58c906d287bc67bdeff4e08485f0486802e93cfc48a7317ce00fbb3f3e585b8c",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/api/customerApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "85a1d466b6d848f0b41c550ec1799a333838106a9b0586614005787307e100ff",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/api/customerApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/hooks/useUnavailableCustomerDates.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "bd438495b4c72e9d54c71195fc8ead7897e9095e6f81a6ac6231213ca3767ea4",
+      "count": 2
+    },
+    {
+      "path": "src/features/customer/layout/CustomerFooter.tsx",
+      "rule": "react(purity)",
+      "severity": "warning",
+      "message": "Cannot call impure function during render",
+      "anchor": "88964a9211480b3996699a14137985e20344b76361169c7c3e7247e19973a3a4",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Explore.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "2450e049a429a737eac784f5cac48c46a0af054c59cfc5198cb47dbc51b6d225",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Explore.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "f2d561b625eeb80dbb587ea5433ff00ab1050cba4513c54958f27fabaaeade0a",
+      "count": 2
+    },
+    {
+      "path": "src/features/customer/pages/HotelDetail.tsx",
+      "rule": "react(purity)",
+      "severity": "warning",
+      "message": "Cannot call impure function during render",
+      "anchor": "dfe4bf96bd1a253c73878f522c5ab4a5a91ca123f2fe7cbef40d29551da14b6c",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/HotelDetail.tsx",
+      "rule": "react(purity)",
+      "severity": "warning",
+      "message": "Cannot call impure function during render",
+      "anchor": "e1ef9834e01a175fc2720086d05ce30493c2a290492cdec4c849b644d0f03909",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/HotelDetail.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "2450e049a429a737eac784f5cac48c46a0af054c59cfc5198cb47dbc51b6d225",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/HotelDetail.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "5893a38cdc0fe78a727f5d85ac0bb0ae72382971ac86e3f7041ddce2af5ac674",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/HotelDetail.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/HotelDetail.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "486af396cbe99b12958b802f6d531528ed2048034529bce2bdd72a9048ebb242",
+      "count": 2
+    },
+    {
+      "path": "src/features/customer/pages/HotelDetail.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "720d80f3488fb6539b1313a6f10e1c4f8a2a3a571a8ce7c9b90e1440e4d634c6",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/PaymentReturn.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "b351754b52119799e8cfa8ea15f87a4e26e59ce1d0a84747a886d642290d93c6",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/PaymentReturn.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4b5d4be6fdfacd1643f8bee560d1e7e84169d11ca8eccd78e803d7c4cee09080",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Profile.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Parameter 'value' is declared but never used. Unused parameters should start with a '_'.",
+      "anchor": "364c471125372656e1a3dae6f1dceeb5ce3d101e5232d7c31e5995d9a8689c43",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "07a0c7a385637a2de7799ef407cce0282eb15154524f70c0590de515b18a5735",
+      "count": 2
+    },
+    {
+      "path": "src/features/customer/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "3ec3440dd1c1b0e043b675ad89122c9611b960702a33efc884621957920c9a7f",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c16c89bdfbda7c7292edc1b301b4c7776e4fcf246373a5608d2587163ec22cd5",
+      "count": 2
+    },
+    {
+      "path": "src/features/customer/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "b47c629a94456650eb008ffcf55184a006570b220bdf53c9782646a2136fd4b7",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Reservations.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "2450e049a429a737eac784f5cac48c46a0af054c59cfc5198cb47dbc51b6d225",
+      "count": 1
+    },
+    {
+      "path": "src/features/customer/pages/Reservations.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "3869298a4657284d7b05d6f4173ed60b4ada61afbce01ea292d93a2b0508b064",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/api/managerApi.ts",
+      "rule": "eslint(no-useless-catch)",
+      "severity": "error",
+      "message": "Unnecessary try/catch wrapper",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/api/managerApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/components/NotificationBell.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b5ab69336823e4b80ac79e21d13d963fc7616c30ae06b1e28c9267f991122971",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/components/NotificationBell.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "1fde685db2fcba6de0571a3b00aa83a47c7f36ad0eb3d9af6031fd5b99484ac8",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/components/NotificationBell.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "decb4c151f8cb8ff3f700dc245d5a05e53a21f8987051c839ea0eb939eb56002",
+      "count": 2
+    },
+    {
+      "path": "src/features/manager/layout/ManagerTopbar.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Bookings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "1cd3afff1238807388b61a308ce13fb8a6345b45758b6e63bb018d339c7f2c74",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Bookings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "5bcd8ce970200c294d968d8924da175223a77231ed7be6c4eeddc7bc7c279897",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Bookings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "7ff361ea12f8b2ab414e0c15e7193f3865d471ad29dd504a07bb0935356d24c0",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Bookings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "8f70ac26fb740413263c91fb5def682e8ec8db39316e61e6c01636d13e09d87e",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Bookings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "aaca5b42b8fbcd6efb35034e27f48296ba34d83b30a7094a32a2bd513172df22",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Bookings.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Bookings.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "24b527a3a6091a9c1bad2e6d72aad3c14ac020468a06202377a27a4e440a0026",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "79eebdf333d997a7f2c37c39b0175ce604c52fcddbda2afe0e76421f393872b6",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "7e37292bed83931e314d51964be86ecb99b44a393bde7b867bf2853527bec356",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "7ff361ea12f8b2ab414e0c15e7193f3865d471ad29dd504a07bb0935356d24c0",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "98e50ad76be7561bc1bbc24ff904ce3c535ef5031a6f1e03e74fc46102884a1e",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "feffe98ea6524f2cd3045d86223585247e9df52da8961e568ff8ef95b5fc71d2",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Dashboard.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "6f83757ae4b2b01320fc628abd186f3ca67211b24dd30f6242862495357a841b",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "react(purity)",
+      "severity": "warning",
+      "message": "Cannot call impure function during render",
+      "anchor": "31a26bdf34ef9b318fee8098f501b9e4b25a8e32cf2b8a00a5477074975d82ef",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "4c83c18eada478edc3e2c44bb20e04550c8b3238f5966ced70d6ea40ebbc9814",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "699a32ea0ee86e2c7a55a4fdebcdd84462bf206ad1e6c3a3014cf5fd31f11e55",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "178070d80b0daab91b1c9f60a625376e43a85fcc4d6cd42da6e4f718d12a069e",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "18122d2a0d48218987efaf9bb3a96d9de00d38ccbb1228952c71cd4438abc73c",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "261efb2fa8f770ca47e6588c0240d1b68aa118288efb8a448baab9fdc45b1a2c",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "2ae560db9a7f606eb21426d82652ada2d0350649c8262894d56080c866790cd1",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "38bec6acb384bafd20ae6248ea349e91b83ff70cbc060e3906c99cf702527070",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "494c149125d9800a74b164fefd116c7a02e37acacd5dcf93607548f7c9d49cba",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "724c317acf115797560cb581751322cc1dd39378edbc766d0c2926a18d4ff8d0",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "77f636250a2902a4f957f1d66a82f92e1c2a9dc5136e31c3899d398f5aef4a40",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "aaca5b42b8fbcd6efb35034e27f48296ba34d83b30a7094a32a2bd513172df22",
+      "count": 2
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 2
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "ea1ec8b0000f2a625744d4141b107d71b758209a9897fc99d891c32ce22f054d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Employees.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "ef150c7b3d63813c0013fb2e727e9c4ddd3c7797b341c6888341e691a0da82ba",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Occupancy.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "7e37292bed83931e314d51964be86ecb99b44a393bde7b867bf2853527bec356",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Occupancy.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b4dd7c3ba2025de7c3e60eba1fe3975e2b25d8ff8500ca612e04962388e735a3",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Occupancy.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 2
+    },
+    {
+      "path": "src/features/manager/pages/Occupancy.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "d36d738812be0b00922223acc2d35ae3ccd8f6b19cbf760f458f12a33eecb973",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Occupancy.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4c07e82ce6619498b270c4074904939e1eb3a689568ade34c774b60fe2a19c11",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Occupancy.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "7fae209181afb8c847f99b96435ed926ca5df9f8cd32dce436a9c74d3682b646",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Operations.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "4d25dcf1bdf5799bbdf2a6fe8584adcf49b3dd80ec9e66265d391918d32fb2ce",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Operations.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "853c53ea630a76b8413b60a3aafd8ed8f2ee5187ede89d77a54df70c71967169",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Operations.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "aaca5b42b8fbcd6efb35034e27f48296ba34d83b30a7094a32a2bd513172df22",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Operations.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b1d7596a4ebdb6cc5d4af7933cf1658a0626069253b3072f0a0a957d1cde2d39",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Operations.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 2
+    },
+    {
+      "path": "src/features/manager/pages/Operations.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "42c0426f178923f5172c096d2f748404cb8013a79a626ad55384b39561095720",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Overrides.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "27e2e23abcac2aecce357526ff04e69359c4b859c4b38e7fb4ba8ee4a86573b4",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Overrides.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "8f70ac26fb740413263c91fb5def682e8ec8db39316e61e6c01636d13e09d87e",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Overrides.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "aaca5b42b8fbcd6efb35034e27f48296ba34d83b30a7094a32a2bd513172df22",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Overrides.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Overrides.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "feffe98ea6524f2cd3045d86223585247e9df52da8961e568ff8ef95b5fc71d2",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Overrides.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "b826bb5e6ea7cb71d37cde73535db1a1ea60062ecb4d9dffebe555ca60f73186",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Profile.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Parameter 'value' is declared but never used. Unused parameters should start with a '_'.",
+      "anchor": "364c471125372656e1a3dae6f1dceeb5ce3d101e5232d7c31e5995d9a8689c43",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "07a0c7a385637a2de7799ef407cce0282eb15154524f70c0590de515b18a5735",
+      "count": 2
+    },
+    {
+      "path": "src/features/manager/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "3ec3440dd1c1b0e043b675ad89122c9611b960702a33efc884621957920c9a7f",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c16c89bdfbda7c7292edc1b301b4c7776e4fcf246373a5608d2587163ec22cd5",
+      "count": 2
+    },
+    {
+      "path": "src/features/manager/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "b47c629a94456650eb008ffcf55184a006570b220bdf53c9782646a2136fd4b7",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Reports.tsx",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "dbfc14541dba258a8c27a55429d7f05fd49c55662e1183aafa264e85b47e71b8",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Reports.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has a missing dependency: 'loadReport'",
+      "anchor": "dbfc14541dba258a8c27a55429d7f05fd49c55662e1183aafa264e85b47e71b8",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Reports.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "10b7667b1610a056493ad1cbe199d34518e557f5d315c9d7064ef98a4544f7d3",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Reports.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "7c89691a20c90cfc024c5a9315610e3524d2b49f462ef01860698581a730d76e",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Reports.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Reports.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "fa877a04fb7ba070594ccd1b4639159797d2297f903b5b351daf2143a0608b3d",
+      "count": 1
+    },
+    {
+      "path": "src/features/manager/pages/Reports.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "dbfc14541dba258a8c27a55429d7f05fd49c55662e1183aafa264e85b47e71b8",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/api/receptionistApi.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "27ac296c16b3945ce993b9f160729217e78dddce0aeae541722094df556d6c8c",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/hooks/useReservations.ts",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "8030a91e90018056952a0b20361d1550fd5eace72b0f59aa3b8debcf6f9f8a53",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/hooks/useReservations.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/hooks/useReservations.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "e3c3ad700e35ff01283c5ba15dfc4edc28ea86134b6324f44f913bcd5f068616",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/hooks/useReservations.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "8030a91e90018056952a0b20361d1550fd5eace72b0f59aa3b8debcf6f9f8a53",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/hooks/useRooms.ts",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "324a745e47481028fe1f6bcb6443de67d9fc4cbe1ee5eb6b80ab7ae16e444a83",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/hooks/useRooms.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/hooks/useRooms.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "58762547a7f2300fa1fd0b097331deb2db8e54209a64afd6292d0282522302e1",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/hooks/useWalkInForm.ts",
+      "rule": "react(purity)",
+      "severity": "warning",
+      "message": "Cannot call impure function during render",
+      "anchor": "146b43e5894b07bef111c0f1ebee798e4e25f6dd7aff8215dc7ce24d60a223e6",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/hooks/useWalkInUnavailableDates.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "bd438495b4c72e9d54c71195fc8ead7897e9095e6f81a6ac6231213ca3767ea4",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/layout/ReceptionistTopbar.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "98e50ad76be7561bc1bbc24ff904ce3c535ef5031a6f1e03e74fc46102884a1e",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Dashboard.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Dashboard.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "6f83757ae4b2b01320fc628abd186f3ca67211b24dd30f6242862495357a841b",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Profile.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Parameter 'value' is declared but never used. Unused parameters should start with a '_'.",
+      "anchor": "364c471125372656e1a3dae6f1dceeb5ce3d101e5232d7c31e5995d9a8689c43",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "07a0c7a385637a2de7799ef407cce0282eb15154524f70c0590de515b18a5735",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "3ec3440dd1c1b0e043b675ad89122c9611b960702a33efc884621957920c9a7f",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c16c89bdfbda7c7292edc1b301b4c7776e4fcf246373a5608d2587163ec22cd5",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "b47c629a94456650eb008ffcf55184a006570b220bdf53c9782646a2136fd4b7",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Reports.tsx",
+      "rule": "react(immutability)",
+      "severity": "warning",
+      "message": "Cannot access variable while it is being initialized",
+      "anchor": "dbfc14541dba258a8c27a55429d7f05fd49c55662e1183aafa264e85b47e71b8",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Reports.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has a missing dependency: 'loadReport'",
+      "anchor": "dbfc14541dba258a8c27a55429d7f05fd49c55662e1183aafa264e85b47e71b8",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Reports.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Reports.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "dbfc14541dba258a8c27a55429d7f05fd49c55662e1183aafa264e85b47e71b8",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Reservations.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useCallback has a missing dependency: 'rooms'",
+      "anchor": "65bc8b9f73ef56426cb168cb9b4add978f73b1e92112a1267ec8615c8d5ea8c6",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Reservations.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has a missing dependency: 'rooms'",
+      "anchor": "e272ef8c8e77a2cdd9e19be92c587bc0335ba2e380a1d211a17d686beb53f058",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Reservations.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "e272ef8c8e77a2cdd9e19be92c587bc0335ba2e380a1d211a17d686beb53f058",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Rooms.tsx",
+      "rule": "react(immutability)",
+      "severity": "warning",
+      "message": "Cannot access variable while it is being initialized",
+      "anchor": "36ae9f5c46becceb834ffcecf781b20d82b9861b215058786569e4ad44e4edfa",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Rooms.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has a missing dependency: 'loadRooms'",
+      "anchor": "36ae9f5c46becceb834ffcecf781b20d82b9861b215058786569e4ad44e4edfa",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/pages/Rooms.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "aaca5b42b8fbcd6efb35034e27f48296ba34d83b30a7094a32a2bd513172df22",
+      "count": 1
+    },
+    {
+      "path": "src/features/receptionist/pages/Rooms.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 2
+    },
+    {
+      "path": "src/features/receptionist/pages/Rooms.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "36ae9f5c46becceb834ffcecf781b20d82b9861b215058786569e4ad44e4edfa",
+      "count": 2
+    },
+    {
+      "path": "src/features/super_admin/api/dtos/hotelDto.ts",
+      "rule": "typescript(no-base-to-string)",
+      "severity": "warning",
+      "message": "'value' will use Object's default stringification format ('[object Object]') when stringified.",
+      "anchor": "b868182257a051ac9f5f915f266651cd511a35cad20904fd8129844d25a58670",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/api/settingsApi.ts",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Variable 'systemLogoUrl' is declared but never used. Unused variables should start with a '_'.",
+      "anchor": "d582a247b2f522294e403d55a86c4525f9612e781f70fffbba42bcb03c77cba0",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/HotelForm.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has missing dependencies: 'hotel.name', 'hotel.country', 'hotel.city', 'hotel.phoneNumber', 'hotel', 'hotel.email', and 'hotel.adminId'",
+      "anchor": "cfe23e7902fa510253f5e2fc82211d39c91084c7074fc989dda3af73b735ed32",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/HotelForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/HotelForm.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4cae74cc08a63938b57de509960d12d8c73a2ff675a284cdce9017073fe438de",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/NotificationBell.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "9c56887a67a175ab63cec0bd95c65646dd1a2269d6811fbf6dedd2b5d94ef699",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/NotificationBell.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "d362f3e1068d9849f0e531713aa6c7a98b443e22b4d6aa17379f9b68c6074a2f",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/NotificationBell.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "decb4c151f8cb8ff3f700dc245d5a05e53a21f8987051c839ea0eb939eb56002",
+      "count": 2
+    },
+    {
+      "path": "src/features/super_admin/components/UserForm.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "a86c6a3dd3be8dd720c59454c9c5cf358dd7c9ce4c34fa33b0168db6c23d28e0",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/UserForm.tsx",
+      "rule": "react-hooks(exhaustive-deps)",
+      "severity": "warning",
+      "message": "React Hook useEffect has missing dependencies: 'user', 'user.phoneNumber', 'user.role', 'user.hotelId', 'user.isActive', 'user.email', and 'user.name'",
+      "anchor": "e13f40273da81be3c5290536db8b9106b144b83d5f8461835d0282d79469a291",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "176a41797453182d0604455ea248bc776727d22bb78cd00976a5e26cd56a0033",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/UserForm.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/UserForm.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "90c8621c4e388b4c0061d316d5ea50822419b187eee793a3a35cea6c31521eb4",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/backups/BackupsTable.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/hotels/HotelsTable.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/logs/LogsTable.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/components/users/UsersTable.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "d6283990942c930be95ec3ac5f179fe7412016fb3c444e7d6a0d8ddb947238ac",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminBackups.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 3
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminBackups.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "16d1f41722775b6c297f8c82fceab7b1d0cdbcb86450137b4ac6e5589804c10f",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminBackups.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "90c8621c4e388b4c0061d316d5ea50822419b187eee793a3a35cea6c31521eb4",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminBackups.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "ee613d44a1f3a52eade7c945877305c810973bbe3f60e5a5feb6a52a5a892da0",
+      "count": 2
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminHotels.ts",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "eae854b5e4b8375550369e941255ecdfca3fae288be75aaabc6a60b8a6849168",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminHotels.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminHotels.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "eae854b5e4b8375550369e941255ecdfca3fae288be75aaabc6a60b8a6849168",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminLogs.ts",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "2239288b03f6a60c44365cf710c5deb7e4862b7820d5aad4d1dd4e09075dcea6",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminLogs.ts",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "3ebe71749ab15582fd5c084a2df04e517db4b9a84b57247206499bceb12a37b1",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminLogs.ts",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "609702a538835af8edd350be750fc5b38971a8bf9e8188a1a52a2649d55a442b",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminLogs.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "3ebe71749ab15582fd5c084a2df04e517db4b9a84b57247206499bceb12a37b1",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminLogs.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "609702a538835af8edd350be750fc5b38971a8bf9e8188a1a52a2649d55a442b",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminUsers.ts",
+      "rule": "react(set-state-in-effect)",
+      "severity": "warning",
+      "message": "Calling setState synchronously within an effect can trigger cascading renders",
+      "anchor": "eae854b5e4b8375550369e941255ecdfca3fae288be75aaabc6a60b8a6849168",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminUsers.ts",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/hooks/useSuperAdminUsers.ts",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "eae854b5e4b8375550369e941255ecdfca3fae288be75aaabc6a60b8a6849168",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/layout/Topbar.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Backups.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "0667a81a373cdabfd407b92f3f6b568ba22fdd93290904e6ece4da6c30cb30c3",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Dashboard.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "7978dd47b71847f4677826ba6758beb8d8499455c6d93a04362171ee6901329e",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Logs.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "42c0fc7f3b626a70d9f94006f2605a010312f09508516c51c56b939e5ccce764",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/PaymentOptions.tsx",
+      "rule": "react(immutability)",
+      "severity": "warning",
+      "message": "Cannot access variable while it is being initialized",
+      "anchor": "c555ea21ba76e5abaa0c04b01aa9048001b3274bf2813d626f90a2d5ddd75307",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/PaymentOptions.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "c555ea21ba76e5abaa0c04b01aa9048001b3274bf2813d626f90a2d5ddd75307",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "eslint(no-unused-vars)",
+      "severity": "error",
+      "message": "Parameter 'value' is declared but never used. Unused parameters should start with a '_'.",
+      "anchor": "364c471125372656e1a3dae6f1dceeb5ce3d101e5232d7c31e5995d9a8689c43",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "07a0c7a385637a2de7799ef407cce0282eb15154524f70c0590de515b18a5735",
+      "count": 2
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "3ec3440dd1c1b0e043b675ad89122c9611b960702a33efc884621957920c9a7f",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "aea78242a7f1f19fc25a47ac5000c3f75c7eef125ac89d84c5e5181b5522959f",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "typescript(no-explicit-any)",
+      "severity": "error",
+      "message": "Unexpected `any`. Specify a different type.",
+      "anchor": "c16c89bdfbda7c7292edc1b301b4c7776e4fcf246373a5608d2587163ec22cd5",
+      "count": 2
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Profile.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "b47c629a94456650eb008ffcf55184a006570b220bdf53c9782646a2136fd4b7",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Settings.tsx",
+      "rule": "react(incompatible-library)",
+      "severity": "warning",
+      "message": "Use of incompatible library",
+      "anchor": "b97dfcfda01f10ca4cef465bb7f77c904ba0b8bc9e3e87a5eefe4469120f3432",
+      "count": 1
+    },
+    {
+      "path": "src/features/super_admin/pages/Settings.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "c555ea21ba76e5abaa0c04b01aa9048001b3274bf2813d626f90a2d5ddd75307",
+      "count": 1
+    },
+    {
+      "path": "src/main.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "f19c651a266ab0e285a104022d342dbc8696ed4f263ce370d9997c0d7a03d26f",
+      "count": 1
+    },
+    {
+      "path": "src/main.tsx",
+      "rule": "typescript(no-floating-promises)",
+      "severity": "warning",
+      "message": "Promises must be awaited, add void operator to ignore.",
+      "anchor": "f43386865b30f0014b2b3853b5b2ee78ed95084bebb3464650a6fb47f7430b70",
+      "count": 1
+    },
+    {
+      "path": "vite.config.ts",
+      "rule": "eslint(no-undef)",
+      "severity": "error",
+      "message": "'__dirname' is not defined.",
+      "anchor": "6e0d89ef9b289e030b34510dc16fe52c32c995e376c5718912d7ba503b98a114",
+      "count": 1
+    }
+  ]
+}

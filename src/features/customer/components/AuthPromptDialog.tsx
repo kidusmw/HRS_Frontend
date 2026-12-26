@@ -1,15 +1,15 @@
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useLocation, useNavigate } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Props = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
 
 export function AuthPromptDialog({ open, onOpenChange }: Props) {
-  const navigate = useNavigate()
-  const location = useLocation()
+  const navigate = useNavigate();
+  const location = useLocation();
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -23,7 +23,7 @@ export function AuthPromptDialog({ open, onOpenChange }: Props) {
         <div className="flex flex-wrap gap-2 pt-4">
           <Button
             onClick={() =>
-              navigate('/login', { state: { from: location.pathname + location.search } })
+              navigate("/login", { state: { from: location.pathname + location.search } })
             }
           >
             Login
@@ -31,7 +31,7 @@ export function AuthPromptDialog({ open, onOpenChange }: Props) {
           <Button
             variant="outline"
             onClick={() =>
-              navigate('/register', { state: { from: location.pathname + location.search } })
+              navigate("/register", { state: { from: location.pathname + location.search } })
             }
           >
             Create account
@@ -39,6 +39,5 @@ export function AuthPromptDialog({ open, onOpenChange }: Props) {
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-

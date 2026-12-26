@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Bell } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useState, useEffect } from "react";
+import { Bell } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,29 +8,29 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { formatDistanceToNow } from 'date-fns';
-import { getNotifications, markNotificationRead } from '../api/managerApi';
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDistanceToNow } from "date-fns";
+import { getNotifications, markNotificationRead } from "../api/managerApi";
 
 function getNotificationBadgeVariant(type: string) {
   switch (type) {
-    case 'reservation':
-      return 'default';
-    case 'user':
-      return 'secondary';
-    case 'attendance':
-      return 'outline';
-    case 'alert':
-      return 'destructive';
-    case 'hotel':
-      return 'default';
-    case 'settings':
-      return 'secondary';
+    case "reservation":
+      return "default";
+    case "user":
+      return "secondary";
+    case "attendance":
+      return "outline";
+    case "alert":
+      return "destructive";
+    case "hotel":
+      return "default";
+    case "settings":
+      return "secondary";
     default:
-      return 'default';
+      return "default";
   }
 }
 
@@ -46,7 +46,7 @@ export function NotificationBell() {
         const response = await getNotifications({ limit: 10 });
         setNotifications(response.data || []);
       } catch (error) {
-        console.error('Failed to load notifications:', error);
+        console.error("Failed to load notifications:", error);
       } finally {
         setIsLoading(false);
       }
@@ -68,7 +68,7 @@ export function NotificationBell() {
           const response = await getNotifications({ limit: 10 });
           setNotifications(response.data || []);
         } catch (error) {
-          console.error('Failed to load notifications:', error);
+          console.error("Failed to load notifications:", error);
         }
       };
       fetchNotifications();
@@ -76,17 +76,17 @@ export function NotificationBell() {
   }, [isOpen]);
 
   // Filter to only show unread notifications
-  const unreadNotifications = notifications.filter((n) => n.status === 'unread');
+  const unreadNotifications = notifications.filter((n) => n.status === "unread");
   const unreadCount = unreadNotifications.length;
 
   const handleMarkAsRead = async (notificationId: number) => {
     try {
       await markNotificationRead(notificationId);
       setNotifications((prev) =>
-        prev.map((n) => (n.id === notificationId ? { ...n, status: 'read' } : n))
+        prev.map((n) => (n.id === notificationId ? { ...n, status: "read" } : n)),
       );
     } catch (error) {
-      console.error('Failed to mark notification as read:', error);
+      console.error("Failed to mark notification as read:", error);
     }
   };
 
@@ -124,7 +124,7 @@ export function NotificationBell() {
                   className="flex flex-col items-start gap-1 py-3 cursor-pointer"
                   onSelect={(e) => {
                     e.preventDefault();
-                    if (notification.status === 'unread') {
+                    if (notification.status === "unread") {
                       handleMarkAsRead(notification.id);
                     }
                   }}
@@ -136,15 +136,13 @@ export function NotificationBell() {
                     >
                       {notification.type}
                     </Badge>
-                    {notification.status === 'unread' && (
+                    {notification.status === "unread" && (
                       <div className="h-2 w-2 rounded-full bg-primary" />
                     )}
                   </div>
                   <p className="text-sm">{notification.message}</p>
                   {notification.hotelName && (
-                    <p className="text-xs text-muted-foreground">
-                      {notification.hotelName}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{notification.hotelName}</p>
                   )}
                   <p className="text-xs text-muted-foreground">
                     {formatDistanceToNow(new Date(notification.timestamp), {
@@ -160,7 +158,7 @@ export function NotificationBell() {
         <DropdownMenuItem
           onClick={() => {
             setIsOpen(false);
-            window.location.href = '/manager/occupancy';
+            window.location.href = "/manager/occupancy";
           }}
         >
           View all notifications
@@ -169,4 +167,3 @@ export function NotificationBell() {
     </DropdownMenu>
   );
 }
-

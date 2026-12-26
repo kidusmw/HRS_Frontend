@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import { Plus } from 'lucide-react'
-import type { UserListItem } from '@/types/admin'
-import { Button } from '@/components/ui/button'
-import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer'
-import { ScrollArea } from '@/components/ui/scroll-area'
-import { Skeleton } from '@/components/ui/skeleton'
-import { UserForm } from '@/features/super_admin/components/UserForm'
+import { useState } from "react";
+import { Plus } from "lucide-react";
+import type { UserListItem } from "@/types/admin";
+import { Button } from "@/components/ui/button";
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { UserForm } from "@/features/super_admin/components/UserForm";
 import {
   Dialog,
   DialogContent,
@@ -13,17 +13,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { DeleteUserDialog } from '@/features/super_admin/components/users/DeleteUserDialog'
-import { UsersTable } from '@/features/super_admin/components/users/UsersTable'
-import { useSuperAdminUsers } from '@/features/super_admin/hooks/useSuperAdminUsers'
+} from "@/components/ui/dialog";
+import { DeleteUserDialog } from "@/features/super_admin/components/users/DeleteUserDialog";
+import { UsersTable } from "@/features/super_admin/components/users/UsersTable";
+import { useSuperAdminUsers } from "@/features/super_admin/hooks/useSuperAdminUsers";
 
 export function Users() {
-  const usersState = useSuperAdminUsers()
-  const { users, hotels, isLoading, filters, setFilters } = usersState
+  const usersState = useSuperAdminUsers();
+  const { users, hotels, isLoading, filters, setFilters } = usersState;
 
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null)
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null);
   const [resetPasswordDialog, setResetPasswordDialog] = useState<{
     open: boolean;
     userId: number | null;
@@ -35,40 +35,38 @@ export function Users() {
   }>({ open: false, user: null });
 
   const handleEditUser = (user: UserListItem) => {
-    setSelectedUser(user)
-    setIsDrawerOpen(true)
-  }
+    setSelectedUser(user);
+    setIsDrawerOpen(true);
+  };
 
   const handleFormSuccess = async () => {
-    setIsDrawerOpen(false)
-    setSelectedUser(null)
-    await usersState.refresh()
-  }
+    setIsDrawerOpen(false);
+    setSelectedUser(null);
+    await usersState.refresh();
+  };
 
   const handleDeleteUser = (user: UserListItem) => {
-    setDeleteDialog({ open: true, user })
-  }
+    setDeleteDialog({ open: true, user });
+  };
 
   const confirmDelete = async () => {
-    if (!deleteDialog.user) return
-    const userToDelete = deleteDialog.user
-    await usersState.removeUser(userToDelete)
-    setDeleteDialog({ open: false, user: null })
-  }
+    if (!deleteDialog.user) return;
+    const userToDelete = deleteDialog.user;
+    await usersState.removeUser(userToDelete);
+    setDeleteDialog({ open: false, user: null });
+  };
 
   const handleCreateUser = () => {
-    setSelectedUser(null)
-    setIsDrawerOpen(true)
-  }
+    setSelectedUser(null);
+    setIsDrawerOpen(true);
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Users</h1>
-          <p className="text-muted-foreground">
-            Manage user accounts and permissions
-          </p>
+          <p className="text-muted-foreground">Manage user accounts and permissions</p>
         </div>
         <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
           <DrawerTrigger asChild>
@@ -112,12 +110,12 @@ export function Users() {
             onEdit={handleEditUser}
             onToggleActive={usersState.toggleActive}
             onResetPassword={async (userId) => {
-              const result = await usersState.requestPasswordReset(userId)
+              const result = await usersState.requestPasswordReset(userId);
               setResetPasswordDialog({
                 open: true,
                 userId,
                 userEmail: result.userEmail,
-              })
+              });
             }}
             onDelete={handleDeleteUser}
           />
@@ -143,7 +141,7 @@ export function Users() {
               A new password has been generated and sent to:
             </p>
             <p className="font-medium text-sm break-all">
-              {resetPasswordDialog.userEmail || 'N/A'}
+              {resetPasswordDialog.userEmail || "N/A"}
             </p>
             <p className="text-sm text-muted-foreground">
               The user will receive an email with their new password and instructions to change it.
@@ -151,9 +149,7 @@ export function Users() {
           </div>
           <DialogFooter>
             <Button
-              onClick={() =>
-                setResetPasswordDialog({ open: false, userId: null, userEmail: null })
-              }
+              onClick={() => setResetPasswordDialog({ open: false, userId: null, userEmail: null })}
             >
               Close
             </Button>
@@ -171,4 +167,3 @@ export function Users() {
     </div>
   );
 }
-

@@ -1,6 +1,6 @@
-import { MoreHorizontal } from 'lucide-react'
-import type { UserListItem } from '@/types/admin'
-import { Button } from '@/components/ui/button'
+import { MoreHorizontal } from "lucide-react";
+import type { UserListItem } from "@/types/admin";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,15 +8,15 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from "@/components/ui/dropdown-menu";
 
 type Props = {
-  user: UserListItem
-  onEdit: (user: UserListItem) => void
-  onToggleActive: (user: UserListItem) => void
-  onResetPassword: (userId: number) => void
-  onDelete: (user: UserListItem) => void
-}
+  user: UserListItem;
+  onEdit: (user: UserListItem) => void;
+  onToggleActive: (user: UserListItem) => void;
+  onResetPassword: (userId: number) => void;
+  onDelete: (user: UserListItem) => void;
+};
 
 export function UserActions({ user, onEdit, onToggleActive, onResetPassword, onDelete }: Props) {
   return (
@@ -31,16 +31,17 @@ export function UserActions({ user, onEdit, onToggleActive, onResetPassword, onD
         <DropdownMenuItem onClick={() => onEdit(user)}>Edit</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => onToggleActive(user)}>
-          {user.isActive ? 'Deactivate' : 'Activate'}
+          {user.isActive ? "Deactivate" : "Activate"}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onResetPassword(user.id)}>Reset Password</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => onDelete(user)} className="text-destructive focus:text-destructive">
+        <DropdownMenuItem
+          onClick={() => onDelete(user)}
+          className="text-destructive focus:text-destructive"
+        >
           Delete
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }
-
-

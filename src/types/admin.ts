@@ -1,6 +1,6 @@
 // SuperAdmin TypeScript types matching the UI contracts
 
-export type Role = 'client' | 'receptionist' | 'manager' | 'admin' | 'super_admin';
+export type Role = "client" | "receptionist" | "manager" | "admin" | "super_admin";
 
 export interface DashboardMetrics {
   hotels: number;
@@ -50,10 +50,10 @@ export interface AuditLogItem {
 
 export interface BackupItem {
   id: number;
-  type: 'full' | 'hotel';
+  type: "full" | "hotel";
   hotelId?: number | null;
   hotelName?: string | null;
-  status: 'queued' | 'running' | 'success' | 'failed';
+  status: "queued" | "running" | "success" | "failed";
   sizeBytes?: number | null;
   path?: string | null;
   createdAt: string;
@@ -73,7 +73,7 @@ export interface NotificationItem {
   id: number;
   message: string;
   type: string;
-  status: 'unread' | 'read';
+  status: "unread" | "read";
   timestamp: string;
   hotelId?: number | null;
   hotelName?: string | null;
@@ -148,7 +148,7 @@ export interface UpdateRoomDto {
   description?: string | null;
 }
 
-export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
+export type ReservationStatus = "pending" | "confirmed" | "cancelled" | "completed";
 
 export interface ReservationListItem {
   id: number;
@@ -187,8 +187,8 @@ export interface UpdateReservationDto {
   specialRequests?: string | null;
 }
 
-export type PaymentStatus = 'completed' | 'pending' | 'failed' | 'refunded';
-export type PaymentMethod = 'credit_card' | 'debit_card' | 'cash' | 'bank_transfer' | 'online';
+export type PaymentStatus = "completed" | "pending" | "failed" | "refunded";
+export type PaymentMethod = "credit_card" | "debit_card" | "cash" | "bank_transfer" | "online";
 
 export interface PaymentListItem {
   id: number;
@@ -224,5 +224,3 @@ export interface RoomImage {
   isActive: boolean;
   createdAt: string | null;
 }
-
-

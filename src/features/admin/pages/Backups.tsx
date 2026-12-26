@@ -1,11 +1,11 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
-} from '@tanstack/react-table';
-import type { ColumnDef, SortingState } from '@tanstack/react-table';
+} from "@tanstack/react-table";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -13,11 +13,11 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Database, Download, Play } from 'lucide-react';
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Database, Download, Play } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -26,20 +26,20 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
-import { format } from 'date-fns';
-import { toast } from 'sonner';
-import type { BackupItem } from '@/types/admin';
-import { getBackups, createBackup, downloadBackup } from '../api/adminApi';
+} from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
+import { toast } from "sonner";
+import type { BackupItem } from "@/types/admin";
+import { getBackups, createBackup, downloadBackup } from "../api/adminApi";
 
 function formatFileSize(bytes: number | null | undefined): string {
-  if (!bytes) return '—';
-  
+  if (!bytes) return "—";
+
   const KB = 1024;
   const MB = KB * 1024;
   const GB = MB * 1024;
-  
+
   if (bytes >= GB) {
     // Show in GB for files >= 1 GB
     return `${(bytes / GB).toFixed(2)} GB`;
@@ -52,79 +52,63 @@ function formatFileSize(bytes: number | null | undefined): string {
   }
 }
 
-function getStatusBadgeVariant(status: BackupItem['status']) {
+function getStatusBadgeVariant(status: BackupItem["status"]) {
   switch (status) {
-    case 'success':
-      return 'default';
-    case 'failed':
-      return 'destructive';
-    case 'running':
-      return 'secondary';
-    case 'queued':
-      return 'outline';
+    case "success":
+      return "default";
+    case "failed":
+      return "destructive";
+    case "running":
+      return "secondary";
+    case "queued":
+      return "outline";
     default:
-      return 'outline';
+      return "outline";
   }
 }
 
-const createColumns = (
-  handleDownload: (backup: BackupItem) => void
-): ColumnDef<BackupItem>[] => [
+const createColumns = (handleDownload: (backup: BackupItem) => void): ColumnDef<BackupItem>[] => [
   {
-    accessorKey: 'createdAt',
-    header: 'Timestamp',
+    accessorKey: "createdAt",
+    header: "Timestamp",
     cell: ({ row }) => {
-      const timestamp = row.getValue('createdAt') as string;
+      const timestamp = row.getValue("createdAt") as string;
       return (
-        <span className="text-sm">
-          {format(new Date(timestamp), 'MMM dd, yyyy HH:mm:ss')}
-        </span>
+        <span className="text-sm">{format(new Date(timestamp), "MMM dd, yyyy HH:mm:ss")}</span>
       );
     },
   },
   {
-    accessorKey: 'type',
-    header: 'Type',
+    accessorKey: "type",
+    header: "Type",
     cell: ({ row }) => {
-      const type = row.getValue('type') as string;
-      return (
-        <Badge variant="outline">
-          {type === 'full' ? 'Full System' : 'Hotel'}
-        </Badge>
-      );
+      const type = row.getValue("type") as string;
+      return <Badge variant="outline">{type === "full" ? "Full System" : "Hotel"}</Badge>;
     },
   },
   {
-    accessorKey: 'status',
-    header: 'Status',
+    accessorKey: "status",
+    header: "Status",
     cell: ({ row }) => {
-      const status = row.getValue('status') as BackupItem['status'];
-      return (
-        <Badge variant={getStatusBadgeVariant(status)}>
-          {status.toUpperCase()}
-        </Badge>
-      );
+      const status = row.getValue("status") as BackupItem["status"];
+      return <Badge variant={getStatusBadgeVariant(status)}>{status.toUpperCase()}</Badge>;
     },
   },
   {
-    accessorKey: 'sizeBytes',
-    header: 'Size',
+    accessorKey: "sizeBytes",
+    header: "Size",
     cell: ({ row }) => {
-      const sizeBytes = row.getValue('sizeBytes') as number | null;
+      const sizeBytes = row.getValue("sizeBytes") as number | null;
       return <span className="text-sm">{formatFileSize(sizeBytes)}</span>;
     },
   },
   {
-    id: 'actions',
+    id: "actions",
     cell: ({ row }) => {
       const backup = row.original;
-      if (backup.status === 'success' && backup.path) {
+      if (backup.status === "success" && backup.path) {
         return (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => handleDownload(backup)}
-          >
+          <Button variant="ghost" size="sm" onClick={() => handleDownload(backup)}>
             <Download className="h-4 w-4" />
           </Button>
         );
@@ -134,12 +118,10 @@ const createColumns = (
   },
 ];
 
-// Backups 
+// Backups
 // Displays the backup history for the hotel
 export function Backups() {
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: 'createdAt', desc: true },
-  ]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: "createdAt", desc: true }]);
   const [isHotelBackupDialogOpen, setIsHotelBackupDialogOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isRunningBackup, setIsRunningBackup] = useState(false);
@@ -172,8 +154,8 @@ export function Backups() {
           }));
         }
       } catch (error) {
-        console.error('Failed to load backups:', error);
-        toast.error('Failed to load backups');
+        console.error("Failed to load backups:", error);
+        toast.error("Failed to load backups");
       } finally {
         setIsLoading(false);
       }
@@ -184,26 +166,26 @@ export function Backups() {
   const data = useMemo(() => backups, [backups]);
 
   const handleDownload = useCallback(async (backup: BackupItem) => {
-    if (!backup.path || backup.status !== 'success') {
-      toast.error('Backup file not available');
+    if (!backup.path || backup.status !== "success") {
+      toast.error("Backup file not available");
       return;
     }
 
     try {
       const blob = await downloadBackup(backup.id);
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = url;
-      link.download = backup.path.split('/').pop() || `backup-${backup.id}.json`;
+      link.download = backup.path.split("/").pop() || `backup-${backup.id}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
-      toast.success('Backup downloaded successfully');
+      toast.success("Backup downloaded successfully");
     } catch (error: any) {
-      console.error('Download failed:', error);
+      console.error("Download failed:", error);
       const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to download backup';
+        error.response?.data?.message || error.message || "Failed to download backup";
       toast.error(errorMessage);
     }
   }, []);
@@ -245,7 +227,7 @@ export function Backups() {
         }));
       }
     } catch (error) {
-      console.error('Failed to refresh backups:', error);
+      console.error("Failed to refresh backups:", error);
     }
   };
 
@@ -254,20 +236,20 @@ export function Backups() {
       setIsRunningBackup(true);
       const response = await createBackup();
       const newBackup = response.data;
-      
+
       // Immediately add backup to list (status will be 'queued' or 'running' from backend)
       setBackups((prev) => [newBackup, ...prev]);
       setIsHotelBackupDialogOpen(false);
-      toast.success('Hotel backup started successfully');
-      
+      toast.success("Hotel backup started successfully");
+
       // Refresh after a short delay to get updated status
       setTimeout(() => {
         refreshBackups();
       }, 2000);
     } catch (error: any) {
-      console.error('Backup failed:', error);
+      console.error("Backup failed:", error);
       const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to start backup';
+        error.response?.data?.message || error.message || "Failed to start backup";
       toast.error(errorMessage);
     } finally {
       setIsRunningBackup(false);
@@ -305,9 +287,7 @@ export function Backups() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Backup</h1>
-          <p className="text-muted-foreground">
-            Manage hotel data backups and exports
-          </p>
+          <p className="text-muted-foreground">Manage hotel data backups and exports</p>
         </div>
         <Dialog open={isHotelBackupDialogOpen} onOpenChange={setIsHotelBackupDialogOpen}>
           <DialogTrigger asChild>
@@ -320,8 +300,8 @@ export function Backups() {
             <DialogHeader>
               <DialogTitle>Create Hotel Backup</DialogTitle>
               <DialogDescription>
-                Create a backup of your hotel's data. This will export all hotel information,
-                rooms, reservations, and settings to a JSON file.
+                Create a backup of your hotel's data. This will export all hotel information, rooms,
+                reservations, and settings to a JSON file.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -366,10 +346,7 @@ export function Backups() {
                       <TableHead key={header.id}>
                         {header.isPlaceholder
                           ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
+                          : flexRender(header.column.columnDef.header, header.getContext())}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -381,20 +358,14 @@ export function Backups() {
                     <TableRow key={row.id}>
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
+                    <TableCell colSpan={columns.length} className="h-24 text-center">
                       No backups found.
                     </TableCell>
                   </TableRow>
@@ -407,8 +378,8 @@ export function Backups() {
           {pagination.total > 0 && (
             <div className="flex items-center justify-between mt-4">
               <div className="text-sm text-muted-foreground">
-                Showing page {pagination.page} of {pagination.lastPage} (
-                {pagination.total} total backups)
+                Showing page {pagination.page} of {pagination.lastPage} ({pagination.total} total
+                backups)
               </div>
               {pagination.lastPage > 1 && (
                 <div className="flex items-center gap-2">
@@ -436,27 +407,27 @@ export function Backups() {
                           for (let i = 1; i <= 5; i++) {
                             pages.push(i);
                           }
-                          pages.push('...');
+                          pages.push("...");
                           pages.push(totalPages);
                         } else if (currentPage >= totalPages - 3) {
                           pages.push(1);
-                          pages.push('...');
+                          pages.push("...");
                           for (let i = totalPages - 4; i <= totalPages; i++) {
                             pages.push(i);
                           }
                         } else {
                           pages.push(1);
-                          pages.push('...');
+                          pages.push("...");
                           for (let i = currentPage - 1; i <= currentPage + 1; i++) {
                             pages.push(i);
                           }
-                          pages.push('...');
+                          pages.push("...");
                           pages.push(totalPages);
                         }
                       }
 
                       return pages.map((page, index) => {
-                        if (page === '...') {
+                        if (page === "...") {
                           return (
                             <span key={`ellipsis-${index}`} className="px-2 text-muted-foreground">
                               ...
@@ -467,7 +438,7 @@ export function Backups() {
                         return (
                           <Button
                             key={pageNum}
-                            variant={pagination.page === pageNum ? 'default' : 'outline'}
+                            variant={pagination.page === pageNum ? "default" : "outline"}
                             size="sm"
                             onClick={() => handlePageChange(pageNum)}
                           >

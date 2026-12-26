@@ -1,60 +1,63 @@
-import { useCallback, useMemo, useState } from 'react'
-import type { CreateWalkInReservationParams } from '../api/receptionistApi'
+import { useCallback, useMemo, useState } from "react";
+import type { CreateWalkInReservationParams } from "../api/receptionistApi";
 
 export type WalkInFormState = {
-  guestName: string
-  guestEmail: string
-  guestPhone: string
-  roomType: string
-  roomNumber: string
-  checkIn: string
-  checkOut: string
-  paymentMethod: 'cash' | 'transfer'
-  specialRequests: string
-}
+  guestName: string;
+  guestEmail: string;
+  guestPhone: string;
+  roomType: string;
+  roomNumber: string;
+  checkIn: string;
+  checkOut: string;
+  paymentMethod: "cash" | "transfer";
+  specialRequests: string;
+};
 
 export function useWalkInForm(args?: { initialCheckIn?: string }) {
-  const initialCheckIn = args?.initialCheckIn ?? new Date().toISOString().split('T')[0]
+  const initialCheckIn = args?.initialCheckIn ?? new Date().toISOString().split("T")[0];
 
   const [form, setForm] = useState<WalkInFormState>({
-    guestName: '',
-    guestEmail: '',
-    guestPhone: '',
-    roomType: '',
-    roomNumber: '',
+    guestName: "",
+    guestEmail: "",
+    guestPhone: "",
+    roomType: "",
+    roomNumber: "",
     checkIn: initialCheckIn,
-    checkOut: '',
-    paymentMethod: 'cash',
-    specialRequests: '',
-  })
+    checkOut: "",
+    paymentMethod: "cash",
+    specialRequests: "",
+  });
 
-  const setField = useCallback(<K extends keyof WalkInFormState>(key: K, value: WalkInFormState[K]) => {
-    setForm((prev) => {
-      // When date/type changes we must clear selected room
-      if (key === 'roomType' || key === 'checkIn' || key === 'checkOut') {
-        return { ...prev, [key]: value, roomNumber: '' }
-      }
-      return { ...prev, [key]: value }
-    })
-  }, [])
+  const setField = useCallback(
+    <K extends keyof WalkInFormState>(key: K, value: WalkInFormState[K]) => {
+      setForm((prev) => {
+        // When date/type changes we must clear selected room
+        if (key === "roomType" || key === "checkIn" || key === "checkOut") {
+          return { ...prev, [key]: value, roomNumber: "" };
+        }
+        return { ...prev, [key]: value };
+      });
+    },
+    [],
+  );
 
   const reset = useCallback(() => {
     setForm({
-      guestName: '',
-      guestEmail: '',
-      guestPhone: '',
-      roomType: '',
-      roomNumber: '',
+      guestName: "",
+      guestEmail: "",
+      guestPhone: "",
+      roomType: "",
+      roomNumber: "",
       checkIn: initialCheckIn,
-      checkOut: '',
-      paymentMethod: 'cash',
-      specialRequests: '',
-    })
-  }, [initialCheckIn])
+      checkOut: "",
+      paymentMethod: "cash",
+      specialRequests: "",
+    });
+  }, [initialCheckIn]);
 
   const canSubmit = useMemo(() => {
-    return Boolean(form.guestName && form.roomNumber && form.checkIn && form.checkOut)
-  }, [form.guestName, form.roomNumber, form.checkIn, form.checkOut])
+    return Boolean(form.guestName && form.roomNumber && form.checkIn && form.checkOut);
+  }, [form.guestName, form.roomNumber, form.checkIn, form.checkOut]);
 
   const toCreatePayload = useCallback((): CreateWalkInReservationParams => {
     return {
@@ -66,8 +69,8 @@ export function useWalkInForm(args?: { initialCheckIn?: string }) {
       checkOut: form.checkOut,
       paymentMethod: form.paymentMethod,
       specialRequests: form.specialRequests || undefined,
-    }
-  }, [form])
+    };
+  }, [form]);
 
   return {
     form,
@@ -76,7 +79,5 @@ export function useWalkInForm(args?: { initialCheckIn?: string }) {
     reset,
     canSubmit,
     toCreatePayload,
-  }
+  };
 }
-
-

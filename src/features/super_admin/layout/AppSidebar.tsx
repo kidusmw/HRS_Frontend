@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from "@/lib/utils";
 import {
   Building2,
   Database,
@@ -7,43 +7,43 @@ import {
   Settings,
   Users,
   Wallet,
-} from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+} from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 
 const navItems = [
   {
-    title: 'Dashboard',
-    href: '/super-admin/dashboard',
+    title: "Dashboard",
+    href: "/super-admin/dashboard",
     icon: LayoutDashboard,
   },
   {
-    title: 'Users',
-    href: '/super-admin/users',
+    title: "Users",
+    href: "/super-admin/users",
     icon: Users,
   },
   {
-    title: 'Hotels',
-    href: '/super-admin/hotels',
+    title: "Hotels",
+    href: "/super-admin/hotels",
     icon: Building2,
   },
   {
-    title: 'Logs',
-    href: '/super-admin/logs',
+    title: "Logs",
+    href: "/super-admin/logs",
     icon: FileText,
   },
   {
-    title: 'Backups',
-    href: '/super-admin/backups',
+    title: "Backups",
+    href: "/super-admin/backups",
     icon: Database,
   },
   {
-    title: 'Settings',
-    href: '/super-admin/settings',
+    title: "Settings",
+    href: "/super-admin/settings",
     icon: Settings,
   },
   {
-    title: 'Payment Options',
-    href: '/super-admin/payment-options',
+    title: "Payment Options",
+    href: "/super-admin/payment-options",
     icon: Wallet,
   },
 ];
@@ -65,10 +65,10 @@ export function AppSidebar() {
               key={item.href}
               to={item.href}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               )}
             >
               <Icon className="h-4 w-4" />
@@ -80,4 +80,3 @@ export function AppSidebar() {
     </div>
   );
 }
-

@@ -1,6 +1,6 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import type { LucideIcon } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { LucideIcon } from "lucide-react";
 
 interface SummaryCardProps {
   title: string;
@@ -35,7 +35,7 @@ export function SummaryCard({
         </CardContent>
       </Card>
     );
-  } 
+  }
 
   return (
     <Card>
@@ -45,12 +45,10 @@ export function SummaryCard({
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
-        {description && (
-          <p className="text-xs text-muted-foreground mt-1">{description}</p>
-        )}
+        {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
         {trend && (
           <p className="text-xs text-muted-foreground mt-1">
-            {trend.value > 0 ? '+' : ''}
+            {trend.value > 0 ? "+" : ""}
             {trend.value} {trend.label}
           </p>
         )}

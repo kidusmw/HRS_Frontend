@@ -1,13 +1,13 @@
-import { Star } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import type { Hotel } from '../types'
+import { Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { Hotel } from "../types";
 
 type Props = {
-  hotel: Hotel
-  onView: () => void
-  onReserve: () => void
-}
+  hotel: Hotel;
+  onView: () => void;
+  onReserve: () => void;
+};
 
 export function HotelCard({ hotel, onReserve, onView }: Props) {
   return (
@@ -38,14 +38,12 @@ export function HotelCard({ hotel, onReserve, onView }: Props) {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground line-clamp-2">
-              {hotel.description}
-            </p>
+            <p className="text-sm text-muted-foreground line-clamp-2">{hotel.description}</p>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <div className="text-lg font-semibold">View prices</div>
                 <div className="text-xs text-muted-foreground">
-                  Avg. rating {hotel.reviewSummary.averageRating.toFixed(1)} ·{' '}
+                  Avg. rating {hotel.reviewSummary.averageRating.toFixed(1)} ·{" "}
                   {hotel.reviewSummary.totalReviews} reviews
                 </div>
               </div>
@@ -60,6 +58,5 @@ export function HotelCard({ hotel, onReserve, onView }: Props) {
         </div>
       </div>
     </Card>
-  )
+  );
 }
-

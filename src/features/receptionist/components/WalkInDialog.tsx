@@ -1,31 +1,44 @@
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
-import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { DatePicker } from '@/components/ui/date-picker'
-import type { ReceptionistRoom } from '../api/receptionistApi'
-import type { WalkInFormState } from '../hooks/useWalkInForm'
-import { format, startOfToday } from 'date-fns'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
+import type { ReceptionistRoom } from "../api/receptionistApi";
+import type { WalkInFormState } from "../hooks/useWalkInForm";
+import { format, startOfToday } from "date-fns";
 
 type Props = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 
-  form: WalkInFormState
-  onFieldChange: <K extends keyof WalkInFormState>(key: K, value: WalkInFormState[K]) => void
+  form: WalkInFormState;
+  onFieldChange: <K extends keyof WalkInFormState>(key: K, value: WalkInFormState[K]) => void;
 
-  roomTypes: string[]
-  loadingDateFilteredRooms: boolean
-  dateFilteredRooms: ReceptionistRoom[]
+  roomTypes: string[];
+  loadingDateFilteredRooms: boolean;
+  dateFilteredRooms: ReceptionistRoom[];
 
-  unavailableCheckInDates: string[]
-  unavailableCheckOutDates: string[]
+  unavailableCheckInDates: string[];
+  unavailableCheckOutDates: string[];
 
-  onSubmit: () => void
-  submitDisabled: boolean
-}
+  onSubmit: () => void;
+  submitDisabled: boolean;
+};
 
 export function WalkInDialog({
   open,
@@ -40,9 +53,9 @@ export function WalkInDialog({
   onSubmit,
   submitDisabled,
 }: Props) {
-  const today = startOfToday()
-  const disabledCheckIn = new Set(unavailableCheckInDates)
-  const disabledCheckOut = new Set(unavailableCheckOutDates)
+  const today = startOfToday();
+  const disabledCheckIn = new Set(unavailableCheckInDates);
+  const disabledCheckOut = new Set(unavailableCheckOutDates);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,7 +71,7 @@ export function WalkInDialog({
             <Input
               id="walkin-name"
               value={form.guestName}
-              onChange={(e) => onFieldChange('guestName', e.target.value)}
+              onChange={(e) => onFieldChange("guestName", e.target.value)}
               placeholder="Enter guest name"
             />
           </div>
@@ -69,7 +82,7 @@ export function WalkInDialog({
               id="walkin-email"
               type="email"
               value={form.guestEmail}
-              onChange={(e) => onFieldChange('guestEmail', e.target.value)}
+              onChange={(e) => onFieldChange("guestEmail", e.target.value)}
               placeholder="Enter email address"
             />
           </div>
@@ -79,14 +92,14 @@ export function WalkInDialog({
             <Input
               id="walkin-phone"
               value={form.guestPhone}
-              onChange={(e) => onFieldChange('guestPhone', e.target.value)}
+              onChange={(e) => onFieldChange("guestPhone", e.target.value)}
               placeholder="Enter phone number"
             />
           </div>
 
           <div className="grid gap-2">
             <Label htmlFor="walkin-room-type">Room Type *</Label>
-            <Select value={form.roomType || ''} onValueChange={(v) => onFieldChange('roomType', v)}>
+            <Select value={form.roomType || ""} onValueChange={(v) => onFieldChange("roomType", v)}>
               <SelectTrigger>
                 <SelectValue placeholder="Select room type" />
               </SelectTrigger>
@@ -99,7 +112,9 @@ export function WalkInDialog({
               </SelectContent>
             </Select>
             {!form.roomType ? (
-              <div className="text-xs text-muted-foreground">Select a room type to enable date selection.</div>
+              <div className="text-xs text-muted-foreground">
+                Select a room type to enable date selection.
+              </div>
             ) : null}
           </div>
 
@@ -109,13 +124,13 @@ export function WalkInDialog({
               <DatePicker
                 id="walkin-checkin"
                 value={form.checkIn}
-                onChange={(value) => onFieldChange('checkIn', value)}
+                onChange={(value) => onFieldChange("checkIn", value)}
                 placeholder="Select check-in date"
                 disabled={!form.roomType}
                 calendarDisabled={(date) => {
-                  if (date < today) return true
-                  const key = format(date, 'yyyy-MM-dd')
-                  return disabledCheckIn.has(key)
+                  if (date < today) return true;
+                  const key = format(date, "yyyy-MM-dd");
+                  return disabledCheckIn.has(key);
                 }}
               />
             </div>
@@ -124,16 +139,16 @@ export function WalkInDialog({
               <DatePicker
                 id="walkin-checkout"
                 value={form.checkOut}
-                onChange={(value) => onFieldChange('checkOut', value)}
+                onChange={(value) => onFieldChange("checkOut", value)}
                 placeholder="Select check-out date"
                 disabled={!form.roomType || !form.checkIn}
                 calendarDisabled={(date) => {
-                  if (date < today) return true
-                  if (!form.checkIn) return true
-                  const key = format(date, 'yyyy-MM-dd')
+                  if (date < today) return true;
+                  if (!form.checkIn) return true;
+                  const key = format(date, "yyyy-MM-dd");
                   // Must be strictly after check-in
-                  if (key <= form.checkIn) return true
-                  return disabledCheckOut.has(key)
+                  if (key <= form.checkIn) return true;
+                  return disabledCheckOut.has(key);
                 }}
               />
             </div>
@@ -160,7 +175,7 @@ export function WalkInDialog({
               <Label htmlFor="walkin-room">Room Number *</Label>
               <Select
                 value={form.roomNumber}
-                onValueChange={(v) => onFieldChange('roomNumber', v)}
+                onValueChange={(v) => onFieldChange("roomNumber", v)}
                 disabled={dateFilteredRooms.length === 0}
               >
                 <SelectTrigger>
@@ -171,8 +186,8 @@ export function WalkInDialog({
                     .filter((room) => room && (!form.roomType || room.type === form.roomType))
                     .map((room) => (
                       <SelectItem key={room.id} value={room.id.toString()}>
-                        {room.number ? `Room ${room.number}` : `Room ${room.id}`} - {room.type || 'N/A'} (
-                        {room.price?.toLocaleString() || '0'} ETB/night)
+                        {room.number ? `Room ${room.number}` : `Room ${room.id}`} -{" "}
+                        {room.type || "N/A"} ({room.price?.toLocaleString() || "0"} ETB/night)
                       </SelectItem>
                     ))}
                 </SelectContent>
@@ -184,7 +199,9 @@ export function WalkInDialog({
             <Label htmlFor="walkin-payment">Payment Method *</Label>
             <Select
               value={form.paymentMethod}
-              onValueChange={(v) => onFieldChange('paymentMethod', v as WalkInFormState['paymentMethod'])}
+              onValueChange={(v) =>
+                onFieldChange("paymentMethod", v as WalkInFormState["paymentMethod"])
+              }
             >
               <SelectTrigger>
                 <SelectValue placeholder="Select payment method" />
@@ -201,7 +218,7 @@ export function WalkInDialog({
             <Textarea
               id="walkin-requests"
               value={form.specialRequests}
-              onChange={(e) => onFieldChange('specialRequests', e.target.value)}
+              onChange={(e) => onFieldChange("specialRequests", e.target.value)}
               placeholder="Any special requests or notes"
             />
           </div>
@@ -217,7 +234,5 @@ export function WalkInDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-
-

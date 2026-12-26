@@ -1,6 +1,6 @@
-import { SignupForm } from "@/features/auth/components/signup-form"
-import { GalleryVerticalEnd } from "lucide-react"
-import { Link } from "react-router-dom"
+import { SignupForm } from "@/features/auth/components/signup-form";
+import { GalleryVerticalEnd } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const RegisterPage = () => {
   return (
@@ -28,7 +28,7 @@ const RegisterPage = () => {
         />
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default RegisterPage
+export default RegisterPage;

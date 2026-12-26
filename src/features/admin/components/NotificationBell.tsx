@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Bell } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Bell } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,26 +9,26 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { formatDistanceToNow } from 'date-fns';
-import type { NotificationItem } from '@/types/admin';
-import { getAdminNotifications, markAdminNotificationRead } from '../api/adminApi';
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDistanceToNow } from "date-fns";
+import type { NotificationItem } from "@/types/admin";
+import { getAdminNotifications, markAdminNotificationRead } from "../api/adminApi";
 
 function getNotificationBadgeVariant(type: string) {
   switch (type) {
-    case 'backup':
-      return 'default';
-    case 'user':
-      return 'secondary';
-    case 'hotel':
-      return 'outline';
-    case 'reservation':
-      return 'default';
+    case "backup":
+      return "default";
+    case "user":
+      return "secondary";
+    case "hotel":
+      return "outline";
+    case "reservation":
+      return "default";
     default:
-      return 'default';
+      return "default";
   }
 }
 
@@ -45,7 +45,7 @@ export function NotificationBell() {
         const response = await getAdminNotifications({ limit: 10 });
         setNotifications(response.data || []);
       } catch (error) {
-        console.error('Failed to load notifications:', error);
+        console.error("Failed to load notifications:", error);
       } finally {
         setIsLoading(false);
       }
@@ -67,7 +67,7 @@ export function NotificationBell() {
           const response = await getAdminNotifications({ limit: 10 });
           setNotifications(response.data || []);
         } catch (error) {
-          console.error('Failed to load notifications:', error);
+          console.error("Failed to load notifications:", error);
         }
       };
       fetchNotifications();
@@ -75,7 +75,7 @@ export function NotificationBell() {
   }, [isOpen]);
 
   // Filter to only show unread notifications
-  const unreadNotifications = notifications.filter((n) => n.status === 'unread');
+  const unreadNotifications = notifications.filter((n) => n.status === "unread");
   const unreadCount = unreadNotifications.length;
 
   return (
@@ -101,9 +101,7 @@ export function NotificationBell() {
               ))}
             </div>
           ) : unreadNotifications.length === 0 ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">
-              No notifications
-            </div>
+            <div className="py-8 text-center text-sm text-muted-foreground">No notifications</div>
           ) : (
             <div className="space-y-1 p-2">
               {unreadNotifications.map((notification) => (
@@ -112,13 +110,11 @@ export function NotificationBell() {
                   className="flex flex-col items-start gap-1 py-3 cursor-pointer"
                   onSelect={(e) => {
                     e.preventDefault();
-                    if (notification.status === 'unread') {
+                    if (notification.status === "unread") {
                       markAdminNotificationRead(notification.id).catch((err) =>
-                        console.error('Failed to mark notification as read:', err)
+                        console.error("Failed to mark notification as read:", err),
                       );
-                      setNotifications((prev) =>
-                        prev.filter((n) => n.id !== notification.id)
-                      );
+                      setNotifications((prev) => prev.filter((n) => n.id !== notification.id));
                     }
                   }}
                 >
@@ -129,15 +125,13 @@ export function NotificationBell() {
                     >
                       {notification.type}
                     </Badge>
-                    {notification.status === 'unread' && (
+                    {notification.status === "unread" && (
                       <div className="h-2 w-2 rounded-full bg-primary" />
                     )}
                   </div>
                   <p className="text-sm">{notification.message}</p>
                   {notification.hotelName && (
-                    <p className="text-xs text-muted-foreground">
-                      {notification.hotelName}
-                    </p>
+                    <p className="text-xs text-muted-foreground">{notification.hotelName}</p>
                   )}
                   <p className="text-xs text-muted-foreground">
                     {formatDistanceToNow(new Date(notification.timestamp), {
@@ -153,7 +147,7 @@ export function NotificationBell() {
         <DropdownMenuItem
           onClick={() => {
             setIsOpen(false);
-            navigate('/admin/logs');
+            navigate("/admin/logs");
           }}
         >
           View all notifications
@@ -162,4 +156,3 @@ export function NotificationBell() {
     </DropdownMenu>
   );
 }
-

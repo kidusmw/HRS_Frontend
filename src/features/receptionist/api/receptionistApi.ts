@@ -1,6 +1,6 @@
-import api from '@/lib/axios';
+import api from "@/lib/axios";
 
-const BASE_URL = '/receptionist';
+const BASE_URL = "/receptionist";
 
 /*
  * Dashboard
@@ -34,7 +34,7 @@ export interface ReceptionistRoom {
   price: number;
   capacity: number;
   description: string;
-  status: 'available' | 'occupied' | 'maintenance' | 'unavailable';
+  status: "available" | "occupied" | "maintenance" | "unavailable";
   isAvailable: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -72,7 +72,9 @@ export interface GetAvailableRoomsParams {
   room_type?: string;
 }
 
-export const getAvailableRooms = async (params: GetAvailableRoomsParams): Promise<{ data: ReceptionistRoom[] }> => {
+export const getAvailableRooms = async (
+  params: GetAvailableRoomsParams,
+): Promise<{ data: ReceptionistRoom[] }> => {
   const response = await api.get(`${BASE_URL}/rooms/available`, { params });
   return response.data;
 };
@@ -84,7 +86,7 @@ export interface GetUnavailableCheckInDatesParams {
 }
 
 export const getUnavailableCheckInDates = async (
-  params: GetUnavailableCheckInDatesParams
+  params: GetUnavailableCheckInDatesParams,
 ): Promise<{ data: string[] }> => {
   const response = await api.get(`${BASE_URL}/availability/checkin-dates`, { params });
   return response.data;
@@ -97,19 +99,19 @@ export interface GetUnavailableCheckOutDatesParams {
 }
 
 export const getUnavailableCheckOutDates = async (
-  params: GetUnavailableCheckOutDatesParams
+  params: GetUnavailableCheckOutDatesParams,
 ): Promise<{ data: string[] }> => {
   const response = await api.get(`${BASE_URL}/availability/checkout-dates`, { params });
   return response.data;
 };
 
 export interface UpdateRoomStatusParams {
-  status: 'available' | 'occupied' | 'maintenance' | 'unavailable';
+  status: "available" | "occupied" | "maintenance" | "unavailable";
 }
 
 export const updateRoomStatus = async (
   roomId: number,
-  params: UpdateRoomStatusParams
+  params: UpdateRoomStatusParams,
 ): Promise<{ message: string; data: ReceptionistRoom }> => {
   const response = await api.patch(`${BASE_URL}/rooms/${roomId}/status`, params);
   return response.data;
@@ -124,7 +126,7 @@ export interface ReceptionistReservation {
   user_id: number;
   check_in: string;
   check_out: string;
-  status: 'pending' | 'confirmed' | 'checked_in' | 'checked_out' | 'cancelled';
+  status: "pending" | "confirmed" | "checked_in" | "checked_out" | "cancelled";
   guests: number;
   special_requests?: string | null;
   created_at: string;
@@ -170,7 +172,9 @@ export interface ReservationsResponse {
   };
 }
 
-export const getReservations = async (params?: GetReservationsParams): Promise<ReservationsResponse> => {
+export const getReservations = async (
+  params?: GetReservationsParams,
+): Promise<ReservationsResponse> => {
   const response = await api.get(`${BASE_URL}/reservations`, { params });
   return response.data;
 };
@@ -182,40 +186,40 @@ export interface CreateWalkInReservationParams {
   roomNumber: number; // room ID
   checkIn: string;
   checkOut: string;
-  paymentMethod: 'cash' | 'transfer';
+  paymentMethod: "cash" | "transfer";
   specialRequests?: string;
 }
 
 export const createWalkInReservation = async (
-  params: CreateWalkInReservationParams
+  params: CreateWalkInReservationParams,
 ): Promise<{ message: string; data: ReceptionistReservation }> => {
   const response = await api.post(`${BASE_URL}/reservations`, params);
   return response.data;
 };
 
 export const confirmReservation = async (
-  reservationId: number
+  reservationId: number,
 ): Promise<{ message: string; data: ReceptionistReservation }> => {
   const response = await api.patch(`${BASE_URL}/reservations/${reservationId}/confirm`);
   return response.data;
 };
 
 export const cancelReservation = async (
-  reservationId: number
+  reservationId: number,
 ): Promise<{ message: string; data: ReceptionistReservation }> => {
   const response = await api.patch(`${BASE_URL}/reservations/${reservationId}/cancel`);
   return response.data;
 };
 
 export const checkInReservation = async (
-  reservationId: number
+  reservationId: number,
 ): Promise<{ message: string; data: ReceptionistReservation }> => {
   const response = await api.patch(`${BASE_URL}/reservations/${reservationId}/check-in`);
   return response.data;
 };
 
 export const checkOutReservation = async (
-  reservationId: number
+  reservationId: number,
 ): Promise<{ message: string; data: ReceptionistReservation }> => {
   const response = await api.patch(`${BASE_URL}/reservations/${reservationId}/check-out`);
   return response.data;
@@ -267,11 +271,10 @@ export interface ReceptionistReportData {
 }
 
 export interface GetReportsParams {
-  range?: 'today' | 'yesterday' | 'last_7_days' | 'last_30_days';
+  range?: "today" | "yesterday" | "last_7_days" | "last_30_days";
 }
 
 export const getReports = async (params?: GetReportsParams): Promise<ReceptionistReportData> => {
   const response = await api.get(`${BASE_URL}/reports`, { params });
   return response.data;
 };
-

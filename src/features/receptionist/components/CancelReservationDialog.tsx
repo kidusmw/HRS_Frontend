@@ -1,13 +1,20 @@
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import type { ReceptionistReservation } from '../api/receptionistApi'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import type { ReceptionistReservation } from "../api/receptionistApi";
 
 type Props = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  reservation: ReceptionistReservation | null
-  onConfirm: () => void
-}
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  reservation: ReceptionistReservation | null;
+  onConfirm: () => void;
+};
 
 export function CancelReservationDialog({ open, onOpenChange, reservation, onConfirm }: Props) {
   return (
@@ -22,10 +29,11 @@ export function CancelReservationDialog({ open, onOpenChange, reservation, onCon
         {reservation && (
           <div className="space-y-2 py-4">
             <div className="text-sm">
-              <strong>Guest:</strong> {reservation.user?.name || 'Guest'}
+              <strong>Guest:</strong> {reservation.user?.name || "Guest"}
             </div>
             <div className="text-sm">
-              <strong>Room:</strong> {reservation.room?.id || 'N/A'} - {reservation.room?.type || 'N/A'}
+              <strong>Room:</strong> {reservation.room?.id || "N/A"} -{" "}
+              {reservation.room?.type || "N/A"}
             </div>
             <div className="text-sm">
               <strong>Dates:</strong> {reservation.check_in} to {reservation.check_out}
@@ -42,7 +50,5 @@ export function CancelReservationDialog({ open, onOpenChange, reservation, onCon
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-
-

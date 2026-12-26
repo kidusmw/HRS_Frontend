@@ -1,5 +1,5 @@
-import { ReceptionistSidebar } from './ReceptionistSidebar';
-import { ReceptionistTopbar } from './ReceptionistTopbar';
+import { ReceptionistSidebar } from "./ReceptionistSidebar";
+import { ReceptionistTopbar } from "./ReceptionistTopbar";
 
 interface ReceptionistLayoutProps {
   children: React.ReactNode;
@@ -16,4 +16,3 @@ export function ReceptionistLayout({ children }: ReceptionistLayoutProps) {
     </div>
   );
 }
-

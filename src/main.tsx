@@ -1,40 +1,40 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { Provider } from 'react-redux'
-import App from './App.tsx'
-import './index.css'
-import api from '@/lib/axios'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { Provider } from "react-redux";
+import App from "./App.tsx";
+import "./index.css";
+import api from "@/lib/axios";
 
 // Redux store
-import { store } from './app/store.ts'
-import { hydrateFromStorage } from './features/auth/authSlice.ts'
+import { store } from "./app/store.ts";
+import { hydrateFromStorage } from "./features/auth/authSlice.ts";
 
 // React Router
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 // Toaster for notifications
-import { Toaster } from '@/components/ui/sonner'
+import { Toaster } from "@/components/ui/sonner";
 
 type PublicSystemSettings = {
-  systemName: string
-  systemLogoUrl: string | null
-}
+  systemName: string;
+  systemLogoUrl: string | null;
+};
 
 async function applySystemBranding() {
   try {
-    const res = await api.get<{ data: PublicSystemSettings }>('/system/settings')
-    const settings = res.data.data
+    const res = await api.get<{ data: PublicSystemSettings }>("/system/settings");
+    const settings = res.data.data;
 
-    if (settings.systemName) document.title = settings.systemName
+    if (settings.systemName) document.title = settings.systemName;
 
     if (settings.systemLogoUrl) {
       const link =
-        (document.querySelector('#app-favicon') as HTMLLinkElement | null) ??
-        (document.querySelector("link[rel~='icon']") as HTMLLinkElement | null)
+        (document.querySelector("#app-favicon") as HTMLLinkElement | null) ??
+        (document.querySelector("link[rel~='icon']") as HTMLLinkElement | null);
 
       if (link) {
-        const url = settings.systemLogoUrl
-        link.href = `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`
+        const url = settings.systemLogoUrl;
+        link.href = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
       }
     }
   } catch {
@@ -46,17 +46,17 @@ async function applySystemBranding() {
 store.dispatch(hydrateFromStorage());
 
 // Apply system branding (favicon/title) without blocking initial render
-applySystemBranding()
+applySystemBranding();
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
         <Routes>
-          <Route path='/*' element={<App />} />
+          <Route path="/*" element={<App />} />
         </Routes>
       </BrowserRouter>
       <Toaster />
     </Provider>
   </StrictMode>,
-)
+);

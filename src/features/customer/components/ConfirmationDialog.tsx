@@ -1,20 +1,20 @@
-import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Separator } from '@/components/ui/separator'
-import { format } from 'date-fns'
-import type { DateRange } from 'react-day-picker'
-import type { AvailabilityByType } from '../types'
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
+import { format } from "date-fns";
+import type { DateRange } from "react-day-picker";
+import type { AvailabilityByType } from "../types";
 
 type Props = {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  selectedRoomType: AvailabilityByType | null
-  dateRange: DateRange | undefined
-  numberOfNights: number
-  totalPrice: number | null
-  isProcessingPayment: boolean
-  onConfirm: () => void
-}
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  selectedRoomType: AvailabilityByType | null;
+  dateRange: DateRange | undefined;
+  numberOfNights: number;
+  totalPrice: number | null;
+  isProcessingPayment: boolean;
+  onConfirm: () => void;
+};
 
 export function ConfirmationDialog({
   open,
@@ -41,19 +41,19 @@ export function ConfirmationDialog({
             <div className="space-y-2">
               <div className="text-sm font-medium">Check-in</div>
               <div className="text-sm text-muted-foreground">
-                {format(dateRange.from, 'MMM d, yyyy')}
+                {format(dateRange.from, "MMM d, yyyy")}
               </div>
             </div>
             <div className="space-y-2">
               <div className="text-sm font-medium">Check-out</div>
               <div className="text-sm text-muted-foreground">
-                {format(dateRange.to, 'MMM d, yyyy')}
+                {format(dateRange.to, "MMM d, yyyy")}
               </div>
             </div>
             <div className="space-y-2">
               <div className="text-sm font-medium">Number of Nights</div>
               <div className="text-sm text-muted-foreground">
-                {numberOfNights} {numberOfNights === 1 ? 'night' : 'nights'}
+                {numberOfNights} {numberOfNights === 1 ? "night" : "nights"}
               </div>
             </div>
             <Separator />
@@ -64,7 +64,7 @@ export function ConfirmationDialog({
                   ? `${totalPrice.toFixed(2)}ETB`
                   : selectedRoomType.priceFrom !== null
                     ? `$${selectedRoomType.priceFrom} / night`
-                    : 'N/A'}
+                    : "N/A"}
               </div>
             </div>
             <div className="flex gap-2 pt-4">
@@ -77,13 +77,12 @@ export function ConfirmationDialog({
                 Cancel
               </Button>
               <Button onClick={onConfirm} disabled={isProcessingPayment} className="flex-1">
-                {isProcessingPayment ? 'Processing...' : 'Confirm and Pay'}
+                {isProcessingPayment ? "Processing..." : "Confirm and Pay"}
               </Button>
             </div>
           </div>
         )}
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-

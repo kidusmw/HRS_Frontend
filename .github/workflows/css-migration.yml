@@ -21,7 +21,7 @@ jobs:
       matrix:
         include:
           - name: baseline
-            ref: '17d57d4bff40e29eb2f52e94d02ea3013f597f51'
+            ref: "17d57d4bff40e29eb2f52e94d02ea3013f597f51"
           - name: candidate
             ref: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.16.0'
+          node-version: "22.16.0"
       - name: Runtime versions
         run: node --version && npm --version
       - name: Clean installation

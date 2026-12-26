@@ -1,12 +1,25 @@
-import { useState, useEffect } from 'react';
-import { Search, Bed, Wrench, XCircle, CheckCircle } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useState, useEffect } from "react";
+import { Search, Bed, Wrench, XCircle, CheckCircle } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -14,36 +27,36 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { getRooms, updateRoomStatus, type ReceptionistRoom } from '../api/receptionistApi';
-import { toast } from 'sonner';
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { getRooms, updateRoomStatus, type ReceptionistRoom } from "../api/receptionistApi";
+import { toast } from "sonner";
 
-type RoomStatus = 'available' | 'occupied' | 'maintenance' | 'unavailable';
+type RoomStatus = "available" | "occupied" | "maintenance" | "unavailable";
 
 const statusLabels: Record<RoomStatus, string> = {
-  available: 'Available',
-  occupied: 'Occupied',
-  maintenance: 'Under Maintenance',
-  unavailable: 'Unavailable',
+  available: "Available",
+  occupied: "Occupied",
+  maintenance: "Under Maintenance",
+  unavailable: "Unavailable",
 };
 
-const statusColors: Record<RoomStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  available: 'default',
-  occupied: 'secondary',
-  maintenance: 'outline',
-  unavailable: 'destructive',
+const statusColors: Record<RoomStatus, "default" | "secondary" | "outline" | "destructive"> = {
+  available: "default",
+  occupied: "secondary",
+  maintenance: "outline",
+  unavailable: "destructive",
 };
 
 export function Rooms() {
   const [rooms, setRooms] = useState<ReceptionistRoom[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState<RoomStatus | 'all'>('all');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<RoomStatus | "all">("all");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [roomToUpdateStatus, setRoomToUpdateStatus] = useState<ReceptionistRoom | null>(null);
-  const [newStatus, setNewStatus] = useState<RoomStatus>('available');
+  const [newStatus, setNewStatus] = useState<RoomStatus>("available");
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
@@ -57,15 +70,15 @@ export function Rooms() {
         per_page: 100,
       };
       if (search) params.search = search;
-      if (typeFilter !== 'all') params.type = typeFilter;
-      if (statusFilter !== 'all') {
-        params.isAvailable = statusFilter === 'available';
+      if (typeFilter !== "all") params.type = typeFilter;
+      if (statusFilter !== "all") {
+        params.isAvailable = statusFilter === "available";
       }
       const response = await getRooms(params);
       setRooms(response.data || []);
     } catch (error: any) {
-      console.error('Failed to load rooms:', error);
-      toast.error(error.response?.data?.message || 'Failed to load rooms');
+      console.error("Failed to load rooms:", error);
+      toast.error(error.response?.data?.message || "Failed to load rooms");
     } finally {
       setLoading(false);
     }
@@ -86,10 +99,10 @@ export function Rooms() {
       room.number?.toLowerCase().includes(search.toLowerCase()) ||
       room.type.toLowerCase().includes(search.toLowerCase()) ||
       room.description?.toLowerCase().includes(search.toLowerCase());
-    
-    const matchesStatus = statusFilter === 'all' || room.status === statusFilter;
-    const matchesType = typeFilter === 'all' || room.type === typeFilter;
-    
+
+    const matchesStatus = statusFilter === "all" || room.status === statusFilter;
+    const matchesType = typeFilter === "all" || room.type === typeFilter;
+
     return matchesSearch && matchesStatus && matchesType;
   });
 
@@ -104,14 +117,16 @@ export function Rooms() {
     try {
       setUpdating(true);
       await updateRoomStatus(roomToUpdateStatus.id, { status: newStatus });
-      toast.success(`Room ${roomToUpdateStatus.number} status updated to ${statusLabels[newStatus]}`);
+      toast.success(
+        `Room ${roomToUpdateStatus.number} status updated to ${statusLabels[newStatus]}`,
+      );
       setStatusDialogOpen(false);
       setRoomToUpdateStatus(null);
       // Reload rooms to get updated status
       await loadRooms();
     } catch (error: any) {
-      console.error('Failed to update room status:', error);
-      toast.error(error.response?.data?.message || 'Failed to update room status');
+      console.error("Failed to update room status:", error);
+      toast.error(error.response?.data?.message || "Failed to update room status");
     } finally {
       setUpdating(false);
     }
@@ -122,9 +137,7 @@ export function Rooms() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Room Management</h1>
-          <p className="text-muted-foreground">
-            View room inventory and update room status
-          </p>
+          <p className="text-muted-foreground">View room inventory and update room status</p>
         </div>
       </div>
 
@@ -146,14 +159,14 @@ export function Rooms() {
           <div className="flex items-center gap-2 md:w-1/4">
             <Select
               value={statusFilter}
-              onValueChange={(v) => setStatusFilter(v as RoomStatus | 'all')}
+              onValueChange={(v) => setStatusFilter(v as RoomStatus | "all")}
             >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Status</SelectItem>
-                {(['available', 'occupied', 'maintenance', 'unavailable'] as const).map((s) => (
+                {(["available", "occupied", "maintenance", "unavailable"] as const).map((s) => (
                   <SelectItem key={s} value={s}>
                     {statusLabels[s]}
                   </SelectItem>
@@ -183,7 +196,9 @@ export function Rooms() {
         <CardHeader>
           <CardTitle>Room Inventory</CardTitle>
           <CardDescription>
-            {loading ? 'Loading...' : `${filteredRooms.length} room${filteredRooms.length !== 1 ? 's' : ''} found`}
+            {loading
+              ? "Loading..."
+              : `${filteredRooms.length} room${filteredRooms.length !== 1 ? "s" : ""} found`}
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
@@ -214,25 +229,21 @@ export function Rooms() {
                       <Badge variant="outline">{room.type}</Badge>
                     </TableCell>
                     <TableCell>${room.price.toLocaleString()}</TableCell>
-                    <TableCell>{room.capacity} guest{room.capacity !== 1 ? 's' : ''}</TableCell>
                     <TableCell>
-                      <Badge variant={statusColors[room.status]}>
-                        {statusLabels[room.status]}
-                      </Badge>
+                      {room.capacity} guest{room.capacity !== 1 ? "s" : ""}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusColors[room.status]}>{statusLabels[room.status]}</Badge>
                     </TableCell>
                     <TableCell className="max-w-xs truncate text-sm text-muted-foreground">
-                      {room.description || 'No description'}
+                      {room.description || "No description"}
                     </TableCell>
                     <TableCell>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleUpdateStatus(room)}
-                      >
-                        {room.status === 'available' && <CheckCircle className="h-3 w-3 mr-1" />}
-                        {room.status === 'occupied' && <Bed className="h-3 w-3 mr-1" />}
-                        {room.status === 'maintenance' && <Wrench className="h-3 w-3 mr-1" />}
-                        {room.status === 'unavailable' && <XCircle className="h-3 w-3 mr-1" />}
+                      <Button size="sm" variant="outline" onClick={() => handleUpdateStatus(room)}>
+                        {room.status === "available" && <CheckCircle className="h-3 w-3 mr-1" />}
+                        {room.status === "occupied" && <Bed className="h-3 w-3 mr-1" />}
+                        {room.status === "maintenance" && <Wrench className="h-3 w-3 mr-1" />}
+                        {room.status === "unavailable" && <XCircle className="h-3 w-3 mr-1" />}
                         Update Status
                       </Button>
                     </TableCell>
@@ -263,15 +274,12 @@ export function Rooms() {
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="room-status">Status</Label>
-              <Select
-                value={newStatus}
-                onValueChange={(v) => setNewStatus(v as RoomStatus)}
-              >
+              <Select value={newStatus} onValueChange={(v) => setNewStatus(v as RoomStatus)}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {(['available', 'occupied', 'maintenance', 'unavailable'] as const).map((s) => (
+                  {(["available", "occupied", "maintenance", "unavailable"] as const).map((s) => (
                     <SelectItem key={s} value={s}>
                       {statusLabels[s]}
                     </SelectItem>
@@ -281,16 +289,21 @@ export function Rooms() {
             </div>
             <div className="rounded-lg border p-3 bg-muted/50">
               <p className="text-sm text-muted-foreground">
-                <strong>Note:</strong> Rooms marked as "Under Maintenance" or "Unavailable" cannot be booked.
+                <strong>Note:</strong> Rooms marked as "Under Maintenance" or "Unavailable" cannot
+                be booked.
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setStatusDialogOpen(false)} disabled={updating}>
+            <Button
+              variant="outline"
+              onClick={() => setStatusDialogOpen(false)}
+              disabled={updating}
+            >
               Cancel
             </Button>
             <Button onClick={handleSaveStatus} disabled={updating}>
-              {updating ? 'Updating...' : 'Update Status'}
+              {updating ? "Updating..." : "Update Status"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -298,4 +311,3 @@ export function Rooms() {
     </div>
   );
 }
-

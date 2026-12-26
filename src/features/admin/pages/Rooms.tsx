@@ -1,11 +1,11 @@
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from "react";
 import {
   flexRender,
   getCoreRowModel,
   getSortedRowModel,
   useReactTable,
-} from '@tanstack/react-table';
-import type { ColumnDef, SortingState } from '@tanstack/react-table';
+} from "@tanstack/react-table";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -13,20 +13,20 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { MoreHorizontal, Plus, Search } from 'lucide-react';
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { MoreHorizontal, Plus, Search } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -34,10 +34,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { RoomForm } from '@/features/admin/components/RoomForm';
-import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
-import type { RoomListItem, RoomImage } from '@/types/admin';
+} from "@/components/ui/dropdown-menu";
+import { RoomForm } from "@/features/admin/components/RoomForm";
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import type { RoomListItem, RoomImage } from "@/types/admin";
 import {
   getRooms,
   deleteRoom,
@@ -45,8 +45,8 @@ import {
   createRoomImages,
   updateRoomImage,
   deleteRoomImage,
-} from '../api/adminApi';
-import { toast } from 'sonner';
+} from "../api/adminApi";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -54,101 +54,97 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+} from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
-const roomTypes = ['Standard', 'Deluxe', 'Suite', 'Executive', 'Presidential'];
+const roomTypes = ["Standard", "Deluxe", "Suite", "Executive", "Presidential"];
 
 function getTypeBadgeVariant(type: string) {
   switch (type.toLowerCase()) {
-    case 'suite':
-    case 'presidential':
-      return 'default';
-    case 'deluxe':
-    case 'executive':
-      return 'secondary';
+    case "suite":
+    case "presidential":
+      return "default";
+    case "deluxe":
+    case "executive":
+      return "secondary";
     default:
-      return 'outline';
+      return "outline";
   }
 }
 
 const createColumns = (
   handleEditRoom: (room: RoomListItem) => void,
   handleDeleteRoom: (room: RoomListItem) => void,
-  handleManageImages: (room: RoomListItem) => void
+  handleManageImages: (room: RoomListItem) => void,
 ): ColumnDef<RoomListItem>[] => [
   {
-    accessorKey: 'type',
-    header: 'Type',
+    accessorKey: "type",
+    header: "Type",
     filterFn: (row, id, value) => {
       return row.getValue(id) === value;
     },
     cell: ({ row }) => {
-      const type = row.getValue('type') as string;
-      return (
-        <Badge variant={getTypeBadgeVariant(type)}>
-          {type}
-        </Badge>
-      );
+      const type = row.getValue("type") as string;
+      return <Badge variant={getTypeBadgeVariant(type)}>{type}</Badge>;
     },
   },
   {
-    accessorKey: 'price',
-    header: 'Price',
+    accessorKey: "price",
+    header: "Price",
     cell: ({ row }) => {
-      const price = row.getValue('price') as number;
+      const price = row.getValue("price") as number;
       return (
         <span className="font-medium">
-          {price.toLocaleString('en-US', {
-            style: 'currency',
-            currency: 'ETB',
+          {price.toLocaleString("en-US", {
+            style: "currency",
+            currency: "ETB",
           })}
         </span>
       );
     },
   },
   {
-    accessorKey: 'capacity',
-    header: 'Quantity',
+    accessorKey: "capacity",
+    header: "Quantity",
     cell: ({ row }) => {
-      const capacity = row.getValue('capacity') as number;
+      const capacity = row.getValue("capacity") as number;
       return (
         <span className="text-muted-foreground">
-          {capacity} {capacity === 1 ? 'room' : 'rooms'}
+          {capacity} {capacity === 1 ? "room" : "rooms"}
         </span>
       );
     },
   },
   {
-    accessorKey: 'isAvailable',
-    header: 'Status',
+    accessorKey: "isAvailable",
+    header: "Status",
     filterFn: (row, id, value) => {
       return row.getValue(id) === value;
     },
     cell: ({ row }) => {
-      const isAvailable = row.getValue('isAvailable') as boolean;
+      const isAvailable = row.getValue("isAvailable") as boolean;
       return (
-        <Badge variant={isAvailable ? 'default' : 'secondary'}>
-          {isAvailable ? 'Available' : 'Unavailable'}
+        <Badge variant={isAvailable ? "default" : "secondary"}>
+          {isAvailable ? "Available" : "Unavailable"}
         </Badge>
       );
     },
   },
   {
-    accessorKey: 'description',
-    header: 'Description',
+    accessorKey: "description",
+    header: "Description",
     cell: ({ row }) => {
-      const description = row.getValue('description') as string | null;
+      const description = row.getValue("description") as string | null;
       return (
         <span className="text-sm text-muted-foreground max-w-xs truncate block">
-          {description || 'No description'}
+          {description || "No description"}
         </span>
       );
     },
   },
   {
-    id: 'actions',
+    id: "actions",
     cell: ({ row }) => {
       const room = row.original;
       return (
@@ -160,9 +156,7 @@ const createColumns = (
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => handleEditRoom(room)}>
-              Edit
-            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleEditRoom(room)}>Edit</DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleManageImages(room)}>
               Manage Images
             </DropdownMenuItem>
@@ -181,11 +175,10 @@ const createColumns = (
 ];
 
 export function Rooms() {
-
   const [sorting, setSorting] = useState<SortingState>([]);
-  const [search, setSearch] = useState('');
-  const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<RoomListItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -193,12 +186,12 @@ export function Rooms() {
   const [page, setPage] = useState(1);
   const [perPage] = useState(15);
   const [meta, setMeta] = useState<{
-    current_page: number
-    last_page: number
-    per_page: number
-    total: number
-    from: number | null
-    to: number | null
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
   } | null>(null);
   const [deleteDialog, setDeleteDialog] = useState<{
     open: boolean;
@@ -226,34 +219,34 @@ export function Rooms() {
     setDraggingRoomImageId(null);
     setDraggingPendingIdx(null);
     if (roomImageInputRef.current) {
-      roomImageInputRef.current.value = '';
+      roomImageInputRef.current.value = "";
     }
   };
 
   const handleImagesDialogDone = () => {
-    toast.success('Room images updated');
+    toast.success("Room images updated");
     handleCloseImagesDialog();
   };
 
   const roomsQuery = useMemo(() => {
     const dto: {
-      search?: string
-      type?: string
-      isAvailable?: boolean
-      page: number
-      perPage: number
+      search?: string;
+      type?: string;
+      isAvailable?: boolean;
+      page: number;
+      perPage: number;
     } = {
       page,
       perPage,
-    }
+    };
 
-    if (search.trim()) dto.search = search.trim()
-    if (typeFilter !== 'all') dto.type = typeFilter
-    if (statusFilter === 'available') dto.isAvailable = true
-    if (statusFilter === 'unavailable') dto.isAvailable = false
+    if (search.trim()) dto.search = search.trim();
+    if (typeFilter !== "all") dto.type = typeFilter;
+    if (statusFilter === "available") dto.isAvailable = true;
+    if (statusFilter === "unavailable") dto.isAvailable = false;
 
-    return dto
-  }, [page, perPage, search, statusFilter, typeFilter])
+    return dto;
+  }, [page, perPage, search, statusFilter, typeFilter]);
 
   const fetchRooms = async () => {
     try {
@@ -262,18 +255,17 @@ export function Rooms() {
       setRooms(response.data);
       setMeta((response as any).meta ?? null);
     } catch (error: any) {
-      console.error('Failed to load rooms:', error);
-      const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to load rooms';
+      console.error("Failed to load rooms:", error);
+      const errorMessage = error.response?.data?.message || error.message || "Failed to load rooms";
       toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
-  }
+  };
 
   // Fetch rooms (server-side pagination + server-side filters)
   useEffect(() => {
-    fetchRooms()
+    fetchRooms();
     // oxlint-disable-next-line react/exhaustive-deps
   }, [roomsQuery]);
 
@@ -292,7 +284,7 @@ export function Rooms() {
       const resp = await getRoomImages({ room_id: room.id, per_page: 50 });
       setRoomImages(resp.data);
     } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Failed to load room images';
+      const msg = error.response?.data?.message || error.message || "Failed to load room images";
       toast.error(msg);
     } finally {
       setRoomImagesLoading(false);
@@ -303,7 +295,7 @@ export function Rooms() {
     setIsDrawerOpen(false);
     setSelectedRoom(null);
     // Refresh rooms list
-    await fetchRooms()
+    await fetchRooms();
   };
 
   const handleDeleteRoom = (room: RoomListItem) => {
@@ -315,16 +307,16 @@ export function Rooms() {
     const roomToDelete = deleteDialog.room;
     try {
       await deleteRoom(roomToDelete.id);
-      toast.success('Room deleted successfully');
+      toast.success("Room deleted successfully");
       setDeleteDialog({ open: false, room: null });
       // Refresh rooms list - remove from state immediately and then fetch fresh data
       setRooms((prevRooms) => prevRooms.filter((r) => r.id !== roomToDelete.id));
       // Fetch fresh data to ensure sync
-      await fetchRooms()
+      await fetchRooms();
     } catch (error: any) {
-      console.error('Failed to delete room:', error);
+      console.error("Failed to delete room:", error);
       const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to delete room';
+        error.response?.data?.message || error.message || "Failed to delete room";
       toast.error(errorMessage);
     }
   };
@@ -409,13 +401,11 @@ export function Rooms() {
     try {
       setSavingRoomImageOrder(true);
       await Promise.all(
-        roomImages.map((img) =>
-          updateRoomImage(img.id, { displayOrder: img.displayOrder })
-        )
+        roomImages.map((img) => updateRoomImage(img.id, { displayOrder: img.displayOrder })),
       );
-      toast.success('Room image order updated');
+      toast.success("Room image order updated");
     } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Failed to update order';
+      const msg = error.response?.data?.message || error.message || "Failed to update order";
       toast.error(msg);
       if (imagesDialog.room) {
         const resp = await getRoomImages({ room_id: imagesDialog.room.id, per_page: 50 });
@@ -435,7 +425,7 @@ export function Rooms() {
         : Array.from(roomImageInputRef.current?.files ?? []);
 
     if (!files.length) {
-      toast.error('Select at least one image');
+      toast.error("Select at least one image");
       return;
     }
 
@@ -445,16 +435,16 @@ export function Rooms() {
         roomId: imagesDialog.room.id,
         images: files,
       });
-      toast.success('Room images uploaded');
+      toast.success("Room images uploaded");
       setRoomImageFiles([]);
       setRoomImagePreviews([]);
       if (roomImageInputRef.current) {
-        roomImageInputRef.current.value = '';
+        roomImageInputRef.current.value = "";
       }
       const resp = await getRoomImages({ room_id: imagesDialog.room.id, per_page: 50 });
       setRoomImages(resp.data);
     } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Failed to upload images';
+      const msg = error.response?.data?.message || error.message || "Failed to upload images";
       toast.error(msg);
     } finally {
       setUploadingRoomImages(false);
@@ -466,7 +456,7 @@ export function Rooms() {
       const resp = await updateRoomImage(img.id, { isActive: !img.isActive });
       setRoomImages((prev) => prev.map((item) => (item.id === img.id ? resp.data : item)));
     } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Failed to update image';
+      const msg = error.response?.data?.message || error.message || "Failed to update image";
       toast.error(msg);
     }
   };
@@ -476,7 +466,7 @@ export function Rooms() {
       const resp = await updateRoomImage(img.id, { altText: alt });
       setRoomImages((prev) => prev.map((item) => (item.id === img.id ? resp.data : item)));
     } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Failed to update image';
+      const msg = error.response?.data?.message || error.message || "Failed to update image";
       toast.error(msg);
     }
   };
@@ -485,9 +475,9 @@ export function Rooms() {
     try {
       await deleteRoomImage(img.id);
       setRoomImages((prev) => prev.filter((item) => item.id !== img.id));
-      toast.success('Room image deleted');
+      toast.success("Room image deleted");
     } catch (error: any) {
-      const msg = error.response?.data?.message || error.message || 'Failed to delete image';
+      const msg = error.response?.data?.message || error.message || "Failed to delete image";
       toast.error(msg);
     }
   };
@@ -497,9 +487,7 @@ export function Rooms() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Room Management</h1>
-          <p className="text-muted-foreground">
-            Manage hotel rooms, types, and availability
-          </p>
+          <p className="text-muted-foreground">Manage hotel rooms, types, and availability</p>
         </div>
         <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
           <DrawerTrigger asChild>
@@ -537,13 +525,19 @@ export function Rooms() {
                 placeholder="Search rooms..."
                 value={search}
                 onChange={(e) => {
-                  setSearch(e.target.value)
-                  setPage(1)
+                  setSearch(e.target.value);
+                  setPage(1);
                 }}
                 className="pl-10"
               />
             </div>
-            <Select value={typeFilter} onValueChange={(v) => { setTypeFilter(v); setPage(1) }}>
+            <Select
+              value={typeFilter}
+              onValueChange={(v) => {
+                setTypeFilter(v);
+                setPage(1);
+              }}
+            >
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="All Types" />
               </SelectTrigger>
@@ -556,7 +550,13 @@ export function Rooms() {
                 ))}
               </SelectContent>
             </Select>
-            <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1) }}>
+            <Select
+              value={statusFilter}
+              onValueChange={(v) => {
+                setStatusFilter(v);
+                setPage(1);
+              }}
+            >
               <SelectTrigger className="w-[180px]">
                 <SelectValue placeholder="All Status" />
               </SelectTrigger>
@@ -578,10 +578,7 @@ export function Rooms() {
                       <TableHead key={header.id}>
                         {header.isPlaceholder
                           ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
+                          : flexRender(header.column.columnDef.header, header.getContext())}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -593,20 +590,14 @@ export function Rooms() {
                     <TableRow key={row.id}>
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
+                    <TableCell colSpan={columns.length} className="h-24 text-center">
                       No rooms found.
                     </TableCell>
                   </TableRow>
@@ -619,14 +610,14 @@ export function Rooms() {
           <Dialog
             open={imagesDialog.open}
             onOpenChange={(open) =>
-          open ? setImagesDialog({ open, room: imagesDialog.room }) : handleCloseImagesDialog()
+              open ? setImagesDialog({ open, room: imagesDialog.room }) : handleCloseImagesDialog()
             }
           >
             <DialogContent className="max-w-5xl">
               <DialogHeader>
                 <DialogTitle>Room Images</DialogTitle>
                 <DialogDescription>
-                  {imagesDialog.room ? `Manage images for ${imagesDialog.room.type}` : ''}
+                  {imagesDialog.room ? `Manage images for ${imagesDialog.room.type}` : ""}
                 </DialogDescription>
               </DialogHeader>
 
@@ -640,7 +631,7 @@ export function Rooms() {
                     className="sm:w-1/2"
                   />
                   <Button onClick={handleUploadRoomImages} disabled={uploadingRoomImages}>
-                    {uploadingRoomImages ? 'Uploading...' : 'Upload Selected Images'}
+                    {uploadingRoomImages ? "Uploading..." : "Upload Selected Images"}
                   </Button>
                 </div>
 
@@ -657,7 +648,11 @@ export function Rooms() {
                           onDragOver={(e) => handlePendingDragOver(e, idx)}
                           onDrop={handlePendingDrop}
                         >
-                          <img src={url} alt={`Selected ${idx + 1}`} className="h-24 w-full rounded-md object-cover" />
+                          <img
+                            src={url}
+                            alt={`Selected ${idx + 1}`}
+                            className="h-24 w-full rounded-md object-cover"
+                          />
                           <p className="text-xs text-muted-foreground truncate">
                             {(roomImageFiles && roomImageFiles[idx]?.name) || `Image ${idx + 1}`}
                           </p>
@@ -685,7 +680,7 @@ export function Rooms() {
                         {image.imageUrl ? (
                           <img
                             src={image.imageUrl}
-                            alt={image.altText ?? ''}
+                            alt={image.altText ?? ""}
                             className="h-32 w-full rounded-md object-cover"
                           />
                         ) : (
@@ -715,12 +710,14 @@ export function Rooms() {
                             <Label htmlFor={`room-img-alt-${image.id}`}>Description</Label>
                             <Input
                               id={`room-img-alt-${image.id}`}
-                              defaultValue={image.altText ?? ''}
+                              defaultValue={image.altText ?? ""}
                               onBlur={(e) => handleAltRoomImage(image, e.target.value)}
                               placeholder="Short description for accessibility / SEO"
                             />
                           </div>
-                          <p className="text-xs text-muted-foreground">Order: {image.displayOrder}</p>
+                          <p className="text-xs text-muted-foreground">
+                            Order: {image.displayOrder}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -740,9 +737,7 @@ export function Rooms() {
                 <Button variant="outline" onClick={handleCloseImagesDialog}>
                   Close
                 </Button>
-                <Button onClick={handleImagesDialogDone}>
-                  Done
-                </Button>
+                <Button onClick={handleImagesDialogDone}>Done</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
@@ -757,22 +752,22 @@ export function Rooms() {
               ) : null}
             </div>
             <div className="flex items-center justify-end space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={isLoading || page <= 1}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setPage((p) => (meta ? Math.min(meta.last_page, p + 1) : p + 1))}
-              disabled={isLoading || (meta ? page >= meta.last_page : false)}
-            >
-              Next
-            </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={isLoading || page <= 1}
+              >
+                Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPage((p) => (meta ? Math.min(meta.last_page, p + 1) : p + 1))}
+                disabled={isLoading || (meta ? page >= meta.last_page : false)}
+              >
+                Next
+              </Button>
             </div>
           </div>
         </>
@@ -793,26 +788,20 @@ export function Rooms() {
                   <br />
                   <strong>Room Type:</strong> {deleteDialog.room.type}
                   <br />
-                  <strong>Price:</strong>{' '}
-                  {deleteDialog.room.price.toLocaleString('en-US', {
-                    style: 'currency',
-                    currency: 'USD',
+                  <strong>Price:</strong>{" "}
+                  {deleteDialog.room.price.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: "USD",
                   })}
                 </>
               )}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialog({ open: false, room: null })}
-            >
+            <Button variant="outline" onClick={() => setDeleteDialog({ open: false, room: null })}>
               Cancel
             </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-            >
+            <Button variant="destructive" onClick={confirmDelete}>
               Delete
             </Button>
           </DialogFooter>

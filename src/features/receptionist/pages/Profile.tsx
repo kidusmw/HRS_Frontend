@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useSelector, useDispatch } from 'react-redux';
-import type { RootState, AppDispatch } from '@/app/store';
-import { logoutUserThunk, setUser } from '@/features/auth/authSlice';
+import { useEffect, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState, AppDispatch } from "@/app/store";
+import { logoutUserThunk, setUser } from "@/features/auth/authSlice";
 import {
   Form,
   FormControl,
@@ -13,14 +13,14 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Separator } from '@/components/ui/separator';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+} from "@/components/ui/form";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   Dialog,
   DialogContent,
@@ -29,28 +29,30 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from '@/components/ui/dialog';
-import { Mail, Shield, Calendar, CheckCircle, XCircle, AlertTriangle, X } from 'lucide-react';
-import { format } from 'date-fns';
-import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
-import { getProfile, updatePassword, updateProfile } from '@/features/auth/api/authApi';
+} from "@/components/ui/dialog";
+import { Mail, Shield, Calendar, CheckCircle, XCircle, AlertTriangle, X } from "lucide-react";
+import { format } from "date-fns";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import { getProfile, updatePassword, updateProfile } from "@/features/auth/api/authApi";
 
 const profileFormSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
   phoneNumber: z.string().optional(),
-  avatar: z.instanceof(File).optional().or(z.literal('')),
+  avatar: z.instanceof(File).optional().or(z.literal("")),
 });
 
-const passwordFormSchema = z.object({
-  currentPassword: z.string().min(1, 'Current password is required'),
-  newPassword: z.string().min(8, 'Password must be at least 8 characters'),
-  confirmPassword: z.string().min(8, 'Please confirm your password'),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword'],
-});
+const passwordFormSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Current password is required"),
+    newPassword: z.string().min(8, "Password must be at least 8 characters"),
+    confirmPassword: z.string().min(8, "Please confirm your password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ["confirmPassword"],
+  });
 
 type ProfileFormValues = z.infer<typeof profileFormSchema>;
 type PasswordFormValues = z.infer<typeof passwordFormSchema>;
@@ -68,9 +70,9 @@ export function Profile() {
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: {
-      name: user?.name || '',
-      email: user?.email || '',
-      phoneNumber: user?.phoneNumber || '',
+      name: user?.name || "",
+      email: user?.email || "",
+      phoneNumber: user?.phoneNumber || "",
       avatar: undefined,
     },
   });
@@ -78,9 +80,9 @@ export function Profile() {
   const passwordForm = useForm<PasswordFormValues>({
     resolver: zodResolver(passwordFormSchema),
     defaultValues: {
-      currentPassword: '',
-      newPassword: '',
-      confirmPassword: '',
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
     },
   });
 
@@ -95,14 +97,14 @@ export function Profile() {
         profileForm.reset({
           name: resp.data.name,
           email: resp.data.email,
-          phoneNumber: resp.data.phoneNumber || '',
+          phoneNumber: resp.data.phoneNumber || "",
           avatar: undefined,
         });
         setAvatarPreview(resp.data.avatarUrl || null);
         setRemoveAvatar(false);
       } catch (error: any) {
-        console.error('Failed to load profile:', error);
-        toast.error(error.response?.data?.message || error.message || 'Failed to load profile');
+        console.error("Failed to load profile:", error);
+        toast.error(error.response?.data?.message || error.message || "Failed to load profile");
       } finally {
         setLoadingProfile(false);
       }
@@ -115,23 +117,23 @@ export function Profile() {
     const file = e.target.files?.[0];
     if (file) {
       // Validate file type
-      if (!file.type.startsWith('image/')) {
-        profileForm.setError('avatar', {
-          type: 'manual',
-          message: 'Please select an image file',
+      if (!file.type.startsWith("image/")) {
+        profileForm.setError("avatar", {
+          type: "manual",
+          message: "Please select an image file",
         });
         return;
       }
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
-        profileForm.setError('avatar', {
-          type: 'manual',
-          message: 'Image size must be less than 5MB',
+        profileForm.setError("avatar", {
+          type: "manual",
+          message: "Image size must be less than 5MB",
         });
         return;
       }
       // Set the file in the form
-      profileForm.setValue('avatar', file, { shouldValidate: true });
+      profileForm.setValue("avatar", file, { shouldValidate: true });
       setRemoveAvatar(false);
       // Create preview
       const reader = new FileReader();
@@ -145,9 +147,9 @@ export function Profile() {
   const handleRemoveAvatar = () => {
     setAvatarPreview(null);
     setRemoveAvatar(true);
-    profileForm.setValue('avatar', undefined);
+    profileForm.setValue("avatar", undefined);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
   };
 
@@ -164,21 +166,23 @@ export function Profile() {
       profileForm.reset({
         name: resp.data.name,
         email: resp.data.email,
-        phoneNumber: resp.data.phoneNumber || '',
+        phoneNumber: resp.data.phoneNumber || "",
         avatar: undefined,
       });
       setAvatarPreview(resp.data.avatarUrl || null);
       setRemoveAvatar(false);
-      toast.success('Profile updated successfully');
+      toast.success("Profile updated successfully");
     } catch (error) {
-      console.error('Error updating profile:', error);
-      const validation = (error as any)?.response?.data?.errors as Record<string, string[]> | undefined;
+      console.error("Error updating profile:", error);
+      const validation = (error as any)?.response?.data?.errors as
+        | Record<string, string[]>
+        | undefined;
       const firstValidationError = validation ? Object.values(validation)?.[0]?.[0] : null;
       const message =
         firstValidationError ||
         (error as any)?.response?.data?.message ||
         (error as any)?.message ||
-        'Failed to update profile';
+        "Failed to update profile";
       toast.error(message);
     }
   };
@@ -192,34 +196,37 @@ export function Profile() {
       });
       setIsPasswordDialogOpen(false);
       passwordForm.reset();
-      toast.success('Password changed successfully');
+      toast.success("Password changed successfully");
     } catch (error) {
-      console.error('Error changing password:', error);
-      const message = (error as any)?.response?.data?.message || (error as any)?.message || 'Failed to change password';
+      console.error("Error changing password:", error);
+      const message =
+        (error as any)?.response?.data?.message ||
+        (error as any)?.message ||
+        "Failed to change password";
       toast.error(message);
     }
   };
 
   const handleLogout = async () => {
     await dispatch(logoutUserThunk());
-    navigate('/login');
+    navigate("/login");
   };
 
   const getInitials = (name: string) => {
     return name
-      .split(' ')
+      .split(" ")
       .map((n) => n[0])
-      .join('')
+      .join("")
       .toUpperCase()
       .slice(0, 2);
   };
 
   const getRoleBadgeVariant = (role: string) => {
-    if (role === 'superadmin' || role === 'super_admin') return 'default';
-    if (role === 'admin') return 'secondary';
-    if (role === 'manager') return 'outline';
-    if (role === 'receptionist') return 'outline';
-    return 'outline';
+    if (role === "superadmin" || role === "super_admin") return "default";
+    if (role === "admin") return "secondary";
+    if (role === "manager") return "outline";
+    if (role === "receptionist") return "outline";
+    return "outline";
   };
 
   if (!user) {
@@ -230,9 +237,7 @@ export function Profile() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Profile</h1>
-        <p className="text-muted-foreground">
-          Manage your account information and settings
-        </p>
+        <p className="text-muted-foreground">Manage your account information and settings</p>
       </div>
 
       {/* Profile Overview Card */}
@@ -244,18 +249,14 @@ export function Profile() {
         <CardContent className="space-y-6">
           <div className="flex items-center gap-6">
             <Avatar className="h-24 w-24">
-              {resolvedAvatar ? (
-                <AvatarImage src={resolvedAvatar} alt={user.name} />
-              ) : null}
-              <AvatarFallback className="text-2xl">
-                {getInitials(user.name)}
-              </AvatarFallback>
+              {resolvedAvatar ? <AvatarImage src={resolvedAvatar} alt={user.name} /> : null}
+              <AvatarFallback className="text-2xl">{getInitials(user.name)}</AvatarFallback>
             </Avatar>
             <div className="flex-1 space-y-2">
               <div className="flex items-center gap-3">
                 <h2 className="text-2xl font-bold">{user.name}</h2>
                 <Badge variant={getRoleBadgeVariant(user.role)}>
-                  {user.role.replace('_', ' ').toUpperCase()}
+                  {user.role.replace("_", " ").toUpperCase()}
                 </Badge>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
@@ -267,9 +268,7 @@ export function Profile() {
                   <>
                     <CheckCircle className="h-4 w-4 text-green-500" />
                     <span>Email verified</span>
-                    <span className="text-xs">
-                      {format(new Date(user.emailVerifiedAt), 'PP')}
-                    </span>
+                    <span className="text-xs">{format(new Date(user.emailVerifiedAt), "PP")}</span>
                   </>
                 ) : (
                   <>
@@ -290,9 +289,7 @@ export function Profile() {
                 <span>Member since</span>
               </div>
               <p className="font-medium">
-                {user.createdAt
-                  ? format(new Date(user.createdAt), 'PP')
-                  : 'N/A'}
+                {user.createdAt ? format(new Date(user.createdAt), "PP") : "N/A"}
               </p>
             </div>
             <div className="space-y-1">
@@ -328,11 +325,17 @@ export function Profile() {
       <Card>
         <CardHeader>
           <CardTitle>Edit Profile</CardTitle>
-          <CardDescription>Update your name, email address, phone number, and profile picture</CardDescription>
+          <CardDescription>
+            Update your name, email address, phone number, and profile picture
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...profileForm}>
-            <form onSubmit={profileForm.handleSubmit(onSubmitProfile)} className="space-y-6" encType="multipart/form-data">
+            <form
+              onSubmit={profileForm.handleSubmit(onSubmitProfile)}
+              className="space-y-6"
+              encType="multipart/form-data"
+            >
               <FormField
                 control={profileForm.control}
                 name="avatar"
@@ -433,7 +436,9 @@ export function Profile() {
                   type="submit"
                   disabled={profileForm.formState.isSubmitting || loadingProfile}
                 >
-                  {profileForm.formState.isSubmitting || loadingProfile ? 'Saving...' : 'Save Changes'}
+                  {profileForm.formState.isSubmitting || loadingProfile
+                    ? "Saving..."
+                    : "Save Changes"}
                 </Button>
               </div>
             </form>
@@ -460,10 +465,7 @@ export function Profile() {
                 </DialogDescription>
               </DialogHeader>
               <Form {...passwordForm}>
-                <form
-                  onSubmit={passwordForm.handleSubmit(onSubmitPassword)}
-                  className="space-y-4"
-                >
+                <form onSubmit={passwordForm.handleSubmit(onSubmitPassword)} className="space-y-4">
                   <FormField
                     control={passwordForm.control}
                     name="currentPassword"
@@ -487,9 +489,7 @@ export function Profile() {
                         <FormControl>
                           <Input type="password" {...field} />
                         </FormControl>
-                        <FormDescription>
-                          Must be at least 8 characters long
-                        </FormDescription>
+                        <FormDescription>Must be at least 8 characters long</FormDescription>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -517,11 +517,8 @@ export function Profile() {
                     >
                       Cancel
                     </Button>
-                    <Button
-                      type="submit"
-                      disabled={passwordForm.formState.isSubmitting}
-                    >
-                      {passwordForm.formState.isSubmitting ? 'Changing...' : 'Change Password'}
+                    <Button type="submit" disabled={passwordForm.formState.isSubmitting}>
+                      {passwordForm.formState.isSubmitting ? "Changing..." : "Change Password"}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -552,4 +549,3 @@ export function Profile() {
     </div>
   );
 }
-

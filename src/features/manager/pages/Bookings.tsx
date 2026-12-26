@@ -1,26 +1,39 @@
-import { useEffect, useState } from 'react';
-import { Search, Filter, CalendarRange, Clock } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getBookings, type ManagerBookingStatus } from '@/features/manager/api/managerApi';
-import { toast } from 'sonner';
+import { useEffect, useState } from "react";
+import { Search, Filter, CalendarRange, Clock } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getBookings, type ManagerBookingStatus } from "@/features/manager/api/managerApi";
+import { toast } from "sonner";
 
 const statusLabels: Record<ManagerBookingStatus, string> = {
-  confirmed: 'Confirmed',
-  pending: 'Pending',
-  checked_in: 'Checked in',
-  checked_out: 'Checked out',
-  cancelled: 'Cancelled',
+  confirmed: "Confirmed",
+  pending: "Pending",
+  checked_in: "Checked in",
+  checked_out: "Checked out",
+  cancelled: "Cancelled",
 };
 
 export function Bookings() {
-  const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<ManagerBookingStatus | 'all'>('all');
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState<ManagerBookingStatus | "all">("all");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [bookings, setBookings] = useState<any[]>([]);
@@ -32,26 +45,26 @@ export function Bookings() {
     const loadBookings = async () => {
       try {
         setLoading(true);
-        // this is the backend params meaning 
+        // this is the backend params meaning
         const params: any = {
           page,
           per_page: 10,
         };
         if (search) params.search = search;
-        if (status !== 'all') params.status = status;
+        if (status !== "all") params.status = status;
         const response = await getBookings(params);
         // Transform backend data to frontend format
         const transformed = (response.data || []).map((booking: any) => ({
           id: booking.id,
-          guestName: booking.user?.name || 'Guest',
-          roomNumber: booking.room?.id.toString() || 'N/A',
-          roomType: booking.room?.type || 'N/A',
+          guestName: booking.user?.name || "Guest",
+          roomNumber: booking.room?.id.toString() || "N/A",
+          roomType: booking.room?.type || "N/A",
           checkIn: booking.check_in,
           checkOut: booking.check_out,
           status: booking.status,
           amount: booking.total_amount || booking.room?.price || 0,
           // Map is_walk_in to channel: walk-in bookings show as 'walk-in', others as 'web'
-          channel: booking.is_walk_in ? 'walk-in' : (booking.source || 'web'),
+          channel: booking.is_walk_in ? "walk-in" : booking.source || "web",
           createdAt: booking.created_at,
         }));
         setBookings(transformed);
@@ -59,8 +72,8 @@ export function Bookings() {
         setStatusCounts(response.status_counts || null);
         setTotalActive(response.total_active || 0);
       } catch (error: any) {
-        console.error('Failed to load bookings:', error);
-        toast.error(error.response?.data?.message || 'Failed to load bookings');
+        console.error("Failed to load bookings:", error);
+        toast.error(error.response?.data?.message || "Failed to load bookings");
       } finally {
         setLoading(false);
       }
@@ -84,9 +97,7 @@ export function Bookings() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Bookings</h1>
-          <p className="text-muted-foreground">
-            Overview, search, and filter bookings
-          </p>
+          <p className="text-muted-foreground">Overview, search, and filter bookings</p>
         </div>
       </div>
 
@@ -98,17 +109,23 @@ export function Bookings() {
           </CardHeader>
           <CardContent className="text-2xl font-bold">{summary.total}</CardContent>
         </Card>
-        {(['confirmed', 'pending', 'checked_in', 'checked_out', 'cancelled'] as ManagerBookingStatus[]).map(
-          (key) => (
-            <Card key={key}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm">{statusLabels[key]}</CardTitle>
-                <CardDescription>Current count</CardDescription>
-              </CardHeader>
-              <CardContent className="text-2xl font-bold">{summary.byStatus[key]}</CardContent>
-            </Card>
-          )
-        )}
+        {(
+          [
+            "confirmed",
+            "pending",
+            "checked_in",
+            "checked_out",
+            "cancelled",
+          ] as ManagerBookingStatus[]
+        ).map((key) => (
+          <Card key={key}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm">{statusLabels[key]}</CardTitle>
+              <CardDescription>Current count</CardDescription>
+            </CardHeader>
+            <CardContent className="text-2xl font-bold">{summary.byStatus[key]}</CardContent>
+          </Card>
+        ))}
       </div>
 
       <Card>
@@ -132,21 +149,24 @@ export function Bookings() {
           </div>
           <div className="flex items-center gap-2 md:w-1/3">
             <Filter className="h-4 w-4 text-muted-foreground" />
-            <Select value={status} onValueChange={(v) => {
-              setStatus(v as ManagerBookingStatus | 'all');
-              setPage(1);
-            }}>
+            <Select
+              value={status}
+              onValueChange={(v) => {
+                setStatus(v as ManagerBookingStatus | "all");
+                setPage(1);
+              }}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
-                {(['confirmed', 'pending', 'checked_in', 'checked_out', 'cancelled'] as const).map(
+                {(["confirmed", "pending", "checked_in", "checked_out", "cancelled"] as const).map(
                   (s) => (
                     <SelectItem key={s} value={s}>
                       {statusLabels[s]}
                     </SelectItem>
-                  )
+                  ),
                 )}
               </SelectContent>
             </Select>
@@ -201,7 +221,7 @@ export function Bookings() {
                         </Badge>
                       </TableCell>
                       <TableCell className="capitalize">{b.channel}</TableCell>
-                      <TableCell>${b.amount?.toLocaleString() || '0'}</TableCell>
+                      <TableCell>${b.amount?.toLocaleString() || "0"}</TableCell>
                       <TableCell className="text-sm text-muted-foreground flex items-center gap-1">
                         <Clock className="h-4 w-4" />
                         {new Date(b.createdAt).toLocaleString()}

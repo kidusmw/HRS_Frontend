@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from "react-router-dom";
 import {
   Activity,
   Bell,
@@ -7,17 +7,17 @@ import {
   ShieldCheck,
   CalendarRange,
   Users,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const navItems = [
-  { title: 'Dashboard', href: '/manager/dashboard', icon: LayoutDashboard },
-  { title: 'Bookings', href: '/manager/bookings', icon: CalendarRange },
-  { title: 'Reports', href: '/manager/reports', icon: FileText },
-  { title: 'Occupancy & Alerts', href: '/manager/occupancy', icon: Bell },
-  { title: 'Operations', href: '/manager/operations', icon: Activity },
-  { title: 'Employees', href: '/manager/employees', icon: Users },
-  { title: 'Overrides', href: '/manager/overrides', icon: ShieldCheck },
+  { title: "Dashboard", href: "/manager/dashboard", icon: LayoutDashboard },
+  { title: "Bookings", href: "/manager/bookings", icon: CalendarRange },
+  { title: "Reports", href: "/manager/reports", icon: FileText },
+  { title: "Occupancy & Alerts", href: "/manager/occupancy", icon: Bell },
+  { title: "Operations", href: "/manager/operations", icon: Activity },
+  { title: "Employees", href: "/manager/employees", icon: Users },
+  { title: "Overrides", href: "/manager/overrides", icon: ShieldCheck },
 ];
 
 export function ManagerSidebar() {
@@ -38,10 +38,10 @@ export function ManagerSidebar() {
               key={item.href}
               to={item.href}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               )}
             >
               <Icon className="h-4 w-4" />
@@ -53,4 +53,3 @@ export function ManagerSidebar() {
     </div>
   );
 }
-

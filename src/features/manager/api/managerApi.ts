@@ -1,6 +1,6 @@
-import api from '@/lib/axios';
+import api from "@/lib/axios";
 
-const BASE_URL = '/manager';
+const BASE_URL = "/manager";
 
 /*
  * Dashboard
@@ -36,9 +36,9 @@ export interface ManagerEmployee {
   name: string;
   email: string;
   phone?: string | null;
-  shift: 'morning' | 'evening' | 'night';
+  shift: "morning" | "evening" | "night";
   underSupervision: boolean;
-  status: 'active' | 'inactive';
+  status: "active" | "inactive";
   managerName?: string | null;
 }
 
@@ -72,7 +72,7 @@ export interface ManagerAttendance {
   id: number; // Attendance record ID
   employeeId: number; // Employee ID
   date: string; // YYYY-MM-DD
-  status: 'present' | 'absent' | 'late' | 'on_leave';
+  status: "present" | "absent" | "late" | "on_leave";
   note?: string | null;
 }
 
@@ -98,7 +98,7 @@ export interface AttendanceResponse {
 export interface CreateAttendanceDto {
   user_id: number;
   date: string;
-  status: 'present' | 'absent' | 'late' | 'on_leave';
+  status: "present" | "absent" | "late" | "on_leave";
   note?: string | null;
 }
 
@@ -109,7 +109,9 @@ export const getAttendance = async (params?: GetAttendanceParams): Promise<Atten
 };
 
 // Create a new attendance record: Today's attendance
-export const createAttendance = async (data: CreateAttendanceDto): Promise<{ data: ManagerAttendance }> => {
+export const createAttendance = async (
+  data: CreateAttendanceDto,
+): Promise<{ data: ManagerAttendance }> => {
   const response = await api.post(`${BASE_URL}/attendance`, data);
   return response.data;
 };
@@ -156,7 +158,7 @@ export interface OverridesResponse {
 
 export interface CreateOverrideDto {
   booking_id: number;
-  new_status: 'confirmed' | 'pending' | 'checked_in' | 'checked_out' | 'cancelled';
+  new_status: "confirmed" | "pending" | "checked_in" | "checked_out" | "cancelled";
   note?: string | null;
 }
 // Fetch override records
@@ -165,7 +167,9 @@ export const getOverrides = async (params?: GetOverridesParams): Promise<Overrid
   return response.data;
 };
 // Create a new override record
-export const createOverride = async (data: CreateOverrideDto): Promise<{ data: ManagerOverride }> => {
+export const createOverride = async (
+  data: CreateOverrideDto,
+): Promise<{ data: ManagerOverride }> => {
   const response = await api.post(`${BASE_URL}/overrides`, data);
   return response.data;
 };
@@ -175,7 +179,14 @@ export const createOverride = async (data: CreateOverrideDto): Promise<{ data: M
  */
 export interface ReceptionistActivity {
   id: number;
-  type: 'reservation' | 'room' | 'check_in' | 'check_out' | 'cancellation' | 'confirmation' | 'other';
+  type:
+    | "reservation"
+    | "room"
+    | "check_in"
+    | "check_out"
+    | "cancellation"
+    | "confirmation"
+    | "other";
   action: string;
   description: string;
   receptionist: {
@@ -222,16 +233,16 @@ export const getActivities = async (params?: GetActivitiesParams): Promise<Activ
  */
 export interface ManagerAlert {
   id: number;
-  type: 'system' | 'hotel' | 'overbooking' | 'payment' | 'maintenance';
-  severity: 'info' | 'warning' | 'critical';
+  type: "system" | "hotel" | "overbooking" | "payment" | "maintenance";
+  severity: "info" | "warning" | "critical";
   message: string;
   createdAt: string;
-  status: 'open' | 'acknowledged' | 'resolved';
+  status: "open" | "acknowledged" | "resolved";
 }
 
 export interface GetAlertsParams {
-  status?: 'open' | 'acknowledged' | 'resolved';
-  severity?: 'info' | 'warning' | 'critical';
+  status?: "open" | "acknowledged" | "resolved";
+  severity?: "info" | "warning" | "critical";
   page?: number;
   per_page?: number;
 }
@@ -257,11 +268,11 @@ export const getAlerts = async (params?: GetAlertsParams): Promise<AlertsRespons
  * Bookings
  */
 export type ManagerBookingStatus =
-  | 'confirmed'
-  | 'pending'
-  | 'checked_in'
-  | 'checked_out'
-  | 'cancelled';
+  | "confirmed"
+  | "pending"
+  | "checked_in"
+  | "checked_out"
+  | "cancelled";
 
 export interface ManagerBooking {
   id: number;
@@ -272,7 +283,7 @@ export interface ManagerBooking {
   checkOut: string;
   status: ManagerBookingStatus;
   amount: number;
-  channel: 'web' | 'walk-in' | 'phone' | 'ota';
+  channel: "web" | "walk-in" | "phone" | "ota";
   createdAt: string;
 }
 
@@ -313,7 +324,13 @@ export const getBookings = async (params?: GetBookingsParams): Promise<BookingsR
 /*
  * Reports
  */
-export type ReportRange = 'today' | 'yesterday' | 'last_7_days' | 'last_30_days' | 'six_months' | 'yearly';
+export type ReportRange =
+  | "today"
+  | "yesterday"
+  | "last_7_days"
+  | "last_30_days"
+  | "six_months"
+  | "yearly";
 
 export interface ManagerReport {
   occupancy: {
@@ -366,8 +383,8 @@ export const getOccupancy = async (): Promise<{ data: ManagerOccupancy[] }> => {
 export interface ManagerNotification {
   id: number;
   message: string;
-  type: 'reservation' | 'user' | 'attendance' | 'alert' | 'hotel' | 'settings' | 'system';
-  status: 'read' | 'unread';
+  type: "reservation" | "user" | "attendance" | "alert" | "hotel" | "settings" | "system";
+  status: "read" | "unread";
   timestamp: string;
   hotelId?: number;
   hotelName?: string;
@@ -382,7 +399,9 @@ export interface NotificationsResponse {
 }
 
 // Fetch notifications
-export const getNotifications = async (params?: GetNotificationsParams): Promise<NotificationsResponse> => {
+export const getNotifications = async (
+  params?: GetNotificationsParams,
+): Promise<NotificationsResponse> => {
   const response = await api.get(`${BASE_URL}/notifications`, { params });
   return response.data;
 };
@@ -391,4 +410,3 @@ export const markNotificationRead = async (id: number): Promise<{ message: strin
   const response = await api.patch(`${BASE_URL}/notifications/${id}/read`);
   return response.data;
 };
-

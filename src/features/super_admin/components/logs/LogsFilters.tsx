@@ -1,30 +1,36 @@
-import { Calendar } from 'lucide-react'
-import type { Dispatch, SetStateAction } from 'react'
-import { format } from 'date-fns'
-import { Button } from '@/components/ui/button'
-import { Calendar as CalendarComponent } from '@/components/ui/calendar'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Calendar } from "lucide-react";
+import type { Dispatch, SetStateAction } from "react";
+import { format } from "date-fns";
+import { Button } from "@/components/ui/button";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-type Option = { id: number; name: string }
+type Option = { id: number; name: string };
 
 type Props = {
-  dateFrom: Date | undefined
-  dateTo: Date | undefined
-  setDateFrom: Dispatch<SetStateAction<Date | undefined>>
-  setDateTo: Dispatch<SetStateAction<Date | undefined>>
+  dateFrom: Date | undefined;
+  dateTo: Date | undefined;
+  setDateFrom: Dispatch<SetStateAction<Date | undefined>>;
+  setDateTo: Dispatch<SetStateAction<Date | undefined>>;
 
-  userFilter: string
-  setUserFilter: (v: string) => void
-  hotelFilter: string
-  setHotelFilter: (v: string) => void
-  actionFilter: string
-  setActionFilter: (v: string) => void
+  userFilter: string;
+  setUserFilter: (v: string) => void;
+  hotelFilter: string;
+  setHotelFilter: (v: string) => void;
+  actionFilter: string;
+  setActionFilter: (v: string) => void;
 
-  users: Option[]
-  hotels: Option[]
-  actions: string[]
-}
+  users: Option[];
+  hotels: Option[];
+  actions: string[];
+};
 
 export function LogsFilters({
   dateFrom,
@@ -50,10 +56,10 @@ export function LogsFilters({
             {dateFrom ? (
               dateTo ? (
                 <>
-                  {format(dateFrom, 'LLL dd, y')} - {format(dateTo, 'LLL dd, y')}
+                  {format(dateFrom, "LLL dd, y")} - {format(dateTo, "LLL dd, y")}
                 </>
               ) : (
-                format(dateFrom, 'LLL dd, y')
+                format(dateFrom, "LLL dd, y")
               )
             ) : (
               <span>Pick date range</span>
@@ -62,7 +68,12 @@ export function LogsFilters({
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
           <div className="flex">
-            <CalendarComponent mode="single" selected={dateFrom} onSelect={setDateFrom} initialFocus />
+            <CalendarComponent
+              mode="single"
+              selected={dateFrom}
+              onSelect={setDateFrom}
+              initialFocus
+            />
             <CalendarComponent mode="single" selected={dateTo} onSelect={setDateTo} initialFocus />
           </div>
         </PopoverContent>
@@ -111,7 +122,5 @@ export function LogsFilters({
         </SelectContent>
       </Select>
     </div>
-  )
+  );
 }
-
-

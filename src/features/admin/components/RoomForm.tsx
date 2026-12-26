@@ -1,7 +1,7 @@
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useEffect, useState } from 'react';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useEffect, useState } from "react";
 import {
   Form,
   FormControl,
@@ -10,17 +10,17 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -28,18 +28,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import type { RoomListItem } from '@/types/admin';
-import {
-  createRoom,
-  updateRoom,
-} from '../api/adminApi';
-import { toast } from 'sonner';
+} from "@/components/ui/dialog";
+import type { RoomListItem } from "@/types/admin";
+import { createRoom, updateRoom } from "../api/adminApi";
+import { toast } from "sonner";
 
 const roomFormSchema = z.object({
-  type: z.string().min(1, 'Room type is required'),
-  price: z.number().min(0, 'Price must be 0 or greater'),
-  capacity: z.number().int().min(1, 'Number of rooms must be at least 1'),
+  type: z.string().min(1, "Room type is required"),
+  price: z.number().min(0, "Price must be 0 or greater"),
+  capacity: z.number().int().min(1, "Number of rooms must be at least 1"),
   isAvailable: z.boolean(), // Kept in schema for form state, but not sent to backend
   description: z.string().optional().nullable(),
 });
@@ -54,7 +51,7 @@ interface RoomFormProps {
   onCancel: () => void;
 }
 
-const roomTypes = ['Standard', 'Deluxe', 'Suite', 'Executive', 'Presidential'];
+const roomTypes = ["Standard", "Deluxe", "Suite", "Executive", "Presidential"];
 
 export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
   const isEditing = !!room;
@@ -64,11 +61,11 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
   const form = useForm<RoomFormValues>({
     resolver: zodResolver(roomFormSchema),
     defaultValues: {
-      type: room?.type || 'Standard',
+      type: room?.type || "Standard",
       price: room?.price || 0,
       capacity: room?.capacity || 1,
       isAvailable: room?.isAvailable ?? true,
-      description: room?.description || '',
+      description: room?.description || "",
     },
   });
 
@@ -79,7 +76,7 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
         price: room.price,
         capacity: room.capacity,
         isAvailable: room.isAvailable,
-        description: room.description || '',
+        description: room.description || "",
       });
     }
   }, [room, isEditing, form]);
@@ -98,26 +95,23 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
     try {
       // Remove isAvailable from payload - it's managed by receptionists/managers
       const { isAvailable, ...roomData } = values;
-      
+
       if (isEditing && room) {
         await updateRoom(room.id, roomData);
-        toast.success('Room updated successfully');
+        toast.success("Room updated successfully");
       } else {
         const result = await createRoom(roomData);
         const roomCount = result.count || 1;
         toast.success(
-          roomCount === 1
-            ? 'Room created successfully'
-            : `Successfully created ${roomCount} rooms`
+          roomCount === 1 ? "Room created successfully" : `Successfully created ${roomCount} rooms`,
         );
       }
       setShowCapacityConfirm(false);
       setPendingValues(null);
       onSuccess();
     } catch (error: any) {
-      console.error('Failed to save room:', error);
-      const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to save room';
+      console.error("Failed to save room:", error);
+      const errorMessage = error.response?.data?.message || error.message || "Failed to save room";
       toast.error(errorMessage);
     }
   };
@@ -137,13 +131,9 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6">
         <div>
-          <h2 className="text-2xl font-semibold">
-            {isEditing ? 'Edit Room' : 'Create Room'}
-          </h2>
+          <h2 className="text-2xl font-semibold">{isEditing ? "Edit Room" : "Create Room"}</h2>
           <p className="text-sm text-muted-foreground">
-            {isEditing
-              ? 'Update room information'
-              : 'Add a new room type to your hotel inventory'}
+            {isEditing ? "Update room information" : "Add a new room type to your hotel inventory"}
           </p>
         </div>
 
@@ -167,9 +157,7 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
                   ))}
                 </SelectContent>
               </Select>
-              <FormDescription>
-                Select the category/class of this room
-              </FormDescription>
+              <FormDescription>Select the category/class of this room</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -188,17 +176,15 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
                     step="0.01"
                     min="0"
                     placeholder="0.00"
-                    value={field.value || ''}
+                    value={field.value || ""}
                     onChange={(e) => {
                       const value = e.target.value;
-                      field.onChange(value === '' ? 0 : parseFloat(value) || 0);
+                      field.onChange(value === "" ? 0 : parseFloat(value) || 0);
                     }}
                     onBlur={field.onBlur}
                   />
                 </FormControl>
-                <FormDescription>
-                  Price in the default currency
-                </FormDescription>
+                <FormDescription>Price in the default currency</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -215,17 +201,15 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
                     type="number"
                     min="1"
                     placeholder="1"
-                    value={field.value || ''}
+                    value={field.value || ""}
                     onChange={(e) => {
                       const value = e.target.value;
-                      field.onChange(value === '' ? 1 : parseInt(value, 10) || 1);
+                      field.onChange(value === "" ? 1 : parseInt(value, 10) || 1);
                     }}
                     onBlur={field.onBlur}
                   />
                 </FormControl>
-                <FormDescription>
-                  Number of rooms of this type in your hotel
-                </FormDescription>
+                <FormDescription>Number of rooms of this type in your hotel</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -244,25 +228,20 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
                   className="resize-none"
                   rows={4}
                   {...field}
-                  value={field.value || ''}
+                  value={field.value || ""}
                 />
               </FormControl>
-              <FormDescription>
-                Optional description of the room and its features
-              </FormDescription>
+              <FormDescription>Optional description of the room and its features</FormDescription>
               <FormMessage />
             </FormItem>
           )}
         />
 
-
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={onCancel}>
             Cancel
           </Button>
-          <Button type="submit">
-            {isEditing ? 'Update Room' : 'Create Room'}
-          </Button>
+          <Button type="submit">{isEditing ? "Update Room" : "Create Room"}</Button>
         </div>
       </form>
 
@@ -272,12 +251,13 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
           <DialogHeader>
             <DialogTitle>Confirm High Capacity</DialogTitle>
             <DialogDescription>
-              Are you sure you want to {isEditing ? 'update' : 'create'} <strong>{pendingValues?.capacity}</strong>{' '}
-              {pendingValues?.capacity === 1 ? 'room' : 'rooms'} of this type?
+              Are you sure you want to {isEditing ? "update" : "create"}{" "}
+              <strong>{pendingValues?.capacity}</strong>{" "}
+              {pendingValues?.capacity === 1 ? "room" : "rooms"} of this type?
               <br />
               <br />
-              This exceeds the recommended limit of {SENSIBLE_CAPACITY_LIMIT} rooms per type.
-              Please verify this is correct for your hotel.
+              This exceeds the recommended limit of {SENSIBLE_CAPACITY_LIMIT} rooms per type. Please
+              verify this is correct for your hotel.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -285,7 +265,7 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
               Cancel
             </Button>
             <Button onClick={confirmHighCapacity}>
-              Yes, {isEditing ? 'Update' : 'Create'} Room
+              Yes, {isEditing ? "Update" : "Create"} Room
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -293,4 +273,3 @@ export function RoomForm({ room, onSuccess, onCancel }: RoomFormProps) {
     </Form>
   );
 }
-

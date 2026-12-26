@@ -1,7 +1,7 @@
-import { loginUser, logoutUser, registerUser, verifyEmail } from '@/features/auth/api/authApi';
-import { mapUserDto } from '@/features/auth/mappers/userMapper';
-import type { AuthState, LoginCredentials, RegisterData } from '@/types/auth';
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { loginUser, logoutUser, registerUser, verifyEmail } from "@/features/auth/api/authApi";
+import { mapUserDto } from "@/features/auth/mappers/userMapper";
+import type { AuthState, LoginCredentials, RegisterData } from "@/types/auth";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
 const initialState: AuthState = {
   user: null,
@@ -14,71 +14,68 @@ const initialState: AuthState = {
 
 // Async thunks
 export const registerUserThunk = createAsyncThunk(
-  'auth/registerUser',
+  "auth/registerUser",
   async (data: RegisterData, { rejectWithValue }) => {
     try {
       const response = await registerUser(data);
       return response;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Registration failed');
+      return rejectWithValue(error.response?.data?.message || "Registration failed");
     }
-  }
+  },
 );
 
 export const verifyEmailThunk = createAsyncThunk(
-  'auth/verifyEmail',
+  "auth/verifyEmail",
   async (url: string, { rejectWithValue }) => {
     try {
       const response = await verifyEmail(url);
       return response;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Email verification failed');
+      return rejectWithValue(error.response?.data?.message || "Email verification failed");
     }
-  }
+  },
 );
 
 export const loginUserThunk = createAsyncThunk(
-  'auth/loginUser',
+  "auth/loginUser",
   async (data: LoginCredentials, { rejectWithValue }) => {
     try {
       const response = await loginUser(data);
       return response;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Login failed');
+      return rejectWithValue(error.response?.data?.message || "Login failed");
     }
-  }
+  },
 );
 
 export const logoutUserThunk = createAsyncThunk(
-  'auth/logoutUser',
+  "auth/logoutUser",
   async (_, { rejectWithValue }) => {
     try {
       await logoutUser();
       return null;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || 'Logout failed');
+      return rejectWithValue(error.response?.data?.message || "Logout failed");
     }
-  }
+  },
 );
 
 // Hydrate from localStorage
-export const hydrateFromStorage = createAsyncThunk(
-  'auth/hydrateFromStorage',
-  async () => {
-    const token = localStorage.getItem('auth_token');
-    const userStr = localStorage.getItem('auth_user');
-    
-    if (token && userStr) {
-      const user = mapUserDto(JSON.parse(userStr));
-      return { token, user };
-    }
-    
-    return null;
+export const hydrateFromStorage = createAsyncThunk("auth/hydrateFromStorage", async () => {
+  const token = localStorage.getItem("auth_token");
+  const userStr = localStorage.getItem("auth_user");
+
+  if (token && userStr) {
+    const user = mapUserDto(JSON.parse(userStr));
+    return { token, user };
   }
-);
+
+  return null;
+});
 
 const authSlice = createSlice({
-  name: 'auth',
+  name: "auth",
   initialState,
   reducers: {
     clearError: (state) => {
@@ -91,15 +88,15 @@ const authSlice = createSlice({
       state.isVerified = false;
       state.loading = false;
       state.error = null;
-      localStorage.removeItem('auth_token');
-      localStorage.removeItem('auth_user');
+      localStorage.removeItem("auth_token");
+      localStorage.removeItem("auth_user");
     },
     setUser: (state, action) => {
       state.user = action.payload;
       if (action.payload) {
-        localStorage.setItem('auth_user', JSON.stringify(action.payload));
+        localStorage.setItem("auth_user", JSON.stringify(action.payload));
       } else {
-        localStorage.removeItem('auth_user');
+        localStorage.removeItem("auth_user");
       }
     },
   },
@@ -154,12 +151,12 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.isVerified = !!action.payload.user.emailVerifiedAt;
         state.error = null;
-        
+
         // Persist to localStorage
         if (action.payload.access_token) {
-          localStorage.setItem('auth_token', action.payload.access_token);
+          localStorage.setItem("auth_token", action.payload.access_token);
         }
-        localStorage.setItem('auth_user', JSON.stringify(action.payload.user));
+        localStorage.setItem("auth_user", JSON.stringify(action.payload.user));
       })
       .addCase(loginUserThunk.rejected, (state, action) => {
         state.loading = false;
@@ -178,8 +175,8 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         state.isVerified = false;
         state.error = null;
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
+        localStorage.removeItem("auth_token");
+        localStorage.removeItem("auth_user");
       })
       .addCase(logoutUserThunk.rejected, (state, action) => {
         state.loading = false;
@@ -187,15 +184,14 @@ const authSlice = createSlice({
       });
 
     // Hydrate from storage
-    builder
-      .addCase(hydrateFromStorage.fulfilled, (state, action) => {
-        if (action.payload) {
-          state.token = action.payload.token;
-          state.user = action.payload.user;
-          state.isAuthenticated = true;
-          state.isVerified = !!action.payload.user.emailVerifiedAt;
-        }
-      });
+    builder.addCase(hydrateFromStorage.fulfilled, (state, action) => {
+      if (action.payload) {
+        state.token = action.payload.token;
+        state.user = action.payload.user;
+        state.isAuthenticated = true;
+        state.isVerified = !!action.payload.user.emailVerifiedAt;
+      }
+    });
   },
 });
 

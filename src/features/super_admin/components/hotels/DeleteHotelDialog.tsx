@@ -1,19 +1,19 @@
-import { Button } from '@/components/ui/button'
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import type { HotelListItem } from '@/types/admin'
+} from "@/components/ui/dialog";
+import type { HotelListItem } from "@/types/admin";
 
 type Props = {
-  open: boolean
-  hotel: HotelListItem | null
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-}
+  open: boolean;
+  hotel: HotelListItem | null;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+};
 
 export function DeleteHotelDialog({ open, hotel, onOpenChange, onConfirm }: Props) {
   return (
@@ -35,7 +35,5 @@ export function DeleteHotelDialog({ open, hotel, onOpenChange, onConfirm }: Prop
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-
-

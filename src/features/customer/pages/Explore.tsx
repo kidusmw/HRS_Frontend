@@ -1,63 +1,63 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useSelector } from 'react-redux'
-import { useLocation, useNavigate } from 'react-router-dom'
-import { Search, XCircle } from 'lucide-react'
-import type { RootState } from '@/app/store'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
+import { useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import { Search, XCircle } from "lucide-react";
+import type { RootState } from "@/app/store";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
-import { HotelCard } from '../components/HotelCard'
-import { getHotels } from '../api/customerApi'
-import type { Hotel } from '../types'
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { HotelCard } from "../components/HotelCard";
+import { getHotels } from "../api/customerApi";
+import type { Hotel } from "../types";
 
 export function Explore() {
-  const navigate = useNavigate()
-  const location = useLocation()
-  const user = useSelector((state: RootState) => state.auth.user)
+  const navigate = useNavigate();
+  const location = useLocation();
+  const user = useSelector((state: RootState) => state.auth.user);
 
-  const [hotels, setHotels] = useState<Hotel[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [showAuthPrompt, setShowAuthPrompt] = useState(false)
+  const [hotels, setHotels] = useState<Hotel[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showAuthPrompt, setShowAuthPrompt] = useState(false);
 
-  const [search, setSearch] = useState('')
-  const [minRating, setMinRating] = useState<number | undefined>()
-  const [maxPrice, setMaxPrice] = useState<number | undefined>()
-  const [sort, setSort] = useState<'price-asc' | 'price-desc' | 'rating-desc'>('rating-desc')
+  const [search, setSearch] = useState("");
+  const [minRating, setMinRating] = useState<number | undefined>();
+  const [maxPrice, setMaxPrice] = useState<number | undefined>();
+  const [sort, setSort] = useState<"price-asc" | "price-desc" | "rating-desc">("rating-desc");
 
   useEffect(() => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     getHotels({ search, minRating, maxPrice, sort })
       .then((data) => setHotels(data))
-      .catch(() => setError('Unable to load hotels right now.'))
-      .finally(() => setLoading(false))
-  }, [search, minRating, maxPrice, sort])
+      .catch(() => setError("Unable to load hotels right now."))
+      .finally(() => setLoading(false));
+  }, [search, minRating, maxPrice, sort]);
 
-  const hasResults = useMemo(() => hotels.length > 0, [hotels])
+  const hasResults = useMemo(() => hotels.length > 0, [hotels]);
 
   const handleReserve = (hotelId: string) => {
     if (!user) {
-      setShowAuthPrompt(true)
-      return
+      setShowAuthPrompt(true);
+      return;
     }
-    navigate(`/hotels/${hotelId}`)
-  }
+    navigate(`/hotels/${hotelId}`);
+  };
 
   const handleView = (hotelId: string) => {
-    navigate(`/hotels/${hotelId}`)
-  }
+    navigate(`/hotels/${hotelId}`);
+  };
 
-  const ratingOptions = [undefined, 3, 3.5, 4, 4.5]
+  const ratingOptions = [undefined, 3, 3.5, 4, 4.5];
 
   return (
     <div className="min-h-screen bg-background">
@@ -88,16 +88,16 @@ export function Explore() {
             </div>
             <div className="flex flex-1 flex-wrap items-center gap-3 sm:flex-none">
               <Select
-                value={minRating?.toString() ?? 'any'}
-                onValueChange={(value) => setMinRating(value === 'any' ? undefined : Number(value))}
+                value={minRating?.toString() ?? "any"}
+                onValueChange={(value) => setMinRating(value === "any" ? undefined : Number(value))}
               >
                 <SelectTrigger className="w-[160px]">
                   <SelectValue placeholder="Min rating" />
                 </SelectTrigger>
                 <SelectContent>
                   {ratingOptions.map((r) => (
-                    <SelectItem key={r ?? 'any'} value={r?.toString() ?? 'any'}>
-                      {r ? `${r}+ stars` : 'Any rating'}
+                    <SelectItem key={r ?? "any"} value={r?.toString() ?? "any"}>
+                      {r ? `${r}+ stars` : "Any rating"}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -109,7 +109,7 @@ export function Explore() {
                   type="number"
                   className="w-[120px]"
                   placeholder="e.g. 180"
-                  value={maxPrice?.toString() ?? ''}
+                  value={maxPrice?.toString() ?? ""}
                   onChange={(e) => setMaxPrice(e.target.value ? Number(e.target.value) : undefined)}
                 />
               </div>
@@ -131,10 +131,10 @@ export function Explore() {
                   size="sm"
                   className="text-muted-foreground"
                   onClick={() => {
-                    setSearch('')
-                    setMinRating(undefined)
-                    setMaxPrice(undefined)
-                    setSort('rating-desc')
+                    setSearch("");
+                    setMinRating(undefined);
+                    setMaxPrice(undefined);
+                    setSort("rating-desc");
                   }}
                 >
                   <XCircle className="mr-1 h-4 w-4" />
@@ -188,7 +188,7 @@ export function Explore() {
           <div className="flex flex-wrap gap-2 pt-4">
             <Button
               onClick={() =>
-                navigate('/login', {
+                navigate("/login", {
                   state: { from: location.pathname + location.search },
                 })
               }
@@ -198,7 +198,7 @@ export function Explore() {
             <Button
               variant="outline"
               onClick={() =>
-                navigate('/register', {
+                navigate("/register", {
                   state: { from: location.pathname + location.search },
                 })
               }
@@ -209,6 +209,5 @@ export function Explore() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
-

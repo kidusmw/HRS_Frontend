@@ -1,16 +1,22 @@
-import { useState } from 'react';
-import { FileText, BarChart2, Download, FileDown } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getReports, type ReportRange } from '@/features/manager/api/managerApi';
-import { toast } from 'sonner';
-import { useEffect } from 'react';
-import { downloadReportAsExcel } from '@/lib/reportToExcel';
+import { useState } from "react";
+import { FileText, BarChart2, Download, FileDown } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getReports, type ReportRange } from "@/features/manager/api/managerApi";
+import { toast } from "sonner";
+import { useEffect } from "react";
+import { downloadReportAsExcel } from "@/lib/reportToExcel";
 
 export function Reports() {
-  const [range, setRange] = useState<ReportRange>('last_7_days');
+  const [range, setRange] = useState<ReportRange>("last_7_days");
   const [loading, setLoading] = useState(false);
   const [reportData, setReportData] = useState<any>(null);
 
@@ -20,8 +26,8 @@ export function Reports() {
       const response = await getReports({ range });
       setReportData(response.data);
     } catch (error: any) {
-      console.error('Failed to load report:', error);
-      toast.error(error.response?.data?.message || 'Failed to load report');
+      console.error("Failed to load report:", error);
+      toast.error(error.response?.data?.message || "Failed to load report");
     } finally {
       setLoading(false);
     }
@@ -37,25 +43,25 @@ export function Reports() {
 
   const handleDownload = () => {
     if (!reportData) {
-      toast.error('Please generate a report first');
+      toast.error("Please generate a report first");
       return;
     }
     try {
       downloadReportAsExcel(reportData, range);
-      toast.success('Report downloaded successfully');
+      toast.success("Report downloaded successfully");
     } catch (error) {
-      console.error('Failed to download report:', error);
-      toast.error('Failed to download report');
+      console.error("Failed to download report:", error);
+      toast.error("Failed to download report");
     }
   };
 
   const rangeLabels: Record<ReportRange, string> = {
-    today: 'Today',
-    yesterday: 'Yesterday',
-    last_7_days: 'Last 7 days',
-    last_30_days: 'Last 30 days',
-    six_months: '6 months',
-    yearly: 'Yearly',
+    today: "Today",
+    yesterday: "Yesterday",
+    last_7_days: "Last 7 days",
+    last_30_days: "Last 30 days",
+    six_months: "6 months",
+    yearly: "Yearly",
   };
 
   return (
@@ -74,7 +80,7 @@ export function Reports() {
           )}
           <Button onClick={handleGenerate} disabled={loading}>
             <Download className="mr-2 h-4 w-4" />
-            {loading ? 'Loading...' : 'Generate'}
+            {loading ? "Loading..." : "Generate"}
           </Button>
         </div>
       </div>
@@ -122,9 +128,12 @@ export function Reports() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <div className="text-2xl font-bold">{reportData.occupancy?.rate?.toFixed(1) || 0}%</div>
+              <div className="text-2xl font-bold">
+                {reportData.occupancy?.rate?.toFixed(1) || 0}%
+              </div>
               <div className="text-sm text-muted-foreground">
-                {reportData.occupancy?.roomsOccupied || 0} occupied / {reportData.occupancy?.roomsAvailable || 0} available
+                {reportData.occupancy?.roomsOccupied || 0} occupied /{" "}
+                {reportData.occupancy?.roomsAvailable || 0} available
               </div>
             </CardContent>
           </Card>
@@ -137,7 +146,9 @@ export function Reports() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <div className="text-2xl font-bold">${reportData.revenue?.total?.toLocaleString() || 0}</div>
+              <div className="text-2xl font-bold">
+                ${reportData.revenue?.total?.toLocaleString() || 0}
+              </div>
               {reportData.revenue?.byRoomType && reportData.revenue.byRoomType.length > 0 && (
                 <div className="space-y-1 text-sm">
                   {reportData.revenue.byRoomType.map((item: any, i: number) => (
@@ -181,11 +192,15 @@ export function Reports() {
               <div className="space-y-1">
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">ADR:</span>
-                  <span className="font-medium">${reportData.metrics?.adr?.toFixed(2) || '0.00'}</span>
+                  <span className="font-medium">
+                    ${reportData.metrics?.adr?.toFixed(2) || "0.00"}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">RevPAR:</span>
-                  <span className="font-medium">${reportData.metrics?.revpar?.toFixed(2) || '0.00'}</span>
+                  <span className="font-medium">
+                    ${reportData.metrics?.revpar?.toFixed(2) || "0.00"}
+                  </span>
                 </div>
               </div>
             </CardContent>

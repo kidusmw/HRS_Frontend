@@ -1,39 +1,38 @@
-import { useState, useEffect } from 'react';
-import { Building2, Users, Calendar, Bed, TrendingUp } from 'lucide-react';
-import { SummaryCard } from '../components/SummaryCard';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { formatDistanceToNow } from 'date-fns';
-import type { DashboardMetrics, AuditLogItem, NotificationItem } from '@/types/admin';
+import { useState, useEffect } from "react";
+import { Building2, Users, Calendar, Bed, TrendingUp } from "lucide-react";
+import { SummaryCard } from "../components/SummaryCard";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatDistanceToNow } from "date-fns";
+import type { DashboardMetrics, AuditLogItem, NotificationItem } from "@/types/admin";
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from '@/components/ui/chart';
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import { getDashboardMetrics, getLogs, getNotifications } from '../api';
-import { toast } from 'sonner';
-
+} from "@/components/ui/chart";
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { getDashboardMetrics, getLogs, getNotifications } from "../api";
+import { toast } from "sonner";
 
 const bookingChartConfig = {
   bookings: {
-    label: 'Bookings',
-    color: 'var(--chart-1)',
+    label: "Bookings",
+    color: "var(--chart-1)",
   },
 } satisfies ChartConfig;
 
 const occupancyChartConfig = {
   occupied: {
-    label: 'Occupied',
-    color: 'var(--chart-3)',
+    label: "Occupied",
+    color: "var(--chart-3)",
   },
   available: {
-    label: 'Available',
-    color: 'var(--chart-4)',
+    label: "Available",
+    color: "var(--chart-4)",
   },
 } satisfies ChartConfig;
 
@@ -57,8 +56,8 @@ export function Dashboard() {
         setNotifications(notificationsData?.data || []);
         setActivity(logsData?.data || []);
       } catch (error) {
-        console.error('Failed to load dashboard data:', error);
-        toast.error('Failed to load dashboard data');
+        console.error("Failed to load dashboard data:", error);
+        toast.error("Failed to load dashboard data");
       } finally {
         setIsLoading(false);
       }
@@ -74,7 +73,7 @@ export function Dashboard() {
         const notificationsData = await getNotifications({ limit: 10 }).catch(() => ({ data: [] }));
         setNotifications(notificationsData?.data || []);
       } catch (error) {
-        console.error('Failed to refresh notifications:', error);
+        console.error("Failed to refresh notifications:", error);
       }
     }, 30000); // Poll every 30 seconds
 
@@ -106,19 +105,12 @@ export function Dashboard() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="text-muted-foreground">
-          Overview of your hotel reservation system
-        </p>
+        <p className="text-muted-foreground">Overview of your hotel reservation system</p>
       </div>
 
       {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard
-          title="Hotels"
-          value={metrics.hotels}
-          icon={Building2}
-          isLoading={isLoading}
-        />
+        <SummaryCard title="Hotels" value={metrics.hotels} icon={Building2} isLoading={isLoading} />
         <SummaryCard
           title="Total Users"
           value={Object.values(metrics.usersByRole).reduce((a, b) => a + b, 0)}
@@ -167,17 +159,8 @@ export function Dashboard() {
                 }}
               >
                 <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                />
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
+                <YAxis tickLine={false} axisLine={false} tickMargin={10} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Area
                   dataKey="bookings"
@@ -216,17 +199,8 @@ export function Dashboard() {
                 }}
               >
                 <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey="month"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                />
-                <YAxis
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
+                <YAxis tickLine={false} axisLine={false} tickMargin={10} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Area
                   dataKey="occupied"
@@ -261,7 +235,9 @@ export function Dashboard() {
             {Object.entries(metrics.usersByRole).map(([role, count]) => (
               <div key={role} className="text-center">
                 <div className="text-2xl font-bold">{count}</div>
-                <div className="text-sm text-muted-foreground capitalize">{role.replace('_', ' ')}</div>
+                <div className="text-sm text-muted-foreground capitalize">
+                  {role.replace("_", " ")}
+                </div>
               </div>
             ))}
           </div>
@@ -300,15 +276,13 @@ export function Dashboard() {
                           <Badge variant="outline" className="text-xs">
                             {notification.type}
                           </Badge>
-                          {notification.status === 'unread' && (
+                          {notification.status === "unread" && (
                             <div className="h-2 w-2 rounded-full bg-primary" />
                           )}
                         </div>
                         <p className="text-sm">{notification.message}</p>
                         {notification.hotelName && (
-                          <p className="text-xs text-muted-foreground">
-                            {notification.hotelName}
-                          </p>
+                          <p className="text-xs text-muted-foreground">{notification.hotelName}</p>
                         )}
                         <p className="text-xs text-muted-foreground">
                           {formatDistanceToNow(new Date(notification.timestamp), {
@@ -357,9 +331,7 @@ export function Dashboard() {
                       </div>
                       <p className="text-sm text-muted-foreground">{log.action}</p>
                       {log.hotelName && (
-                        <p className="text-xs text-muted-foreground">
-                          Hotel: {log.hotelName}
-                        </p>
+                        <p className="text-xs text-muted-foreground">Hotel: {log.hotelName}</p>
                       )}
                     </div>
                   ))}
@@ -393,4 +365,3 @@ export function Dashboard() {
     </div>
   );
 }
-
