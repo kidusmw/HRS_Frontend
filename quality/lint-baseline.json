@@ -43,30 +43,6 @@
       "count": 1
     },
     {
-      "path": "src/features/admin/api/adminApi.ts",
-      "rule": "typescript(no-empty-object-type)",
-      "severity": "error",
-      "message": "Do not use an empty interface declaration.",
-      "anchor": "df213d8cda43166e17f4a34b7ca30f900af8bb2d0bd85441c760ddb7b5643020",
-      "count": 1
-    },
-    {
-      "path": "src/features/admin/api/adminApi.ts",
-      "rule": "typescript(no-explicit-any)",
-      "severity": "error",
-      "message": "Unexpected `any`. Specify a different type.",
-      "anchor": "c0cf8701f37e2ea0cd7cb36e1a97fb9b6f9df98615d47ac064613d88f7b2dbe3",
-      "count": 4
-    },
-    {
-      "path": "src/features/admin/api/adminApi.ts",
-      "rule": "typescript(no-explicit-any)",
-      "severity": "error",
-      "message": "Unexpected `any`. Specify a different type.",
-      "anchor": "c25613696a8a7b3367f06f330e234065786ca0c09e916734920a4b7dd6a04b63",
-      "count": 2
-    },
-    {
       "path": "src/features/admin/components/NotificationBell.tsx",
       "rule": "typescript(no-floating-promises)",
       "severity": "warning",
@@ -643,14 +619,6 @@
       "count": 1
     },
     {
-      "path": "src/features/auth/mappers/userMapper.ts",
-      "rule": "typescript(no-redundant-type-constituents)",
-      "severity": "warning",
-      "message": "\"\\\"admin\\\"\" | \"\\\"client\\\"\" | \"\\\"manager\\\"\" | \"\\\"receptionist\\\"\" | \"\\\"super_admin\\\"\" | \"\\\"superadmin\\\"\" is overridden by string in this union type.",
-      "anchor": "8be68842e42fa47dc4c2a30e7340b42c05e8c0c75b60ee177e627b0f20072f7b",
-      "count": 1
-    },
-    {
       "path": "src/features/auth/pages/ResetPasswordPage.tsx",
       "rule": "react(set-state-in-effect)",
       "severity": "warning",
@@ -704,22 +672,6 @@
       "severity": "warning",
       "message": "Promises must be awaited, add void operator to ignore.",
       "anchor": "4bced3799701208f7401ccbd94a66ad989d4a12e24bb20d35c8a51fe1acff241",
-      "count": 1
-    },
-    {
-      "path": "src/features/customer/api/customerApi.ts",
-      "rule": "typescript(no-explicit-any)",
-      "severity": "error",
-      "message": "Unexpected `any`. Specify a different type.",
-      "anchor": "58c906d287bc67bdeff4e08485f0486802e93cfc48a7317ce00fbb3f3e585b8c",
-      "count": 1
-    },
-    {
-      "path": "src/features/customer/api/customerApi.ts",
-      "rule": "typescript(no-explicit-any)",
-      "severity": "error",
-      "message": "Unexpected `any`. Specify a different type.",
-      "anchor": "85a1d466b6d848f0b41c550ec1799a333838106a9b0586614005787307e100ff",
       "count": 1
     },
     {
@@ -904,22 +856,6 @@
       "severity": "error",
       "message": "Unexpected `any`. Specify a different type.",
       "anchor": "3869298a4657284d7b05d6f4173ed60b4ada61afbce01ea292d93a2b0508b064",
-      "count": 1
-    },
-    {
-      "path": "src/features/manager/api/managerApi.ts",
-      "rule": "eslint(no-useless-catch)",
-      "severity": "error",
-      "message": "Unnecessary try/catch wrapper",
-      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
-      "count": 1
-    },
-    {
-      "path": "src/features/manager/api/managerApi.ts",
-      "rule": "typescript(no-explicit-any)",
-      "severity": "error",
-      "message": "Unexpected `any`. Specify a different type.",
-      "anchor": "b9ef169b83f8df5c1478e0728e53923ed30ad9a5cc689d612eb82400ae6ad76d",
       "count": 1
     },
     {
@@ -1440,14 +1376,6 @@
       "severity": "warning",
       "message": "Promises must be awaited, add void operator to ignore.",
       "anchor": "dbfc14541dba258a8c27a55429d7f05fd49c55662e1183aafa264e85b47e71b8",
-      "count": 2
-    },
-    {
-      "path": "src/features/receptionist/api/receptionistApi.ts",
-      "rule": "typescript(no-explicit-any)",
-      "severity": "error",
-      "message": "Unexpected `any`. Specify a different type.",
-      "anchor": "27ac296c16b3945ce993b9f160729217e78dddce0aeae541722094df556d6c8c",
       "count": 2
     },
     {

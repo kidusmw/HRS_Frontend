@@ -64,7 +64,7 @@ export async function getHotels(params: HotelSearchParams = {}): Promise<Hotel[]
   if (search) queryParams.search = search;
   if (sort) queryParams.sort = sort;
 
-  const response = await api.get<{ data: ApiHotelListItem[]; meta: any }>("/customer/hotels", {
+  const response = await api.get<{ data: ApiHotelListItem[]; meta: unknown }>("/customer/hotels", {
     params: queryParams,
   });
 
@@ -185,7 +185,7 @@ export async function getUnavailableCustomerCheckOutDates(options: {
 }
 
 export async function getReviews(hotelId: string): Promise<Review[]> {
-  const response = await api.get<{ data: ApiReview[]; meta: any }>(
+  const response = await api.get<{ data: ApiReview[]; meta: unknown }>(
     `/customer/hotels/${hotelId}/reviews`,
   );
 

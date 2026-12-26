@@ -20,12 +20,8 @@ export interface ManagerDashboardMetrics {
 // Fetch dashboard metrics
 export const getDashboardMetrics = async (): Promise<ManagerDashboardMetrics> => {
   const url = `${BASE_URL}/dashboard`;
-  try {
-    const response = await api.get(url);
-    return response.data;
-  } catch (error: any) {
-    throw error;
-  }
+  const response = await api.get<ManagerDashboardMetrics>(url);
+  return response.data;
 };
 
 /*
