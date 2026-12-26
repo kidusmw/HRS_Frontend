@@ -28,10 +28,8 @@ jobs:
           npm config get registry
           bun --version
           npm view typescript dist-tags --json
-          npm view typescript versions --json > /tmp/typescript-versions.json
-          TS_VERSION="$(node -e 'const v=JSON.parse(require("fs").readFileSync(0,"utf8")).filter(v=>/^7\\.\\d+\\.\\d+$/.test(v)).sort((a,b)=>{const x=a.split(".").map(Number),y=b.split(".").map(Number);return x[1]-y[1]||x[2]-y[2]});if(!v.length){console.error("No stable TypeScript 7 versions available");process.exit(1)};console.log(v.at(-1))' < /tmp/typescript-versions.json)"
-          echo "Resolved stable TypeScript version: $TS_VERSION"
-          bun add -d --exact "typescript@$TS_VERSION"
+          npm view typescript@7.1.2 version
+          bun add -d --exact typescript@7.1.2
           bun run tsc --version
           bun install --frozen-lockfile
       - name: Native type check
