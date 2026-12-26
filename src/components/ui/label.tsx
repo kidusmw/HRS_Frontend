@@ -6,11 +6,7 @@ import styles from "./label.module.css";
 
 function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
   return (
-    <LabelPrimitive.Root
-      data-slot="label"
-      className={cn(styles.root, className)}
-      {...props}
-    />
+    <LabelPrimitive.Root data-slot="label" className={cn(styles.root, className)} {...props} />
   );
 }
 
