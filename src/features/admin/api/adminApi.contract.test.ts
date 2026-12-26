@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import api from "@/lib/axios";
-import { createRoom, createUser, updateHotelImage, updateRoom, updateRoomImage, updateUser } from "./adminApi";
+import {
+  createRoom,
+  createUser,
+  updateHotelImage,
+  updateRoom,
+  updateRoomImage,
+  updateUser,
+} from "./adminApi";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -38,7 +45,13 @@ describe("admin API request contracts", () => {
 
   it("keeps room creation capacity and omits availability", async () => {
     const post = vi.spyOn(api, "post").mockResolvedValue({ data: {} });
-    await createRoom({ type: "Deluxe", price: 1200, capacity: 3, isAvailable: false, description: "" });
+    await createRoom({
+      type: "Deluxe",
+      price: 1200,
+      capacity: 3,
+      isAvailable: false,
+      description: "",
+    });
     expect(post).toHaveBeenCalledWith("/admin/rooms", {
       type: "Deluxe",
       price: 1200,
