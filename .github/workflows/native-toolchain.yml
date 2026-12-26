@@ -10,6 +10,7 @@ on:
       - migration/css-cp02a-native-primitives
       - migration/css-cp02b-native-display
       - migration/css-cp02c-native-form
+      - migration/css-cp02d-native-batch
   pull_request:
     branches:
       - main
