@@ -91,18 +91,33 @@ export function inventory(report, root, readSource = readFileSync) {
     }
     const sourceLine = sources.get(path)[line - 1];
     if (typeof sourceLine !== "string") throw new Error("Invalid lint source location");
-    const entry = { path, rule: code, severity, message, anchor: hash(sourceLine.trim()), count: 1 };
+    const entry = {
+      path,
+      rule: code,
+      severity,
+      message,
+      anchor: hash(sourceLine.trim()),
+      count: 1,
+    };
     const id = key(entry);
     if (entries.has(id)) entries.get(id).count += 1;
     else entries.set(id, entry);
   }
   const ordered = [...entries.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  return { version: 1, ruleCount: report.number_of_rules, entries: ordered.map(([, value]) => value) };
+  return {
+    version: 1,
+    ruleCount: report.number_of_rules,
+    entries: ordered.map(([, value]) => value),
+  };
 }
 
 function readBaseline(text) {
   const baseline = JSON.parse(text);
-  if (baseline.version !== 1 || !Number.isSafeInteger(baseline.ruleCount) || baseline.ruleCount < 1) {
+  if (
+    baseline.version !== 1 ||
+    !Number.isSafeInteger(baseline.ruleCount) ||
+    baseline.ruleCount < 1
+  ) {
     throw new Error("Invalid lint baseline schema");
   }
   indexEntries(baseline.entries);
@@ -121,7 +136,19 @@ function totals(entries) {
 
 function show(label, entries) {
   for (const entry of entries) {
-    console.error(label + ": " + entry.path + " " + entry.rule + " " + entry.severity + " ×" + entry.count + " — " + entry.message);
+    console.error(
+      label +
+        ": " +
+        entry.path +
+        " " +
+        entry.rule +
+        " " +
+        entry.severity +
+        " ×" +
+        entry.count +
+        " — " +
+        entry.message,
+    );
   }
 }
 
@@ -171,7 +198,8 @@ function main() {
     }
   }
   console.log("Tracked lint debt: " + count.error + " errors, " + count.warning + " warnings.");
-  if (!process.exitCode) console.log("Lint regression gate passed; existing findings remain visible.");
+  if (!process.exitCode)
+    console.log("Lint regression gate passed; existing findings remain visible.");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

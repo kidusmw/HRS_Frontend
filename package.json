@@ -13,7 +13,9 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "typecheck": "tsc -b",
-    "check": "vp check"
+    "check": "vp check",
+    "lint:gate": "node scripts/lint-gate.mjs",
+    "test:lint-gate": "node --test scripts/lint-gate-selftest.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
