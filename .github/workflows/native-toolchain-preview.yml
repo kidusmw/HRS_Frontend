@@ -19,38 +19,53 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.22.0'
-      - name: Resolve and migrate toolchain
-        id: migrate
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5'
+      - name: Bun and Vitest prerequisite
+        id: prerequisite
         env:
           CI: 'true'
         run: |
           set -euo pipefail
-          npm ci
-          npx eslint --print-config src/main.tsx > /tmp/eslint-effective.json
-          npx eslint --print-config vite.config.ts > /tmp/eslint-config-effective.json
-          VITEST_VERSION="$(npm view vitest@4 version --json | node -e 'let a=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(Array.isArray(a)?a.at(-1):a)')"
-          npm pkg set "devDependencies.vitest=$VITEST_VERSION" "devDependencies.@vitest/ui=$VITEST_VERSION"
-          rm -rf node_modules
-          npm install --package-lock-only --ignore-scripts
-          npm ci
-          VP_VERSION="$(npm view vite-plus version)"
-          echo "Resolved vite-plus version: $VP_VERSION"
-          npx --yes --package="vite-plus@$VP_VERSION" vp migrate --no-interactive --no-hooks --no-agent --no-editor
+          node --version
+          bun --version
+          bun install
+          test -f bun.lock
+          rm package-lock.json
+          npm pkg set "packageManager=bun@$(bun --version)"
+          bun run lint -- --format json > /tmp/eslint-baseline.json || test "$?" -eq 1
+          bun add -d --exact vitest@4 @vitest/ui@4
+          bun run test -- --run
+          bun run build
+      - name: Resolve and migrate toolchain
+        id: migrate
+        if: ${{ steps.prerequisite.outcome == 'success' }}
+        env:
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          bunx --package vite-plus@1.12.0 vp help migrate
+          bunx --package vite-plus@1.12.0 vp migrate --no-interactive --no-hooks --no-agent --no-editor
+          bun install --frozen-lockfile
           git status --short
           node -p 'JSON.stringify(require("./package.json"),null,2)'
           cat vite.config.ts
       - name: Native lint
         if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
-        run: time npm exec -- vp lint
+        run: time bun run vp lint
       - name: Native formatting check (no rewrites)
         if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
-        run: time npm exec -- vp fmt --check
-      - name: Type and build check
+        run: time bun run vp fmt --check
+      - name: Type check
         if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
-        run: npm run build
+        run: bun run tsc -b
+      - name: Production build
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        run: bun run vp build
       - name: Unit tests
         if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
-        run: npm exec -- vp test run
+        run: bun run vp test run
       - name: Export reviewable migration candidate
         if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
         run: |
@@ -76,8 +91,7 @@ jobs:
           name: native-toolchain-preview
           path: |
             /tmp/native-toolchain.patch
-            /tmp/eslint-effective.json
-            /tmp/eslint-config-effective.json
+            /tmp/eslint-baseline.json
             package.json
-            package-lock.json
+            bun.lock
             vite.config.ts
