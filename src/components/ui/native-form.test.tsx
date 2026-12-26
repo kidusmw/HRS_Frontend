@@ -10,7 +10,11 @@ describe("native form primitive contracts", () => {
     expect(buttonVariants()).toBe(buttonVariants({ variant: "default", size: "default" }));
     expect(buttonVariants({ variant: "outline" })).not.toBe(buttonVariants());
     expect(buttonVariants({ size: "icon-sm" })).not.toBe(buttonVariants({ size: "icon-lg" }));
-    render(<Button className="w-full" type="submit">Save</Button>);
+    render(
+      <Button className="w-full" type="submit">
+        Save
+      </Button>,
+    );
     const button = screen.getByRole("button", { name: "Save" });
     expect(button.getAttribute("type")).toBe("submit");
     expect(button.getAttribute("data-slot")).toBe("button");
@@ -19,7 +23,13 @@ describe("native form primitive contracts", () => {
 
   it("preserves asChild link semantics and click forwarding", () => {
     const click = vi.fn();
-    render(<Button asChild variant="link"><a href="#details" onClick={click}>Details</a></Button>);
+    render(
+      <Button asChild variant="link">
+        <a href="#details" onClick={click}>
+          Details
+        </a>
+      </Button>,
+    );
     const link = screen.getByRole("link", { name: "Details" });
     fireEvent.click(link);
     expect(click).toHaveBeenCalledOnce();
@@ -29,7 +39,11 @@ describe("native form primitive contracts", () => {
   it("preserves disabled behavior and button refs", () => {
     const click = vi.fn();
     const ref = createRef<HTMLButtonElement>();
-    render(<Button disabled onClick={click} ref={ref}>Disabled</Button>);
+    render(
+      <Button disabled onClick={click} ref={ref}>
+        Disabled
+      </Button>,
+    );
     const button = screen.getByRole("button");
     expect(ref.current).toBe(button);
     expect((button as HTMLButtonElement).disabled).toBe(true);
@@ -40,7 +54,16 @@ describe("native form primitive contracts", () => {
   it("preserves input attributes, ref, value, and change events", () => {
     const change = vi.fn();
     const ref = createRef<HTMLInputElement>();
-    render(<Input aria-label="Email" type="email" aria-invalid="true" className="h-12" ref={ref} onChange={change} />);
+    render(
+      <Input
+        aria-label="Email"
+        type="email"
+        aria-invalid="true"
+        className="h-12"
+        ref={ref}
+        onChange={change}
+      />,
+    );
     const input = screen.getByRole("textbox") as HTMLInputElement;
     expect(ref.current).toBe(input);
     expect(input.type).toBe("email");

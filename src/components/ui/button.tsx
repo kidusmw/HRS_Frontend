@@ -6,12 +6,18 @@ import { cn } from "@/lib/utils";
 import styles from "./button.module.css";
 
 const buttonVariants = cva(
-  cn(styles.root, "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive"),
+  cn(
+    styles.root,
+    "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  ),
   {
     variants: {
       variant: {
         default: styles.primary,
-        destructive: cn(styles.destructive, "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"),
+        destructive: cn(
+          styles.destructive,
+          "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+        ),
         outline: cn(styles.outline, "shadow-xs"),
         secondary: styles.secondary,
         ghost: styles.ghost,
