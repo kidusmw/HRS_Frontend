@@ -15,10 +15,7 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb
-        data-slot="switch-thumb"
-        className={styles.thumb}
-      />
+      <SwitchPrimitive.Thumb data-slot="switch-thumb" className={styles.thumb} />
     </SwitchPrimitive.Root>
   );
 }

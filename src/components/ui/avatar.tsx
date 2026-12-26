@@ -8,11 +8,7 @@ import styles from "./avatar.module.css";
 
 function Avatar({ className, ...props }: React.ComponentProps<typeof AvatarPrimitive.Root>) {
   return (
-    <AvatarPrimitive.Root
-      data-slot="avatar"
-      className={cn(styles.root, className)}
-      {...props}
-    />
+    <AvatarPrimitive.Root data-slot="avatar" className={cn(styles.root, className)} {...props} />
   );
 }
 

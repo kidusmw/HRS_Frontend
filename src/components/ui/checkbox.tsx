@@ -18,10 +18,7 @@ function Checkbox({ className, ...props }: React.ComponentProps<typeof CheckboxP
       )}
       {...props}
     >
-      <CheckboxPrimitive.Indicator
-        data-slot="checkbox-indicator"
-        className={styles.indicator}
-      >
+      <CheckboxPrimitive.Indicator data-slot="checkbox-indicator" className={styles.indicator}>
         <CheckIcon className={styles.icon} />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

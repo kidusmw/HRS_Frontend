@@ -17,7 +17,10 @@ function ScrollArea({
     >
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
-        className={cn(styles.viewport, "focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-1")}
+        className={cn(
+          styles.viewport,
+          "focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:outline-1",
+        )}
       >
         {children}
       </ScrollAreaPrimitive.Viewport>
@@ -44,10 +47,7 @@ function ScrollBar({
       )}
       {...props}
     >
-      <ScrollAreaPrimitive.ScrollAreaThumb
-        data-slot="scroll-area-thumb"
-        className={styles.thumb}
-      />
+      <ScrollAreaPrimitive.ScrollAreaThumb data-slot="scroll-area-thumb" className={styles.thumb} />
     </ScrollAreaPrimitive.ScrollAreaScrollbar>
   );
 }
