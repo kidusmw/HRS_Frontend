@@ -1,0 +1,79 @@
+name: Native toolchain migration preview
+
+on:
+  push:
+    branches:
+      - migration/css-cp01-r01-native-toolchain
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Resolve and migrate toolchain
+        id: migrate
+        env:
+          CI: 'true'
+        run: |
+          set -euo pipefail
+          npm ci
+          npx eslint --print-config src/main.tsx > /tmp/eslint-effective.json
+          npx eslint --print-config vite.config.ts > /tmp/eslint-config-effective.json
+          npm install --save-dev --save-exact vitest@4 @vitest/ui@4
+          VP_VERSION="$(npm view vite-plus version)"
+          echo "Resolved vite-plus version: $VP_VERSION"
+          npx --yes --package="vite-plus@$VP_VERSION" vp migrate --no-interactive --no-hooks --no-agent --no-editor
+          git status --short
+          node -p 'JSON.stringify(require("./package.json"),null,2)'
+          cat vite.config.ts
+      - name: Native lint
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        run: time npm exec -- vp lint
+      - name: Native formatting check (no rewrites)
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        run: time npm exec -- vp fmt --check
+      - name: Type and build check
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        run: npm run build
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        run: npm exec -- vp test run
+      - name: Export reviewable migration candidate
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        run: |
+          git diff --stat
+          git diff --binary > /tmp/native-toolchain.patch
+          python3 - <<'PY'
+          import subprocess, pathlib, json, hashlib
+          paths = sorted(set(subprocess.check_output(['git','ls-files','-m','-d','-o','--exclude-standard','-z']).decode().split('\0')) - {''})
+          for name in paths:
+              p = pathlib.Path(name)
+              if not p.exists():
+                  print('MIGRATION_FILE ' + json.dumps({'path':name,'deleted':True}))
+                  continue
+              data = p.read_text()
+              chunks = [data[i:i+3500] for i in range(0,len(data),3500)] or ['']
+              for i, part in enumerate(chunks):
+                  print('MIGRATION_FILE ' + json.dumps({'path':name,'index':i,'total':len(chunks),'text':part,'sha256':hashlib.sha256(data.encode()).hexdigest()}))
+          PY
+      - name: Upload preview evidence
+        if: ${{ !cancelled() && steps.migrate.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-toolchain-preview
+          path: |
+            /tmp/native-toolchain.patch
+            /tmp/eslint-effective.json
+            /tmp/eslint-config-effective.json
+            package.json
+            package-lock.json
+            vite.config.ts
