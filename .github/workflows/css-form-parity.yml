@@ -1,0 +1,191 @@
+name: CSS form browser parity
+
+on:
+  push:
+    branches:
+      - migration/css-cp02c-native-form
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - name: Install frozen frontend
+        run: bun install --frozen-lockfile
+      - name: Audit baseline callers
+        run: |
+          git grep -n -E '<(Button|Input|Textarea)([[:space:]]|>|/)|buttonVariants' 1126978e3c300156bc3fee2055ff44cbd5ca83ec -- src
+      - name: Install isolated Chromium test tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/css-browser"
+          cd "$RUNNER_TEMP/css-browser"
+          printf '{"name":"css-browser-parity","private":true,"type":"module"}\n' > package.json
+          bun add --exact playwright@1.56.1
+          bun run playwright install --with-deps chromium
+      - name: Compare baseline and candidate in Chromium
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/css-baseline"
+          git worktree add --detach "$baseline" 1126978e3c300156bc3fee2055ff44cbd5ca83ec
+          (cd "$baseline" && bun install --frozen-lockfile)
+          mkdir -p "$RUNNER_TEMP/css-evidence"
+          cat > css-parity-fixture.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/__css_parity_fixture__.tsx"></script></body></html>
+          HTML
+          cat > src/__css_parity_fixture__.tsx <<'TSX'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import "./index.css";
+          import { Button, buttonVariants } from "./components/ui/button";
+          import { Input } from "./components/ui/input";
+          import { Textarea } from "./components/ui/textarea";
+          import { Calendar } from "./components/ui/calendar";
+          document.documentElement.classList.toggle("dark", new URLSearchParams(location.search).get("theme") === "dark");
+          const Icon=({className})=><svg className={className} viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>;
+          createRoot(document.getElementById("root")!).render(
+            <main style={{padding:16,maxWidth:560,display:"grid",gap:12}}>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                <Button id="b-default">Save</Button>
+                <Button id="b-destructive" variant="destructive">Delete</Button>
+                <Button id="b-outline" variant="outline">Outline</Button>
+                <Button id="b-secondary" variant="secondary">Secondary</Button>
+                <Button id="b-ghost" variant="ghost">Ghost</Button>
+                <Button id="b-link" variant="link">Link</Button>
+                <Button id="b-small" size="sm"><Icon/>Small</Button>
+                <Button id="b-large" size="lg"><Icon/>Large</Button>
+                <Button id="b-icon" size="icon"><Icon/></Button>
+                <Button id="b-icon-sm" size="icon-sm"><Icon className="size-3"/></Button>
+                <Button id="b-icon-lg" size="icon-lg"><Icon className="size-6"/></Button>
+                <Button id="b-disabled" disabled>Disabled</Button>
+                <Button id="b-invalid" aria-invalid="true" variant="outline">Invalid</Button>
+                <Button id="b-override" className="h-12 rounded-full bg-green-500 hover:bg-green-600 text-white"><Icon/>Confirm</Button>
+                <Button asChild variant="outline"><a id="b-child" href="#details">Details</a></Button>
+                <button id="b-helper" className={buttonVariants({variant:"ghost",size:"sm"})}>Helper</button>
+              </div>
+              <Input id="i-normal" placeholder="Email" />
+              <Input id="i-invalid" aria-invalid="true" placeholder="Invalid"/>
+              <Input id="i-disabled" disabled placeholder="Disabled"/>
+              <Input id="i-file" type="file"/>
+              <Input id="i-override" className="h-12 text-xs border-red-500 focus-visible:ring-blue-500" placeholder="Override"/>
+              <Textarea id="t-normal" placeholder="Notes"/>
+              <Textarea id="t-invalid" aria-invalid="true" defaultValue="Invalid"/>
+              <Textarea id="t-disabled" disabled defaultValue="Disabled"/>
+              <Textarea id="t-override" className="min-h-24 resize-none text-sm" defaultValue="Override"/>
+              <div id="calendar"><Calendar mode="single" month={new Date(2026,11,1)} selected={new Date(2026,11,10)} /></div>
+            </main>
+          );
+          TSX
+          cp css-parity-fixture.html "$baseline/"
+          cp src/__css_parity_fixture__.tsx "$baseline/src/"
+          (cd "$baseline" && bun run vp dev --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/css-evidence/baseline-server.log" 2>&1) &
+          basepid=$!
+          bun run vp dev --host 127.0.0.1 --port 4174 --strictPort > "$RUNNER_TEMP/css-evidence/candidate-server.log" 2>&1 &
+          candpid=$!
+          trap 'kill "$basepid" "$candpid" 2>/dev/null || true; rm -f css-parity-fixture.html src/__css_parity_fixture__.tsx' EXIT
+          for port in 4173 4174; do
+            for i in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null
+          done
+          cat > "$RUNNER_TEMP/css-browser/compare.mjs" <<'JS'
+          import { chromium } from "playwright";
+          import assert from "node:assert/strict";
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          const dir=path.join(process.env.RUNNER_TEMP,"css-evidence");
+          const browser=await chromium.launch({headless:true});
+          const ids=["b-default","b-destructive","b-outline","b-secondary","b-ghost","b-link","b-small","b-large","b-icon","b-icon-sm","b-icon-lg","b-disabled","b-invalid","b-override","b-child","b-helper","i-normal","i-invalid","i-disabled","i-file","i-override","t-normal","t-invalid","t-disabled","t-override"];
+          const hoverIds=ids.filter(id=>id.startsWith("b-")&&id!=="b-disabled");
+          const focusIds=ids.filter(id=>!id.endsWith("-disabled"));
+          const properties=["display","alignItems","justifyContent","gap","width","height","minWidth","minHeight","flexShrink","whiteSpace","borderRadius","borderTopWidth","borderTopStyle","borderTopColor","paddingTop","paddingRight","paddingBottom","paddingLeft","fontSize","lineHeight","fontWeight","color","backgroundColor","boxShadow","opacity","pointerEvents","cursor","outlineStyle","textDecorationLine","textUnderlineOffset","fieldSizing","resize"];
+          const visibleShadow=value=>value.split(/,(?![^()]*\))/).map(x=>x.trim()).filter(x=>!(/rgba\(0, 0, 0, 0\)|transparent/.test(x)&&/0px 0px 0px(?: 0px)?$/.test(x))).join(", ")||"none";
+          async function read(locator){
+            const d=await locator.evaluate((e,props)=>{
+              const s=getComputedStyle(e);
+              const result=Object.fromEntries(props.map(p=>[p,s[p]]));
+              const svg=e.querySelector("svg");
+              if(svg){const t=getComputedStyle(svg);result.svg=[t.width,t.height,t.pointerEvents,t.flexShrink];}
+              if(e.matches("input,textarea")){const p=getComputedStyle(e,"::placeholder");result.placeholder=p.color;}
+              if(e.matches('input[type="file"]')){const f=getComputedStyle(e,"::file-selector-button");result.file=[f.display,f.height,f.borderTopWidth,f.backgroundColor,f.color,f.fontSize,f.fontWeight,f.lineHeight];}
+              return result;
+            },properties);
+            d.boxShadow=visibleShadow(d.boxShadow);return d;
+          }
+          const report=[];
+          async function measure(port,theme,width,name){
+            const page=await browser.newPage({viewport:{width,height:1100}});
+            const errors=[];page.on("pageerror",e=>errors.push(e.message));
+            page.on("console",m=>{if(m.type()==="error")console.error("Browser console",port,m.text());});
+            page.on("requestfailed",r=>console.error("Request failed",port,r.url(),r.failure()?.errorText));
+            await page.goto("http://127.0.0.1:"+port+"/css-parity-fixture.html?theme="+theme);
+            try{await page.locator("#t-override").waitFor({timeout:15000});}catch(e){console.error("Fixture failure",port,errors,await page.locator("body").innerText());throw e;}
+            await page.evaluate(()=>document.fonts.ready);
+            const normal={},hover={},focus={};
+            for(const id of ids)normal[id]=await read(page.locator("#"+id));
+            for(const [id,selector] of [["calendar-prev",".rdp-button_previous"],["calendar-next",".rdp-button_next"],["calendar-day","button[data-day]"]]){
+              const locator=page.locator("#calendar "+selector).first();
+              normal[id]=await read(locator);
+            }
+            for(const id of hoverIds){await page.locator("#"+id).hover();await page.waitForTimeout(180);hover[id]=await read(page.locator("#"+id));}
+            await page.mouse.move(0,0);
+            await page.locator("#b-default").focus();
+            await page.keyboard.press("Shift+Tab");
+            for(const id of focusIds){
+              await page.keyboard.press("Tab");
+              assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+              assert.equal(await page.locator("#"+id).evaluate(e=>e.matches(":focus-visible")),true);
+              await page.waitForTimeout(180);
+              focus[id]=await read(page.locator("#"+id));
+            }
+            await page.locator("#i-normal").fill("guest@example.test");
+            assert.equal(await page.locator("#i-normal").inputValue(),"guest@example.test");
+            await page.locator("#t-normal").fill("One\nTwo\nThree\nFour\nFive");
+            assert.equal(await page.locator("#t-normal").inputValue(),"One\nTwo\nThree\nFour\nFive");
+            normal["textarea-filled"]=await read(page.locator("#t-normal"));
+            assert.deepEqual(errors,[]);
+            await page.screenshot({path:path.join(dir,name+".png"),animations:"disabled",fullPage:true});
+            await page.close();return {normal,hover,focus};
+          }
+          try{
+            const differences=[];
+            for(const theme of ["light","dark"])for(const width of [390,1440]){
+              const before=await measure(4173,theme,width,"before-"+theme+"-"+width);
+              const after=await measure(4174,theme,width,"after-"+theme+"-"+width);
+              report.push({theme,width,before,after});
+              for(const state of ["normal","hover","focus"])for(const id of Object.keys(before[state]))for(const key of Object.keys(before[state][id])){
+                if(JSON.stringify(before[state][id][key])!==JSON.stringify(after[state][id][key]))differences.push({theme,width,state,id,key,before:before[state][id][key],after:after[state][id][key]});
+              }
+              await fs.writeFile(path.join(dir,"computed-style-report.json"),JSON.stringify(report,null,2));
+            }
+            await fs.writeFile(path.join(dir,"differences.json"),JSON.stringify(differences,null,2));
+            console.log("FORM_DIFF "+JSON.stringify(differences));
+            assert.deepEqual(differences,[]);
+            console.log("PASS: form fixtures, calendar, hover, keyboard focus and editing in four viewport/theme combinations.");
+          }finally{await browser.close();}
+          JS
+          if ! node "$RUNNER_TEMP/css-browser/compare.mjs"; then
+            cat "$RUNNER_TEMP/css-evidence/"*-server.log
+            exit 1
+          fi
+      - name: Upload browser evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-form-parity
+          path: ${{ runner.temp }}/css-evidence/
+          if-no-files-found: warn
