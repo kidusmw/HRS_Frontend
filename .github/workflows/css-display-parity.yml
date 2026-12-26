@@ -1,0 +1,193 @@
+name: CSS display browser parity
+
+on:
+  push:
+    branches:
+      - migration/css-cp02b-native-display
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - name: Install frozen frontend
+        run: bun install --frozen-lockfile
+      - name: Audit baseline callers
+        run: |
+          git grep -n -E '<(Badge|Card(Header|Title|Description|Action|Content|Footer)?|Label)([[:space:]]|>|/)|badgeVariants' 0b4366bdcc61cd78184d32d4944270dd75485c9e -- src
+      - name: Install isolated Chromium test tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/css-browser"
+          cd "$RUNNER_TEMP/css-browser"
+          printf '{"name":"css-browser-parity","private":true,"type":"module"}\n' > package.json
+          bun add --exact playwright@1.56.1
+          bun run playwright install --with-deps chromium
+      - name: Compare baseline and candidate in Chromium
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/css-baseline"
+          git worktree add --detach "$baseline" 0b4366bdcc61cd78184d32d4944270dd75485c9e
+          ln -s "$PWD/node_modules" "$baseline/node_modules"
+          mkdir -p "$RUNNER_TEMP/css-evidence"
+          cat > css-parity-fixture.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/__css_parity_fixture__.tsx"></script></body></html>
+          HTML
+          cat > src/__css_parity_fixture__.tsx <<'TSX'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import "./index.css";
+          import { Badge, badgeVariants } from "./components/ui/badge";
+          import { Card, CardHeader, CardTitle, CardDescription, CardAction, CardContent, CardFooter } from "./components/ui/card";
+          import { Label } from "./components/ui/label";
+          document.documentElement.classList.toggle("dark", new URLSearchParams(location.search).get("theme") === "dark");
+          createRoot(document.getElementById("root")!).render(
+            <main style={{ padding: 16, maxWidth: 560, display: "grid", gap: 12 }}>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                <Badge id="badge-default"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg>Default</Badge>
+                <Badge id="badge-secondary" variant="secondary">Secondary</Badge>
+                <Badge id="badge-destructive" variant="destructive">Error</Badge>
+                <Badge id="badge-outline" variant="outline">Outline</Badge>
+                <Badge id="badge-override" className="bg-green-100 text-green-800 rounded-md px-3">Active</Badge>
+                <Badge id="badge-green" className="bg-green-500 hover:bg-green-600">Active</Badge>
+                <Badge id="badge-border" variant="outline" className="border-orange-400 text-orange-600">Pending</Badge>
+                <Badge id="badge-gap" variant="secondary" className="flex items-center gap-2">Staff</Badge>
+                <span id="badge-helper" className={badgeVariants({variant:"outline"})}>Helper</span>
+              </div>
+              <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+                <Badge asChild><a id="link-default" href="#details">Default</a></Badge>
+                <Badge asChild variant="secondary"><a id="link-secondary" href="#details">Secondary</a></Badge>
+                <Badge asChild variant="destructive"><a id="link-destructive" href="#details">Error</a></Badge>
+                <Badge asChild variant="outline"><a id="link-outline" href="#details">Outline</a></Badge>
+                <Badge asChild aria-invalid="true"><a id="link-invalid" href="#details">Invalid</a></Badge>
+              </div>
+              <Card id="card">
+                <CardHeader id="header" className="border-b">
+                  <CardTitle id="title">Hotel details</CardTitle>
+                  <CardDescription id="description">Available rooms</CardDescription>
+                  <CardAction id="action"><button>View</button></CardAction>
+                </CardHeader>
+                <CardContent id="content">Content</CardContent>
+                <CardFooter id="footer" className="border-t">Footer</CardFooter>
+              </Card>
+              <Card id="card-override" className="gap-2 rounded-none py-0 shadow-none">
+                <CardHeader id="header-plain"><CardTitle>Plain header</CardTitle></CardHeader>
+                <CardContent id="content-override" className="px-0">Content</CardContent>
+              </Card>
+              <Card id="card-kpi" className="relative">
+                <CardHeader id="header-kpi" className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle id="title-kpi" className="text-sm font-medium">Bookings</CardTitle>
+                </CardHeader>
+                <CardContent id="content-kpi" className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">Metrics</CardContent>
+              </Card>
+              <div><input id="control"/><Label id="label" htmlFor="control">Room</Label></div>
+              <div className="group" data-disabled="true"><Label id="label-group">Disabled group</Label></div>
+              <div><input disabled className="peer" id="disabled"/><Label id="label-peer" htmlFor="disabled">Disabled peer</Label></div>
+              <Label id="label-override" className="text-xs font-normal">Custom label</Label>
+            </main>
+          );
+          TSX
+          cp css-parity-fixture.html "$baseline/"
+          cp src/__css_parity_fixture__.tsx "$baseline/src/"
+          (cd "$baseline" && bun run vp dev --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/css-evidence/baseline-server.log" 2>&1) &
+          basepid=$!
+          bun run vp dev --host 127.0.0.1 --port 4174 --strictPort > "$RUNNER_TEMP/css-evidence/candidate-server.log" 2>&1 &
+          candpid=$!
+          trap 'kill "$basepid" "$candpid" 2>/dev/null || true; rm -f css-parity-fixture.html src/__css_parity_fixture__.tsx' EXIT
+          for port in 4173 4174; do
+            for i in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null
+          done
+          cat > "$RUNNER_TEMP/css-browser/compare.mjs" <<'JS'
+          import { chromium } from "playwright";
+          import assert from "node:assert/strict";
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          const dir = path.join(process.env.RUNNER_TEMP, "css-evidence");
+          const browser = await chromium.launch({ headless: true });
+          const ids = ["badge-default","badge-secondary","badge-destructive","badge-outline","badge-override","badge-helper","link-default","link-secondary","link-destructive","link-outline","link-invalid","card","header","title","description","action","content","footer","card-override","header-plain","content-override","label","label-group","label-peer","label-override","badge-green","badge-border","badge-gap","card-kpi","header-kpi","title-kpi","content-kpi"];
+          const links = ["link-default","link-secondary","link-destructive","link-outline","link-invalid"];
+          const properties = ["display","alignItems","justifyContent","gap","width","height","flexDirection","flexShrink","overflow","whiteSpace","borderRadius","borderTopWidth","borderTopStyle","borderTopColor","paddingTop","paddingRight","paddingBottom","paddingLeft","fontSize","lineHeight","fontWeight","color","backgroundColor","boxShadow","gridTemplateRows","gridTemplateColumns","gridAutoRows","gridColumnStart","gridRowStart","gridRowEnd","alignSelf","justifySelf","containerName","containerType","opacity","pointerEvents","cursor","userSelect"];
+          // Tailwind's shadow composition includes transparent zero-size placeholder shadows.
+          const visibleShadow = value => value.split(/,(?![^()]*\))/).map(x=>x.trim()).filter(x=>!(/rgba\(0, 0, 0, 0\)|transparent/.test(x) && /0px 0px 0px(?: 0px)?$/.test(x))).join(", ") || "none";
+          const read = async (page,id) => {
+            const data = await page.locator("#"+id).evaluate((e,props)=>{
+              const s = getComputedStyle(e);
+              const result = Object.fromEntries(props.map(p=>[p,s[p]]));
+              const svg = e.querySelector("svg");
+              if(svg) {const t=getComputedStyle(svg);result.svg=[t.width,t.height,t.pointerEvents];}
+              return result;
+            },properties);
+            data.boxShadow=visibleShadow(data.boxShadow);
+            return data;
+          };
+          const report=[];
+          async function measure(port,theme,width,name) {
+            const page=await browser.newPage({viewport:{width,height:1000},reducedMotion:"reduce"});
+            const errors=[];
+            page.on("pageerror",e=>errors.push(e.message));
+            await page.goto("http://127.0.0.1:"+port+"/css-parity-fixture.html?theme="+theme);
+            await page.locator("#label-override").waitFor();
+            await page.evaluate(()=>document.fonts.ready);
+            const normal={};
+            for(const id of ids) normal[id]=await read(page,id);
+            const hover={};
+            for(const id of [...links,"badge-green"]) { await page.locator("#"+id).hover(); await page.waitForTimeout(180); hover[id]=await read(page,id); }
+            await page.mouse.move(0,0);
+            await page.locator("#link-default").focus();
+            await page.keyboard.press("Shift+Tab");
+            const focus={};
+            for(const id of links) {
+              await page.keyboard.press("Tab");
+              assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+              assert.equal(await page.locator("#"+id).evaluate(e=>e.matches(":focus-visible")),true);
+              await page.waitForTimeout(180);
+              focus[id]=await read(page,id);
+            }
+            await page.locator("#label").click();
+            assert.equal(await page.evaluate(()=>document.activeElement.id),"control");
+            assert.deepEqual(errors,[]);
+            await page.screenshot({path:path.join(dir,name+".png"),animations:"disabled",fullPage:true});
+            await page.close();
+            return {normal,hover,focus};
+          }
+          try {
+            const differences=[];
+            for(const theme of ["light","dark"]) for(const width of [390,1440]){
+              const before=await measure(4173,theme,width,"before-"+theme+"-"+width);
+              const after=await measure(4174,theme,width,"after-"+theme+"-"+width);
+              report.push({theme,width,before,after});
+              for(const state of ["normal","hover","focus"]) for(const id of Object.keys(before[state])) for(const key of Object.keys(before[state][id])){
+                if(JSON.stringify(before[state][id][key])!==JSON.stringify(after[state][id][key])) differences.push({theme,width,state,id,key,before:before[state][id][key],after:after[state][id][key]});
+              }
+              await fs.writeFile(path.join(dir,"computed-style-report.json"),JSON.stringify(report,null,2));
+            }
+            await fs.writeFile(path.join(dir,"differences.json"),JSON.stringify(differences,null,2));
+            console.log("DISPLAY_DIFF "+JSON.stringify(differences));
+            assert.deepEqual(differences,[]);
+            console.log("PASS: 32 display fixtures, hover and keyboard focus, four viewport/theme combinations.");
+          } finally {await browser.close();}
+          JS
+          node "$RUNNER_TEMP/css-browser/compare.mjs"
+      - name: Upload browser evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-display-parity
+          path: ${{ runner.temp }}/css-evidence/
+          if-no-files-found: warn
