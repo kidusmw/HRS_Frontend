@@ -28,7 +28,11 @@ jobs:
           npm ci
           npx eslint --print-config src/main.tsx > /tmp/eslint-effective.json
           npx eslint --print-config vite.config.ts > /tmp/eslint-config-effective.json
-          npm install --save-dev --save-exact vitest@4 @vitest/ui@4
+          VITEST_VERSION="$(npm view vitest@4 version --json | node -e 'let a=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(Array.isArray(a)?a.at(-1):a)')"
+          npm pkg set "devDependencies.vitest=$VITEST_VERSION" "devDependencies.@vitest/ui=$VITEST_VERSION"
+          rm -rf node_modules
+          npm install --package-lock-only --ignore-scripts
+          npm ci
           VP_VERSION="$(npm view vite-plus version)"
           echo "Resolved vite-plus version: $VP_VERSION"
           npx --yes --package="vite-plus@$VP_VERSION" vp migrate --no-interactive --no-hooks --no-agent --no-editor
