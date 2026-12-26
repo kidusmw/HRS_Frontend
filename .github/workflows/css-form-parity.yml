@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           baseline="$RUNNER_TEMP/css-baseline"
           git worktree add --detach "$baseline" 1126978e3c300156bc3fee2055ff44cbd5ca83ec
-          ln -s "$PWD/node_modules" "$baseline/node_modules"
+          (cd "$baseline" && bun install --frozen-lockfile)
           mkdir -p "$RUNNER_TEMP/css-evidence"
           cat > css-parity-fixture.html <<'HTML'
           <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/__css_parity_fixture__.tsx"></script></body></html>
@@ -130,6 +130,8 @@ jobs:
           async function measure(port,theme,width,name){
             const page=await browser.newPage({viewport:{width,height:1100}});
             const errors=[];page.on("pageerror",e=>errors.push(e.message));
+            page.on("console",m=>{if(m.type()==="error")console.error("Browser console",port,m.text());});
+            page.on("requestfailed",r=>console.error("Request failed",port,r.url(),r.failure()?.errorText));
             await page.goto("http://127.0.0.1:"+port+"/css-parity-fixture.html?theme="+theme);
             try{await page.locator("#t-override").waitFor({timeout:15000});}catch(e){console.error("Fixture failure",port,errors,await page.locator("body").innerText());throw e;}
             await page.evaluate(()=>document.fonts.ready);
@@ -176,7 +178,10 @@ jobs:
             console.log("PASS: form fixtures, calendar, hover, keyboard focus and editing in four viewport/theme combinations.");
           }finally{await browser.close();}
           JS
-          node "$RUNNER_TEMP/css-browser/compare.mjs"
+          if ! node "$RUNNER_TEMP/css-browser/compare.mjs"; then
+            cat "$RUNNER_TEMP/css-evidence/"*-server.log
+            exit 1
+          fi
       - name: Upload browser evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
