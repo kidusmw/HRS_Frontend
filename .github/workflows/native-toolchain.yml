@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - migration/css-cp01-r01-native-toolchain
+      - migration/css-cp01-r02-typescript7
   pull_request:
     branches:
       - main
@@ -31,6 +32,9 @@ jobs:
       - name: Clean frozen installation
         id: install
         run: time bun install --frozen-lockfile
+      - name: Compiler version
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: bun run tsc --version
       - name: Native lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: time bun run lint
