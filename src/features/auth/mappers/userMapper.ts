@@ -4,7 +4,7 @@ export interface UserDto {
   id: number;
   name: string;
   email: string;
-  role: Role | string;
+  role: string;
   hotelId?: number | null;
   hotel_id?: number | null;
   hotelName?: string | null;

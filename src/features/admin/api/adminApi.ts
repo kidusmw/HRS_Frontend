@@ -34,7 +34,7 @@ export interface AdminSettings {
 // Update Admin Settings Dto
 // This is the data that is sent to the backend when updating the admin settings
 // It is a partial of the AdminSettings interface meaning that only the fields that are provided will be updated.
-export interface UpdateAdminSettingsDto extends Partial<AdminSettings> {}
+export type UpdateAdminSettingsDto = Partial<AdminSettings>;
 
 export const getAdminSettings = async (): Promise<{ data: AdminSettings }> => {
   const response = await api.get(`${BASE_URL}/settings`);
@@ -143,9 +143,12 @@ export interface UpdateUserDto {
   supervisorId?: number | null;
 }
 
+type CreateUserRequest = Omit<CreateUserDto, "supervisorId"> & { supervisor_id?: number | null };
+type UpdateUserRequest = Omit<UpdateUserDto, "supervisorId"> & { supervisor_id?: number | null };
+
 export const createUser = async (data: CreateUserDto): Promise<{ data: UserListItem }> => {
   // Convert camelCase to snake_case for backend
-  const payload: any = {
+  const payload: CreateUserRequest = {
     name: data.name,
     email: data.email,
     role: data.role,
@@ -170,7 +173,7 @@ export const updateUser = async (
   data: UpdateUserDto,
 ): Promise<{ data: UserListItem }> => {
   // Convert camelCase to snake_case for backend
-  const payload: any = {};
+  const payload: UpdateUserRequest = {};
 
   if (data.name !== undefined) payload.name = data.name;
   if (data.email !== undefined) payload.email = data.email;
@@ -222,7 +225,7 @@ export const createRoom = async (
   // Convert camelCase to snake_case for backend
   // Note: isAvailable is not sent - it defaults to true on backend and is managed by receptionists/managers
   // capacity here means "number of rooms to create"
-  const payload: any = {
+  const payload: Omit<CreateRoomDto, "isAvailable"> = {
     type: data.type,
     price: data.price,
     capacity: data.capacity, // Number of rooms to create
@@ -241,7 +244,7 @@ export const updateRoom = async (
   data: UpdateRoomDto,
 ): Promise<{ data: RoomListItem }> => {
   // Convert camelCase to snake_case for backend
-  const payload: any = {};
+  const payload: UpdateRoomDto = {};
 
   if (data.type !== undefined) payload.type = data.type;
   if (data.price !== undefined) payload.price = data.price;
@@ -465,11 +468,17 @@ export interface UpdateHotelImageDto {
   isActive?: boolean;
 }
 
+type ImageUpdateRequest = {
+  alt_text?: string | null;
+  display_order?: number;
+  is_active?: boolean;
+};
+
 export const updateHotelImage = async (
   id: number,
   data: UpdateHotelImageDto,
 ): Promise<{ data: HotelImage }> => {
-  const payload: any = {};
+  const payload: ImageUpdateRequest = {};
 
   if (data.altText !== undefined) payload.alt_text = data.altText;
   if (data.displayOrder !== undefined) payload.display_order = data.displayOrder;
@@ -575,7 +584,7 @@ export const updateRoomImage = async (
   id: number,
   data: UpdateRoomImageDto,
 ): Promise<{ data: RoomImage }> => {
-  const payload: any = {};
+  const payload: ImageUpdateRequest = {};
 
   if (data.altText !== undefined) payload.alt_text = data.altText;
   if (data.displayOrder !== undefined) payload.display_order = data.displayOrder;

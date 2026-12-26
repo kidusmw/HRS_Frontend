@@ -6,6 +6,7 @@ on:
       - migration/css-cp01-r01-native-toolchain
       - migration/css-cp01-r02-typescript7
       - migration/css-cp01-r03-quality
+      - migration/css-cp01-r04-portable-types
   pull_request:
     branches:
       - main

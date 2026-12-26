@@ -50,7 +50,7 @@ export interface GetRoomsParams {
 
 export interface RoomsResponse {
   data: ReceptionistRoom[];
-  links: any;
+  links: unknown;
   meta: {
     current_page: number;
     from: number | null;
@@ -161,7 +161,7 @@ export interface GetReservationsParams {
 
 export interface ReservationsResponse {
   data: ReceptionistReservation[];
-  links: any;
+  links: unknown;
   meta: {
     current_page: number;
     from: number | null;
