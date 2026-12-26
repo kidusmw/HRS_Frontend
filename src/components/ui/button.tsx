@@ -8,7 +8,7 @@ import styles from "./button.module.css";
 const buttonVariants = cva(
   cn(
     styles.root,
-    "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+    "gap-2 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   ),
   {
     variants: {
@@ -18,15 +18,15 @@ const buttonVariants = cva(
           styles.destructive,
           "focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         ),
-        outline: cn(styles.outline, "shadow-xs"),
+        outline: cn(styles.outline, "shadow-xs dark:border-input"),
         secondary: styles.secondary,
         ghost: styles.ghost,
         link: styles.link,
       },
       size: {
-        default: styles.standard,
-        sm: styles.small,
-        lg: styles.large,
+        default: cn(styles.standard, "has-[>svg]:px-3"),
+        sm: cn(styles.small, "gap-1.5 has-[>svg]:px-2.5"),
+        lg: cn(styles.large, "has-[>svg]:px-4"),
         icon: styles.icon,
         "icon-sm": styles.iconSmall,
         "icon-lg": styles.iconLarge,

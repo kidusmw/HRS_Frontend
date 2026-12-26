@@ -25,11 +25,6 @@
       opacity: 0.5;
     }
 
-    @media (min-width: 48rem) {
-      font-size: 0.875rem;
-      line-height: 1.25rem;
-    }
-
     &:disabled {
       pointer-events: none;
     }
