@@ -1,0 +1,78 @@
+name: CSS migration verification
+
+on:
+  pull_request:
+    branches:
+      - main
+      - 'migration/**'
+  push:
+    branches:
+      - migration/css-cp01-native-foundation
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: baseline
+            ref: '17d57d4bff40e29eb2f52e94d02ea3013f597f51'
+          - name: candidate
+            ref: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Runtime versions
+        run: node --version && npm --version
+      - name: Clean installation
+        id: install
+        run: npm ci
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+      - name: Build
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run test -- --run
+      - name: Record asset sizes and digests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          python3 - <<'PY' | tee asset-report.txt
+          from pathlib import Path
+          import gzip, hashlib
+          totals = {}
+          for path in sorted(Path("dist").rglob("*")):
+              if not path.is_file() or path.suffix not in (".css", ".js"):
+                  continue
+              data = path.read_bytes()
+              compressed = len(gzip.compress(data, mtime=0))
+              print(f"{path}: raw={len(data)} gzip={compressed} sha256={hashlib.sha256(data).hexdigest()}")
+              raw, gz = totals.get(path.suffix, (0, 0))
+              totals[path.suffix] = (raw + len(data), gz + compressed)
+          assert totals, "No CSS/JS assets found under dist"
+          for kind, (raw, gz) in sorted(totals.items()):
+              print(f"TOTAL {kind}: raw={raw} gzip={gz}")
+          PY
+      - name: Upload asset evidence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-assets-${{ matrix.name }}
+          path: |
+            asset-report.txt
+            dist/**/*.css
+          if-no-files-found: error
