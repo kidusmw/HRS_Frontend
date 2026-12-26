@@ -55,7 +55,7 @@
     color: var(--muted-foreground);
     grid-column-start: 2;
     display: grid;
-    justify-items: flex-start;
+    justify-items: start;
     gap: 0.25rem;
     font-size: 0.875rem;
     line-height: 1.25rem;

@@ -27,7 +27,7 @@
     border-top: 1px solid var(--border);
     font-weight: 500;
 
-    &:last-child > tr {
+    & > tr:last-child {
       border-bottom-width: 0;
     }
   }
