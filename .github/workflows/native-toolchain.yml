@@ -8,6 +8,7 @@ on:
       - migration/css-cp01-r03-quality
       - migration/css-cp01-r04-portable-types
       - migration/css-cp02a-native-primitives
+      - migration/css-cp02b-native-display
   pull_request:
     branches:
       - main
