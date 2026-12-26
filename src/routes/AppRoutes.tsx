@@ -1,71 +1,71 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
-import { paths } from './paths'
-import { RoleGuard } from './guards/RoleGuard'
+import { Navigate, Route, Routes } from "react-router-dom";
+import { paths } from "./paths";
+import { RoleGuard } from "./guards/RoleGuard";
 
 // Auth
-import LoginPage from '@/features/auth/pages/LoginPage'
-import RegisterPage from '@/features/auth/pages/RegisterPage'
-import VerifyEmailPage from '@/features/auth/pages/VerifyEmailPage'
-import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage'
-import GoogleOAuthCallback from '@/features/auth/pages/GoogleOAuthCallback'
+import LoginPage from "@/features/auth/pages/LoginPage";
+import RegisterPage from "@/features/auth/pages/RegisterPage";
+import VerifyEmailPage from "@/features/auth/pages/VerifyEmailPage";
+import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage";
+import GoogleOAuthCallback from "@/features/auth/pages/GoogleOAuthCallback";
 
 // Shared
-import NotFoundPage from '@/features/shared/NotFoundPage'
+import NotFoundPage from "@/features/shared/NotFoundPage";
 
 // Customer
-import { CustomerLayout } from '@/features/customer/layout/CustomerLayout'
-import { Explore as CustomerExplore } from '@/features/customer/pages/Explore'
-import { HotelDetail as CustomerHotelDetail } from '@/features/customer/pages/HotelDetail'
-import { Profile as CustomerProfile } from '@/features/customer/pages/Profile'
-import { PaymentReturn as CustomerPaymentReturn } from '@/features/customer/pages/PaymentReturn'
-import { Reservations as CustomerReservations } from '@/features/customer/pages/Reservations'
+import { CustomerLayout } from "@/features/customer/layout/CustomerLayout";
+import { Explore as CustomerExplore } from "@/features/customer/pages/Explore";
+import { HotelDetail as CustomerHotelDetail } from "@/features/customer/pages/HotelDetail";
+import { Profile as CustomerProfile } from "@/features/customer/pages/Profile";
+import { PaymentReturn as CustomerPaymentReturn } from "@/features/customer/pages/PaymentReturn";
+import { Reservations as CustomerReservations } from "@/features/customer/pages/Reservations";
 
 // Super Admin
-import { AdminLayout as SuperAdminLayout } from '@/features/super_admin/layout/AdminLayout'
-import { Dashboard } from '@/features/super_admin/pages/Dashboard'
-import { Users } from '@/features/super_admin/pages/Users'
-import { Hotels } from '@/features/super_admin/pages/Hotels'
-import { Logs } from '@/features/super_admin/pages/Logs'
-import { Backups } from '@/features/super_admin/pages/Backups'
-import { Settings } from '@/features/super_admin/pages/Settings'
-import { PaymentOptions } from '@/features/super_admin/pages/PaymentOptions'
-import { Profile } from '@/features/super_admin/pages/Profile'
+import { AdminLayout as SuperAdminLayout } from "@/features/super_admin/layout/AdminLayout";
+import { Dashboard } from "@/features/super_admin/pages/Dashboard";
+import { Users } from "@/features/super_admin/pages/Users";
+import { Hotels } from "@/features/super_admin/pages/Hotels";
+import { Logs } from "@/features/super_admin/pages/Logs";
+import { Backups } from "@/features/super_admin/pages/Backups";
+import { Settings } from "@/features/super_admin/pages/Settings";
+import { PaymentOptions } from "@/features/super_admin/pages/PaymentOptions";
+import { Profile } from "@/features/super_admin/pages/Profile";
 
 // Admin
-import { AdminLayout } from '@/features/admin/layout/AdminLayout'
-import { Dashboard as AdminDashboard } from '@/features/admin/pages/Dashboard'
-import { Users as AdminUsers } from '@/features/admin/pages/Users'
-import { Rooms } from '@/features/admin/pages/Rooms'
-import { Settings as AdminSettings } from '@/features/admin/pages/Settings'
-import { Logs as AdminLogs } from '@/features/admin/pages/Logs'
-import { Profile as AdminProfile } from '@/features/admin/pages/Profile'
-import { Backups as AdminBackups } from '@/features/admin/pages/Backups'
-import { Payments } from '@/features/admin/pages/Payments'
+import { AdminLayout } from "@/features/admin/layout/AdminLayout";
+import { Dashboard as AdminDashboard } from "@/features/admin/pages/Dashboard";
+import { Users as AdminUsers } from "@/features/admin/pages/Users";
+import { Rooms } from "@/features/admin/pages/Rooms";
+import { Settings as AdminSettings } from "@/features/admin/pages/Settings";
+import { Logs as AdminLogs } from "@/features/admin/pages/Logs";
+import { Profile as AdminProfile } from "@/features/admin/pages/Profile";
+import { Backups as AdminBackups } from "@/features/admin/pages/Backups";
+import { Payments } from "@/features/admin/pages/Payments";
 
 // Manager
-import { ManagerLayout } from '@/features/manager/layout/ManagerLayout'
-import { Dashboard as ManagerDashboard } from '@/features/manager/pages/Dashboard'
-import { Bookings as ManagerBookings } from '@/features/manager/pages/Bookings'
-import { Reports as ManagerReports } from '@/features/manager/pages/Reports'
-import { Occupancy as ManagerOccupancy } from '@/features/manager/pages/Occupancy'
-import { Operations as ManagerOperations } from '@/features/manager/pages/Operations'
-import { Profile as ManagerProfile } from '@/features/manager/pages/Profile'
-import { Employees as ManagerEmployees } from '@/features/manager/pages/Employees'
-import { Overrides as ManagerOverrides } from '@/features/manager/pages/Overrides'
+import { ManagerLayout } from "@/features/manager/layout/ManagerLayout";
+import { Dashboard as ManagerDashboard } from "@/features/manager/pages/Dashboard";
+import { Bookings as ManagerBookings } from "@/features/manager/pages/Bookings";
+import { Reports as ManagerReports } from "@/features/manager/pages/Reports";
+import { Occupancy as ManagerOccupancy } from "@/features/manager/pages/Occupancy";
+import { Operations as ManagerOperations } from "@/features/manager/pages/Operations";
+import { Profile as ManagerProfile } from "@/features/manager/pages/Profile";
+import { Employees as ManagerEmployees } from "@/features/manager/pages/Employees";
+import { Overrides as ManagerOverrides } from "@/features/manager/pages/Overrides";
 
 // Receptionist
-import { ReceptionistLayout } from '@/features/receptionist/layout/ReceptionistLayout'
-import { Dashboard as ReceptionistDashboard } from '@/features/receptionist/pages/Dashboard'
-import { Reservations as ReceptionistReservations } from '@/features/receptionist/pages/Reservations'
-import { Rooms as ReceptionistRooms } from '@/features/receptionist/pages/Rooms'
-import { Reports as ReceptionistReports } from '@/features/receptionist/pages/Reports'
-import { Profile as ReceptionistProfile } from '@/features/receptionist/pages/Profile'
+import { ReceptionistLayout } from "@/features/receptionist/layout/ReceptionistLayout";
+import { Dashboard as ReceptionistDashboard } from "@/features/receptionist/pages/Dashboard";
+import { Reservations as ReceptionistReservations } from "@/features/receptionist/pages/Reservations";
+import { Rooms as ReceptionistRooms } from "@/features/receptionist/pages/Rooms";
+import { Reports as ReceptionistReports } from "@/features/receptionist/pages/Reports";
+import { Profile as ReceptionistProfile } from "@/features/receptionist/pages/Profile";
 
 export function AppRoutes() {
-  const superAdminLayout = (c: React.ReactNode) => <SuperAdminLayout>{c}</SuperAdminLayout>
-  const adminLayout = (c: React.ReactNode) => <AdminLayout>{c}</AdminLayout>
-  const managerLayout = (c: React.ReactNode) => <ManagerLayout>{c}</ManagerLayout>
-  const receptionistLayout = (c: React.ReactNode) => <ReceptionistLayout>{c}</ReceptionistLayout>
+  const superAdminLayout = (c: React.ReactNode) => <SuperAdminLayout>{c}</SuperAdminLayout>;
+  const adminLayout = (c: React.ReactNode) => <AdminLayout>{c}</AdminLayout>;
+  const managerLayout = (c: React.ReactNode) => <ManagerLayout>{c}</ManagerLayout>;
+  const receptionistLayout = (c: React.ReactNode) => <ReceptionistLayout>{c}</ReceptionistLayout>;
 
   return (
     <Routes>
@@ -86,11 +86,14 @@ export function AppRoutes() {
       <Route path={paths.oauthGoogleCallback} element={<GoogleOAuthCallback />} />
 
       {/* Super Admin */}
-      <Route path={paths.superAdminRoot} element={<Navigate to={paths.superAdminDashboard} replace />} />
+      <Route
+        path={paths.superAdminRoot}
+        element={<Navigate to={paths.superAdminDashboard} replace />}
+      />
       <Route
         path={paths.superAdminDashboard}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <Dashboard />
           </RoleGuard>
         }
@@ -98,7 +101,7 @@ export function AppRoutes() {
       <Route
         path={paths.superAdminUsers}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <Users />
           </RoleGuard>
         }
@@ -106,7 +109,7 @@ export function AppRoutes() {
       <Route
         path={paths.superAdminHotels}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <Hotels />
           </RoleGuard>
         }
@@ -114,7 +117,7 @@ export function AppRoutes() {
       <Route
         path={paths.superAdminLogs}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <Logs />
           </RoleGuard>
         }
@@ -122,7 +125,7 @@ export function AppRoutes() {
       <Route
         path={paths.superAdminBackups}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <Backups />
           </RoleGuard>
         }
@@ -130,7 +133,7 @@ export function AppRoutes() {
       <Route
         path={paths.superAdminSettings}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <Settings />
           </RoleGuard>
         }
@@ -138,7 +141,7 @@ export function AppRoutes() {
       <Route
         path={paths.superAdminPaymentOptions}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <PaymentOptions />
           </RoleGuard>
         }
@@ -146,7 +149,7 @@ export function AppRoutes() {
       <Route
         path={paths.superAdminProfile}
         element={
-          <RoleGuard allowed={['superadmin', 'super_admin']} layout={superAdminLayout}>
+          <RoleGuard allowed={["superadmin", "super_admin"]} layout={superAdminLayout}>
             <Profile />
           </RoleGuard>
         }
@@ -157,7 +160,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminDashboard}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <AdminDashboard />
           </RoleGuard>
         }
@@ -165,7 +168,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminUsers}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <AdminUsers />
           </RoleGuard>
         }
@@ -173,7 +176,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminRooms}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <Rooms />
           </RoleGuard>
         }
@@ -181,7 +184,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminSettings}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <AdminSettings />
           </RoleGuard>
         }
@@ -189,7 +192,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminLogs}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <AdminLogs />
           </RoleGuard>
         }
@@ -197,7 +200,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminProfile}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <AdminProfile />
           </RoleGuard>
         }
@@ -205,7 +208,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminBackups}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <AdminBackups />
           </RoleGuard>
         }
@@ -213,7 +216,7 @@ export function AppRoutes() {
       <Route
         path={paths.adminPayments}
         element={
-          <RoleGuard allowed={['admin']} layout={adminLayout}>
+          <RoleGuard allowed={["admin"]} layout={adminLayout}>
             <Payments />
           </RoleGuard>
         }
@@ -224,7 +227,7 @@ export function AppRoutes() {
       <Route
         path={paths.managerDashboard}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerDashboard />
           </RoleGuard>
         }
@@ -232,7 +235,7 @@ export function AppRoutes() {
       <Route
         path={paths.managerBookings}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerBookings />
           </RoleGuard>
         }
@@ -240,7 +243,7 @@ export function AppRoutes() {
       <Route
         path={paths.managerReports}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerReports />
           </RoleGuard>
         }
@@ -248,7 +251,7 @@ export function AppRoutes() {
       <Route
         path={paths.managerOccupancy}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerOccupancy />
           </RoleGuard>
         }
@@ -256,7 +259,7 @@ export function AppRoutes() {
       <Route
         path={paths.managerOperations}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerOperations />
           </RoleGuard>
         }
@@ -264,7 +267,7 @@ export function AppRoutes() {
       <Route
         path={paths.managerProfile}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerProfile />
           </RoleGuard>
         }
@@ -272,7 +275,7 @@ export function AppRoutes() {
       <Route
         path={paths.managerEmployees}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerEmployees />
           </RoleGuard>
         }
@@ -280,18 +283,21 @@ export function AppRoutes() {
       <Route
         path={paths.managerOverrides}
         element={
-          <RoleGuard allowed={['manager']} layout={managerLayout}>
+          <RoleGuard allowed={["manager"]} layout={managerLayout}>
             <ManagerOverrides />
           </RoleGuard>
         }
       />
 
       {/* Receptionist */}
-      <Route path={paths.receptionistRoot} element={<Navigate to={paths.receptionistDashboard} replace />} />
+      <Route
+        path={paths.receptionistRoot}
+        element={<Navigate to={paths.receptionistDashboard} replace />}
+      />
       <Route
         path={paths.receptionistDashboard}
         element={
-          <RoleGuard allowed={['receptionist']} layout={receptionistLayout}>
+          <RoleGuard allowed={["receptionist"]} layout={receptionistLayout}>
             <ReceptionistDashboard />
           </RoleGuard>
         }
@@ -299,7 +305,7 @@ export function AppRoutes() {
       <Route
         path={paths.receptionistReservations}
         element={
-          <RoleGuard allowed={['receptionist']} layout={receptionistLayout}>
+          <RoleGuard allowed={["receptionist"]} layout={receptionistLayout}>
             <ReceptionistReservations />
           </RoleGuard>
         }
@@ -307,7 +313,7 @@ export function AppRoutes() {
       <Route
         path={paths.receptionistRooms}
         element={
-          <RoleGuard allowed={['receptionist']} layout={receptionistLayout}>
+          <RoleGuard allowed={["receptionist"]} layout={receptionistLayout}>
             <ReceptionistRooms />
           </RoleGuard>
         }
@@ -315,7 +321,7 @@ export function AppRoutes() {
       <Route
         path={paths.receptionistReports}
         element={
-          <RoleGuard allowed={['receptionist']} layout={receptionistLayout}>
+          <RoleGuard allowed={["receptionist"]} layout={receptionistLayout}>
             <ReceptionistReports />
           </RoleGuard>
         }
@@ -323,7 +329,7 @@ export function AppRoutes() {
       <Route
         path={paths.receptionistProfile}
         element={
-          <RoleGuard allowed={['receptionist']} layout={receptionistLayout}>
+          <RoleGuard allowed={["receptionist"]} layout={receptionistLayout}>
             <ReceptionistProfile />
           </RoleGuard>
         }
@@ -332,7 +338,5 @@ export function AppRoutes() {
       {/* Fallback */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
-  )
+  );
 }
-
-

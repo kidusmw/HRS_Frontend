@@ -1,42 +1,42 @@
-import { useEffect, useState } from 'react';
-import { Users, Filter, CalendarDays, Activity, Search } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { getEmployees, getAttendance } from '@/features/manager/api/managerApi';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
-import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
+import { useEffect, useState } from "react";
+import { Users, Filter, CalendarDays, Activity, Search } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { getEmployees, getAttendance } from "@/features/manager/api/managerApi";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { cn } from "@/lib/utils";
+import { format } from "date-fns";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
-const attendanceStatusStyles: Record<'present' | 'absent' | 'late' | 'on_leave', string> = {
-  present: 'bg-green-100 text-green-800',
-  absent: 'bg-red-100 text-red-800',
-  late: 'bg-amber-100 text-amber-800',
-  on_leave: 'bg-blue-100 text-blue-800',
+const attendanceStatusStyles: Record<"present" | "absent" | "late" | "on_leave", string> = {
+  present: "bg-green-100 text-green-800",
+  absent: "bg-red-100 text-red-800",
+  late: "bg-amber-100 text-amber-800",
+  on_leave: "bg-blue-100 text-blue-800",
 };
 
 const supervisionStyles = {
-  under: 'bg-blue-100 text-blue-800',
-  other: 'bg-amber-100 text-amber-800',
+  under: "bg-blue-100 text-blue-800",
+  other: "bg-amber-100 text-amber-800",
 };
 
-const shiftStyles: Record<'morning' | 'evening' | 'night', string> = {
-  morning: 'bg-yellow-100 text-yellow-800',
-  evening: 'bg-purple-100 text-purple-800',
-  night: 'bg-indigo-100 text-indigo-800',
+const shiftStyles: Record<"morning" | "evening" | "night", string> = {
+  morning: "bg-yellow-100 text-yellow-800",
+  evening: "bg-purple-100 text-purple-800",
+  night: "bg-indigo-100 text-indigo-800",
 };
 
 export function Employees() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [onlySupervised, setOnlySupervised] = useState(true);
-  const [search, setSearch] = useState('');
-  const [attendanceSearch, setAttendanceSearch] = useState('');
+  const [search, setSearch] = useState("");
+  const [attendanceSearch, setAttendanceSearch] = useState("");
   const [employeePage, setEmployeePage] = useState(1);
   const [attendancePage, setAttendancePage] = useState(1);
   const [loadingEmployees, setLoadingEmployees] = useState(true);
@@ -63,8 +63,8 @@ export function Employees() {
         setEmployees(data);
         setEmployeesMeta(response.meta);
       } catch (error: any) {
-        console.error('Failed to load employees:', error);
-        toast.error(error.response?.data?.message || 'Failed to load employees');
+        console.error("Failed to load employees:", error);
+        toast.error(error.response?.data?.message || "Failed to load employees");
       } finally {
         setLoadingEmployees(false);
       }
@@ -81,7 +81,7 @@ export function Employees() {
       if (!selectedDate) return;
       try {
         setLoadingAttendance(true);
-        const dateStr = format(selectedDate, 'yyyy-MM-dd');
+        const dateStr = format(selectedDate, "yyyy-MM-dd");
         const params: any = {
           date: dateStr,
           page: attendancePage,
@@ -102,8 +102,8 @@ export function Employees() {
         setAttendance(data);
         setAttendanceMeta(response.meta);
       } catch (error: any) {
-        console.error('Failed to load attendance:', error);
-        toast.error(error.response?.data?.message || 'Failed to load attendance');
+        console.error("Failed to load attendance:", error);
+        toast.error(error.response?.data?.message || "Failed to load attendance");
       } finally {
         setLoadingAttendance(false);
       }
@@ -148,12 +148,12 @@ export function Employees() {
                 <Button
                   variant="outline"
                   className={cn(
-                    'w-full sm:w-56 justify-start text-left font-normal',
-                    !selectedDate && 'text-muted-foreground'
+                    "w-full sm:w-56 justify-start text-left font-normal",
+                    !selectedDate && "text-muted-foreground",
                   )}
                 >
                   <CalendarDays className="mr-2 h-4 w-4" />
-                  {selectedDate ? format(selectedDate, 'PPP') : 'Pick a date'}
+                  {selectedDate ? format(selectedDate, "PPP") : "Pick a date"}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="end">
@@ -187,8 +187,8 @@ export function Employees() {
             attendance.map((att: any) => {
               // Use user data from attendance record if available, otherwise try to find in employees list
               const emp = att.user || employees.find((e: any) => e.id === att.employeeId);
-              console.log('emp', emp);
-              console.log('att', att);
+              console.log("emp", emp);
+              console.log("att", att);
               if (!emp) return null;
               return (
                 <div
@@ -205,16 +205,23 @@ export function Employees() {
                   </div>
                   <Badge
                     variant="secondary"
-                    className={cn('capitalize', attendanceStatusStyles[att.status as 'present' | 'absent' | 'late' | 'on_leave'])}
+                    className={cn(
+                      "capitalize",
+                      attendanceStatusStyles[
+                        att.status as "present" | "absent" | "late" | "on_leave"
+                      ],
+                    )}
                   >
-                    {att.status.replace('_', ' ')}
+                    {att.status.replace("_", " ")}
                   </Badge>
                 </div>
               );
             })
           )}
           {!loadingAttendance && attendance.length === 0 && (
-            <div className="text-sm text-muted-foreground">No attendance records for this date.</div>
+            <div className="text-sm text-muted-foreground">
+              No attendance records for this date.
+            </div>
           )}
 
           {!loadingAttendance && attendanceMeta && attendanceMeta.last_page > 1 && (
@@ -234,7 +241,9 @@ export function Employees() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setAttendancePage((p) => Math.min(attendanceMeta.last_page, p + 1))}
+                  onClick={() =>
+                    setAttendancePage((p) => Math.min(attendanceMeta.last_page, p + 1))
+                  }
                   disabled={attendancePage === attendanceMeta.last_page}
                 >
                   Next
@@ -275,54 +284,55 @@ export function Employees() {
           </div>
 
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {loadingEmployees ? (
-              Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-32" />
-              ))
-            ) : (
-              employees.map((emp) => (
-              <Card key={emp.id}>
-                <CardHeader>
-                  <CardTitle className="flex items-center justify-between">
-                    <span>{emp.name}</span>
-                    <Badge variant={emp.status === 'active' ? 'secondary' : 'outline'}>
-                      {emp.status}
-                    </Badge>
-                  </CardTitle>
-                  <CardDescription>{emp.email}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Shift</span>
-                    <Badge
-                      variant="secondary"
-                      className={cn('capitalize', shiftStyles[emp.shift as 'morning' | 'evening' | 'night'])}
-                    >
-                      {emp.shift}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Phone</span>
-                    <span>{emp.phone || 'N/A'}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-muted-foreground">Supervision</span>
-                  {emp.underSupervision ? (
-                    <Badge variant="secondary" className={supervisionStyles.under}>
-                      Under you
-                    </Badge>
-                  ) : (
-                    <Badge variant="secondary" className={supervisionStyles.other}>
-                      {emp.managerName || 'N/A'}
-                    </Badge>
-                  )}
-                  </div>
-                </CardContent>
-              </Card>
-              ))
-            )}
+            {loadingEmployees
+              ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-32" />)
+              : employees.map((emp) => (
+                  <Card key={emp.id}>
+                    <CardHeader>
+                      <CardTitle className="flex items-center justify-between">
+                        <span>{emp.name}</span>
+                        <Badge variant={emp.status === "active" ? "secondary" : "outline"}>
+                          {emp.status}
+                        </Badge>
+                      </CardTitle>
+                      <CardDescription>{emp.email}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Shift</span>
+                        <Badge
+                          variant="secondary"
+                          className={cn(
+                            "capitalize",
+                            shiftStyles[emp.shift as "morning" | "evening" | "night"],
+                          )}
+                        >
+                          {emp.shift}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Phone</span>
+                        <span>{emp.phone || "N/A"}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Supervision</span>
+                        {emp.underSupervision ? (
+                          <Badge variant="secondary" className={supervisionStyles.under}>
+                            Under you
+                          </Badge>
+                        ) : (
+                          <Badge variant="secondary" className={supervisionStyles.other}>
+                            {emp.managerName || "N/A"}
+                          </Badge>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
             {!loadingEmployees && employees.length === 0 && (
-              <div className="text-sm text-muted-foreground col-span-full">No employees match this view.</div>
+              <div className="text-sm text-muted-foreground col-span-full">
+                No employees match this view.
+              </div>
             )}
           </div>
 

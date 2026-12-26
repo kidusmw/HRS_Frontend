@@ -1,24 +1,24 @@
-import { useMemo, type Dispatch, type SetStateAction } from 'react'
-import type { DateRange } from 'react-day-picker'
-import { format, startOfToday } from 'date-fns'
-import { Check } from 'lucide-react'
-import { DatePicker } from '@/components/ui/date-picker'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Label } from '@/components/ui/label'
-import { cn } from '@/lib/utils'
-import type { AvailabilityByType } from '../types'
+import { useMemo, type Dispatch, type SetStateAction } from "react";
+import type { DateRange } from "react-day-picker";
+import { format, startOfToday } from "date-fns";
+import { Check } from "lucide-react";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import type { AvailabilityByType } from "../types";
 
 type Props = {
-  dateRange: DateRange | undefined
-  onDateRangeChange: Dispatch<SetStateAction<DateRange | undefined>>
-  availability: AvailabilityByType[]
-  loadingAvailability: boolean
-  selectedRoomType: AvailabilityByType | null
-  onRoomTypeSelect: (roomType: AvailabilityByType) => void
-  unavailableCheckInDates: string[]
-  unavailableCheckOutDates: string[]
-}
+  dateRange: DateRange | undefined;
+  onDateRangeChange: Dispatch<SetStateAction<DateRange | undefined>>;
+  availability: AvailabilityByType[];
+  loadingAvailability: boolean;
+  selectedRoomType: AvailabilityByType | null;
+  onRoomTypeSelect: (roomType: AvailabilityByType) => void;
+  unavailableCheckInDates: string[];
+  unavailableCheckOutDates: string[];
+};
 
 export function AvailabilityCard({
   dateRange,
@@ -30,49 +30,55 @@ export function AvailabilityCard({
   unavailableCheckInDates,
   unavailableCheckOutDates,
 }: Props) {
-  const today = useMemo(() => startOfToday(), [])
+  const today = useMemo(() => startOfToday(), []);
 
-  const disabledCheckIn = useMemo(() => new Set(unavailableCheckInDates), [unavailableCheckInDates])
-  const disabledCheckOut = useMemo(() => new Set(unavailableCheckOutDates), [unavailableCheckOutDates])
+  const disabledCheckIn = useMemo(
+    () => new Set(unavailableCheckInDates),
+    [unavailableCheckInDates],
+  );
+  const disabledCheckOut = useMemo(
+    () => new Set(unavailableCheckOutDates),
+    [unavailableCheckOutDates],
+  );
 
   // Disabled date functions for DatePicker
   const disabledCheckInFn = useMemo(() => {
     return (date: Date) => {
-      if (date < today) return true
-      if (!selectedRoomType?.type) return false
-      const key = format(date, 'yyyy-MM-dd')
-      return disabledCheckIn.has(key)
-    }
-  }, [today, selectedRoomType?.type, disabledCheckIn])
+      if (date < today) return true;
+      if (!selectedRoomType?.type) return false;
+      const key = format(date, "yyyy-MM-dd");
+      return disabledCheckIn.has(key);
+    };
+  }, [today, selectedRoomType?.type, disabledCheckIn]);
 
   const disabledCheckOutFn = useMemo(() => {
-    const from = dateRange?.from
-    const fromKey = from ? format(from, 'yyyy-MM-dd') : null
+    const from = dateRange?.from;
+    const fromKey = from ? format(from, "yyyy-MM-dd") : null;
 
     return (date: Date) => {
-      if (date < today) return true
-      if (!fromKey) return true // must pick check-in first
-      const key = format(date, 'yyyy-MM-dd')
-      if (key <= fromKey) return true
-      if (!selectedRoomType?.type) return false
-      return disabledCheckOut.has(key)
-    }
-  }, [today, dateRange?.from, selectedRoomType?.type, disabledCheckOut])
+      if (date < today) return true;
+      if (!fromKey) return true; // must pick check-in first
+      const key = format(date, "yyyy-MM-dd");
+      if (key <= fromKey) return true;
+      if (!selectedRoomType?.type) return false;
+      return disabledCheckOut.has(key);
+    };
+  }, [today, dateRange?.from, selectedRoomType?.type, disabledCheckOut]);
 
   // Convert Date to string for DatePicker
-  const checkInValue = dateRange?.from ? format(dateRange.from, 'yyyy-MM-dd') : undefined
-  const checkOutValue = dateRange?.to ? format(dateRange.to, 'yyyy-MM-dd') : undefined
+  const checkInValue = dateRange?.from ? format(dateRange.from, "yyyy-MM-dd") : undefined;
+  const checkOutValue = dateRange?.to ? format(dateRange.to, "yyyy-MM-dd") : undefined;
 
   const handleCheckInChange = (value: string) => {
-    const newDate = new Date(value)
+    const newDate = new Date(value);
     // Per spec: changing check-in clears check-out
-    onDateRangeChange({ from: newDate, to: undefined })
-  }
+    onDateRangeChange({ from: newDate, to: undefined });
+  };
 
   const handleCheckOutChange = (value: string) => {
-    const newDate = new Date(value)
-    onDateRangeChange((prev) => ({ from: prev?.from, to: newDate }) as DateRange | undefined)
-  }
+    const newDate = new Date(value);
+    onDateRangeChange((prev) => ({ from: prev?.from, to: newDate }) as DateRange | undefined);
+  };
 
   return (
     <Card className="shadow-sm">
@@ -121,37 +127,35 @@ export function AvailabilityCard({
           <Label className="text-xs font-medium">Room Type</Label>
           {loadingAvailability && <Skeleton className="h-12 w-full" />}
           {!loadingAvailability && availability.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              No availability for the selected dates.
-            </p>
+            <p className="text-sm text-muted-foreground">No availability for the selected dates.</p>
           )}
           {!loadingAvailability &&
             availability.map((typeAvailability) => {
-              const isSelected = selectedRoomType?.type === typeAvailability.type
+              const isSelected = selectedRoomType?.type === typeAvailability.type;
               const isAvailable =
                 typeAvailability.availableRooms !== undefined &&
-                typeAvailability.availableRooms > 0
+                typeAvailability.availableRooms > 0;
 
               return (
                 <div
                   key={typeAvailability.type}
                   onClick={() => isAvailable && onRoomTypeSelect(typeAvailability)}
                   className={cn(
-                    'flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-all',
+                    "flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-all",
                     isSelected
-                      ? 'border-primary bg-primary/5 ring-1 ring-primary'
+                      ? "border-primary bg-primary/5 ring-1 ring-primary"
                       : isAvailable
-                        ? 'cursor-pointer hover:border-muted-foreground/50 hover:bg-muted/50'
-                        : 'cursor-not-allowed opacity-50'
+                        ? "cursor-pointer hover:border-muted-foreground/50 hover:bg-muted/50"
+                        : "cursor-not-allowed opacity-50",
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span
                       className={cn(
-                        'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                        "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
                         isSelected
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-muted-foreground/40'
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-muted-foreground/40",
                       )}
                       aria-hidden="true"
                     >
@@ -168,16 +172,15 @@ export function AvailabilityCard({
                     </div>
                   </div>
                   <span className="shrink-0 font-semibold">
-                    {typeAvailability.priceFrom !== null &&
-                    typeAvailability.priceFrom !== undefined
+                    {typeAvailability.priceFrom !== null && typeAvailability.priceFrom !== undefined
                       ? `${typeAvailability.priceFrom} ETB`
-                      : 'Sold out'}
+                      : "Sold out"}
                   </span>
                 </div>
-              )
+              );
             })}
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

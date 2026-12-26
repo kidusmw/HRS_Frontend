@@ -1,7 +1,7 @@
 {
   "name": "hrs-frontend",
-  "private": true,
   "version": "0.0.0",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vp dev",
@@ -70,9 +70,9 @@
     "vite-plus": "1.12.0",
     "vitest": "5.1.2"
   },
-  "packageManager": "bun@1.5.0",
   "overrides": {
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
     "vitest": "5.1.2"
-  }
+  },
+  "packageManager": "bun@1.5.0"
 }

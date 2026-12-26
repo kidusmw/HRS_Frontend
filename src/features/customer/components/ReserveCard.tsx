@@ -1,20 +1,20 @@
-import { format } from 'date-fns'
-import type { DateRange } from 'react-day-picker'
-import { ShieldCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
-import type { AvailabilityByType } from '../types'
+import { format } from "date-fns";
+import type { DateRange } from "react-day-picker";
+import { ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+import type { AvailabilityByType } from "../types";
 
 type Props = {
-  selectedRoomType: AvailabilityByType | null
-  dateRange: DateRange | undefined
-  totalPrice: number | null
-  numberOfNights: number
-  isProcessingPayment: boolean
-  onPayClick: () => void
-  className?: string
-}
+  selectedRoomType: AvailabilityByType | null;
+  dateRange: DateRange | undefined;
+  totalPrice: number | null;
+  numberOfNights: number;
+  isProcessingPayment: boolean;
+  onPayClick: () => void;
+  className?: string;
+};
 
 export function ReserveCard({
   selectedRoomType,
@@ -26,7 +26,7 @@ export function ReserveCard({
   className,
 }: Props) {
   return (
-    <Card className={cn('shadow-sm overflow-hidden flex flex-col', className)}>
+    <Card className={cn("shadow-sm overflow-hidden flex flex-col", className)}>
       <CardHeader>
         <CardTitle className="text-lg">Reserve your stay</CardTitle>
       </CardHeader>
@@ -38,12 +38,12 @@ export function ReserveCard({
                 <div className="text-sm font-medium">Selected: {selectedRoomType.type}</div>
                 {dateRange?.from && (
                   <div className="text-sm text-muted-foreground">
-                    Check-in: {format(dateRange.from, 'MMM d, yyyy')}
+                    Check-in: {format(dateRange.from, "MMM d, yyyy")}
                   </div>
                 )}
                 {dateRange?.to && (
                   <div className="text-sm text-muted-foreground">
-                    Check-out: {format(dateRange.to, 'MMM d, yyyy')}
+                    Check-out: {format(dateRange.to, "MMM d, yyyy")}
                   </div>
                 )}
               </div>
@@ -56,8 +56,8 @@ export function ReserveCard({
                   </div>
                   {totalPrice !== null && numberOfNights > 0 && (
                     <div className="text-sm text-muted-foreground">
-                      {selectedRoomType.priceFrom} ETB × {numberOfNights}{' '}
-                      {numberOfNights === 1 ? 'night' : 'nights'}
+                      {selectedRoomType.priceFrom} ETB × {numberOfNights}{" "}
+                      {numberOfNights === 1 ? "night" : "nights"}
                     </div>
                   )}
                 </div>
@@ -66,13 +66,19 @@ export function ReserveCard({
               )}
             </>
           ) : (
-            <div className="text-sm text-muted-foreground">Select a room type and dates to see pricing</div>
+            <div className="text-sm text-muted-foreground">
+              Select a room type and dates to see pricing
+            </div>
           )}
         </div>
 
         <div className="mt-auto space-y-3">
-          <Button className="w-full" onClick={onPayClick} disabled={!selectedRoomType || isProcessingPayment}>
-            {isProcessingPayment ? 'Processing...' : 'Pay to Confirm Your Reservation'}
+          <Button
+            className="w-full"
+            onClick={onPayClick}
+            disabled={!selectedRoomType || isProcessingPayment}
+          >
+            {isProcessingPayment ? "Processing..." : "Pay to Confirm Your Reservation"}
           </Button>
           <div className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
             <ShieldCheck className="h-4 w-4" />
@@ -81,6 +87,5 @@ export function ReserveCard({
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
-

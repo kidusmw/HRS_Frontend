@@ -1,5 +1,5 @@
-import { ManagerSidebar } from './ManagerSidebar';
-import { ManagerTopbar } from './ManagerTopbar';
+import { ManagerSidebar } from "./ManagerSidebar";
+import { ManagerTopbar } from "./ManagerTopbar";
 
 interface ManagerLayoutProps {
   children: React.ReactNode;
@@ -16,4 +16,3 @@ export function ManagerLayout({ children }: ManagerLayoutProps) {
     </div>
   );
 }
-

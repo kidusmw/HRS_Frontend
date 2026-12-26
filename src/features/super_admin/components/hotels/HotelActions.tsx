@@ -1,6 +1,6 @@
-import { MoreHorizontal, Trash2 } from 'lucide-react'
-import type { HotelListItem } from '@/types/admin'
-import { Button } from '@/components/ui/button'
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import type { HotelListItem } from "@/types/admin";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,13 +8,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from "@/components/ui/dropdown-menu";
 
 type Props = {
-  hotel: HotelListItem
-  onEdit: (hotel: HotelListItem) => void
-  onDelete: (hotel: HotelListItem) => void
-}
+  hotel: HotelListItem;
+  onEdit: (hotel: HotelListItem) => void;
+  onDelete: (hotel: HotelListItem) => void;
+};
 
 export function HotelActions({ hotel, onEdit, onDelete }: Props) {
   return (
@@ -34,7 +34,5 @@ export function HotelActions({ hotel, onEdit, onDelete }: Props) {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-  )
+  );
 }
-
-

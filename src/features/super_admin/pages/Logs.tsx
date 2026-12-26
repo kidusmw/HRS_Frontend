@@ -1,14 +1,14 @@
-import type { SortingState } from '@tanstack/react-table'
-import { Download } from 'lucide-react'
+import type { SortingState } from "@tanstack/react-table";
+import { Download } from "lucide-react";
 
-import { Button } from '@/components/ui/button'
-import { LogsFilters } from '@/features/super_admin/components/logs/LogsFilters'
-import { LogsTable } from '@/features/super_admin/components/logs/LogsTable'
-import { useSuperAdminLogs } from '@/features/super_admin/hooks/useSuperAdminLogs'
+import { Button } from "@/components/ui/button";
+import { LogsFilters } from "@/features/super_admin/components/logs/LogsFilters";
+import { LogsTable } from "@/features/super_admin/components/logs/LogsTable";
+import { useSuperAdminLogs } from "@/features/super_admin/hooks/useSuperAdminLogs";
 
 export function Logs() {
-  const logsState = useSuperAdminLogs()
-  const sorting = logsState.sorting as unknown as SortingState
+  const logsState = useSuperAdminLogs();
+  const sorting = logsState.sorting as unknown as SortingState;
 
   return (
     <div className="space-y-6">
@@ -49,12 +49,16 @@ export function Logs() {
 
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Showing{' '}
+          Showing{" "}
           {logsState.logs.length > 0
             ? (logsState.pagination.page - 1) * logsState.pagination.perPage + 1
-            : 0}{' '}
-          to {Math.min(logsState.pagination.page * logsState.pagination.perPage, logsState.pagination.total)} of{' '}
-          {logsState.pagination.total} logs
+            : 0}{" "}
+          to{" "}
+          {Math.min(
+            logsState.pagination.page * logsState.pagination.perPage,
+            logsState.pagination.total,
+          )}{" "}
+          of {logsState.pagination.total} logs
         </div>
         <div className="flex items-center space-x-2">
           <Button
@@ -69,14 +73,14 @@ export function Logs() {
             (pageNum) => (
               <Button
                 key={pageNum}
-                variant={logsState.pagination.page === pageNum ? 'default' : 'outline'}
+                variant={logsState.pagination.page === pageNum ? "default" : "outline"}
                 size="sm"
                 onClick={() => logsState.setPagination((prev) => ({ ...prev, page: pageNum }))}
                 className="min-w-[40px]"
               >
                 {pageNum}
               </Button>
-            )
+            ),
           )}
           <Button
             variant="outline"
@@ -89,7 +93,5 @@ export function Logs() {
         </div>
       </div>
     </div>
-  )
+  );
 }
-
-

@@ -1,5 +1,5 @@
-import type { UserListItem } from '@/types/admin'
-import { Button } from '@/components/ui/button'
+import type { UserListItem } from "@/types/admin";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,14 +7,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
+} from "@/components/ui/dialog";
 
 type Props = {
-  open: boolean
-  user: UserListItem | null
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-}
+  open: boolean;
+  user: UserListItem | null;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+};
 
 export function DeleteUserDialog({ open, user, onOpenChange, onConfirm }: Props) {
   return (
@@ -23,7 +23,8 @@ export function DeleteUserDialog({ open, user, onOpenChange, onConfirm }: Props)
         <DialogHeader>
           <DialogTitle>Delete User</DialogTitle>
           <DialogDescription>
-            Are you sure you want to delete <strong>{user?.name}</strong> ({user?.email})? This action cannot be undone.
+            Are you sure you want to delete <strong>{user?.name}</strong> ({user?.email})? This
+            action cannot be undone.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -36,7 +37,5 @@ export function DeleteUserDialog({ open, user, onOpenChange, onConfirm }: Props)
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-
-

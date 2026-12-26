@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -7,26 +7,39 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnFiltersState,
-} from '@tanstack/react-table'
-import type { ColumnDef, SortingState } from '@tanstack/react-table'
-import type { HotelListItem } from '@/types/admin'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { Search } from 'lucide-react'
-import { HotelActions } from './HotelActions'
+} from "@tanstack/react-table";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import type { HotelListItem } from "@/types/admin";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Search } from "lucide-react";
+import { HotelActions } from "./HotelActions";
 
 type Props = {
-  data: HotelListItem[]
-  globalFilter: string
-  adminFilter: string
-  onGlobalFilterChange: (value: string) => void
-  onAdminFilterChange: (value: string) => void
-  onEdit: (hotel: HotelListItem) => void
-  onDelete: (hotel: HotelListItem) => void
-}
+  data: HotelListItem[];
+  globalFilter: string;
+  adminFilter: string;
+  onGlobalFilterChange: (value: string) => void;
+  onAdminFilterChange: (value: string) => void;
+  onEdit: (hotel: HotelListItem) => void;
+  onDelete: (hotel: HotelListItem) => void;
+};
 
 export function HotelsTable({
   data,
@@ -37,53 +50,57 @@ export function HotelsTable({
   onEdit,
   onDelete,
 }: Props) {
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const columns: ColumnDef<HotelListItem>[] = useMemo(
     () => [
-      { accessorKey: 'name', header: 'Name' },
-      { accessorKey: 'city', header: 'City' },
-      { accessorKey: 'country', header: 'Country' },
+      { accessorKey: "name", header: "Name" },
+      { accessorKey: "city", header: "City" },
+      { accessorKey: "country", header: "Country" },
       {
-        accessorKey: 'adminName',
-        header: 'Admin',
+        accessorKey: "adminName",
+        header: "Admin",
         enableColumnFilter: false,
         cell: ({ row }) => {
-          const adminName = row.getValue('adminName') as string | null
+          const adminName = row.getValue("adminName") as string | null;
           return (
             adminName || (
               <Badge variant="outline" className="text-xs">
                 No Admin
               </Badge>
             )
-          )
+          );
         },
       },
       {
-        id: 'hasAdmin',
+        id: "hasAdmin",
         filterFn: (row, _id, value) => (row.original.adminName !== null) === value,
       },
       {
-        accessorKey: 'roomsCount',
-        header: 'Rooms',
-        cell: ({ row }) => <span className="font-medium">{row.getValue('roomsCount') as number}</span>,
+        accessorKey: "roomsCount",
+        header: "Rooms",
+        cell: ({ row }) => (
+          <span className="font-medium">{row.getValue("roomsCount") as number}</span>
+        ),
       },
       {
-        id: 'actions',
-        cell: ({ row }) => <HotelActions hotel={row.original} onEdit={onEdit} onDelete={onDelete} />,
+        id: "actions",
+        cell: ({ row }) => (
+          <HotelActions hotel={row.original} onEdit={onEdit} onDelete={onDelete} />
+        ),
       },
     ],
-    [onDelete, onEdit]
-  )
+    [onDelete, onEdit],
+  );
 
   useEffect(() => {
-    const filters: ColumnFiltersState = []
-    if (adminFilter !== 'all') {
-      filters.push({ id: 'hasAdmin', value: adminFilter === 'has' })
+    const filters: ColumnFiltersState = [];
+    if (adminFilter !== "all") {
+      filters.push({ id: "hasAdmin", value: adminFilter === "has" });
     }
-    setColumnFilters(filters)
-  }, [adminFilter])
+    setColumnFilters(filters);
+  }, [adminFilter]);
 
   const table = useReactTable({
     data,
@@ -101,13 +118,15 @@ export function HotelsTable({
       globalFilter,
     },
     globalFilterFn: (row, _columnId, filterValue) => {
-      const searchValue = String(filterValue).toLowerCase()
-      const name = row.original.name?.toLowerCase() || ''
-      const city = row.original.city?.toLowerCase() || ''
-      const country = row.original.country?.toLowerCase() || ''
-      return name.includes(searchValue) || city.includes(searchValue) || country.includes(searchValue)
+      const searchValue = String(filterValue).toLowerCase();
+      const name = row.original.name?.toLowerCase() || "";
+      const city = row.original.city?.toLowerCase() || "";
+      const country = row.original.country?.toLowerCase() || "";
+      return (
+        name.includes(searchValue) || city.includes(searchValue) || country.includes(searchValue)
+      );
     },
-  })
+  });
 
   return (
     <>
@@ -142,7 +161,9 @@ export function HotelsTable({
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
               </TableRow>
@@ -153,7 +174,9 @@ export function HotelsTable({
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))
@@ -170,15 +193,23 @@ export function HotelsTable({
 
       {/* Pagination */}
       <div className="flex items-center justify-end space-x-2">
-        <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.previousPage()}
+          disabled={!table.getCanPreviousPage()}
+        >
           Previous
         </Button>
-        <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.nextPage()}
+          disabled={!table.getCanNextPage()}
+        >
           Next
         </Button>
       </div>
     </>
-  )
+  );
 }
-
-

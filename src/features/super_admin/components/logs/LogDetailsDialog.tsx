@@ -1,16 +1,23 @@
-import { useState } from 'react'
-import { format } from 'date-fns'
-import type { AuditLogItem } from '@/types/admin'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { useState } from "react";
+import { format } from "date-fns";
+import type { AuditLogItem } from "@/types/admin";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export function LogDetailsDialog({
   log,
   children,
 }: {
-  log: AuditLogItem
-  children: React.ReactElement
+  log: AuditLogItem;
+  children: React.ReactElement;
 }) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -24,7 +31,7 @@ export function LogDetailsDialog({
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Timestamp</p>
-              <p className="text-sm">{format(new Date(log.timestamp), 'PPpp')}</p>
+              <p className="text-sm">{format(new Date(log.timestamp), "PPpp")}</p>
             </div>
             <div>
               <p className="text-sm font-medium text-muted-foreground">User</p>
@@ -52,7 +59,5 @@ export function LogDetailsDialog({
         </div>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
-
-

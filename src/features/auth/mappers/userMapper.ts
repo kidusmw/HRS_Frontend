@@ -1,4 +1,4 @@
-import type { Role, User } from '@/types/auth';
+import type { Role, User } from "@/types/auth";
 
 export interface UserDto {
   id: number;
@@ -29,29 +29,29 @@ export interface UserDto {
 function normalizeAvatarUrl(url?: string | null): string | null {
   if (!url) return null;
   // Keep data URLs as-is (local previews / legacy values).
-  if (url.startsWith('data:')) return url
+  if (url.startsWith("data:")) return url;
 
-  const apiBase = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
-  const origin = apiBase.replace(/\/api\/?$/, '')
+  const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api";
+  const origin = apiBase.replace(/\/api\/?$/, "");
 
   // Backend may return:
   // - absolute URL (preferred)
   // - /storage/... (relative)
   // - http://localhost/storage/... (common dev misconfig when APP_URL misses port)
   try {
-    const parsed = new URL(url, origin)
+    const parsed = new URL(url, origin);
 
     // If it's a local storage asset, always serve it from the backend origin derived from VITE_API_BASE_URL.
-    if (parsed.pathname.startsWith('/storage/')) {
-      return `${origin}${parsed.pathname}${parsed.search}`
+    if (parsed.pathname.startsWith("/storage/")) {
+      return `${origin}${parsed.pathname}${parsed.search}`;
     }
 
-    return parsed.toString()
+    return parsed.toString();
   } catch {
     // Fallback: handle plain relative strings without URL parsing
-    if (url.startsWith('/')) return `${origin}${url}`
-    if (url.startsWith('storage/')) return `${origin}/${url}`
-    return url
+    if (url.startsWith("/")) return `${origin}${url}`;
+    if (url.startsWith("storage/")) return `${origin}/${url}`;
+    return url;
   }
 }
 
@@ -60,7 +60,7 @@ export function mapUserDto(user: UserDto): User {
     id: user.id,
     name: user.name,
     email: user.email,
-    role: (user.role === 'superadmin' ? 'super_admin' : user.role) as Role,
+    role: (user.role === "superadmin" ? "super_admin" : user.role) as Role,
     hotelId: user.hotelId ?? user.hotel_id ?? null,
     hotelName: user.hotelName ?? user.hotel_name ?? null,
     avatarUrl: normalizeAvatarUrl(user.avatarUrl ?? user.avatar_url ?? null),
@@ -72,4 +72,3 @@ export function mapUserDto(user: UserDto): User {
     updatedAt: user.updatedAt ?? user.updated_at,
   };
 }
-

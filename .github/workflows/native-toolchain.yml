@@ -8,7 +8,7 @@ on:
   pull_request:
     branches:
       - main
-      - 'migration/**'
+      - "migration/**"
 
 permissions:
   contents: read
@@ -23,10 +23,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.22.0'
+          node-version: "22.22.0"
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.5.0'
+          bun-version: "1.5.0"
       - name: Runtime and toolchain versions
         run: node --version && bun --version
       - name: Clean frozen installation

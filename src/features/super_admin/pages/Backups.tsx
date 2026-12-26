@@ -1,8 +1,8 @@
-import type { SortingState } from '@tanstack/react-table';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { BackupActions } from '@/features/super_admin/components/backups/BackupActions';
-import { BackupsTable } from '@/features/super_admin/components/backups/BackupsTable';
-import { useSuperAdminBackups } from '@/features/super_admin/hooks/useSuperAdminBackups';
+import type { SortingState } from "@tanstack/react-table";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { BackupActions } from "@/features/super_admin/components/backups/BackupActions";
+import { BackupsTable } from "@/features/super_admin/components/backups/BackupsTable";
+import { useSuperAdminBackups } from "@/features/super_admin/hooks/useSuperAdminBackups";
 
 export function Backups() {
   const backupsState = useSuperAdminBackups();
@@ -12,9 +12,7 @@ export function Backups() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Backups</h1>
-        <p className="text-muted-foreground">
-          Manage system backups and data exports
-        </p>
+        <p className="text-muted-foreground">Manage system backups and data exports</p>
       </div>
 
       {/* Backup Actions */}
@@ -52,4 +50,3 @@ export function Backups() {
     </div>
   );
 }
-

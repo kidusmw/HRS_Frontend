@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react';
-import { Clock, ShieldCheck, Search } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getOverrides } from '@/features/manager/api/managerApi';
-import { toast } from 'sonner';
+import { useEffect, useState } from "react";
+import { Clock, ShieldCheck, Search } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getOverrides } from "@/features/manager/api/managerApi";
+import { toast } from "sonner";
 
 export function Overrides() {
   const [overrides, setOverrides] = useState<any[]>([]);
   const [meta, setMeta] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -33,8 +33,8 @@ export function Overrides() {
         setOverrides(response.data || []);
         setMeta(response.meta);
       } catch (error: any) {
-        console.error('Failed to load overrides:', error);
-        toast.error(error.response?.data?.message || 'Failed to load overrides');
+        console.error("Failed to load overrides:", error);
+        toast.error(error.response?.data?.message || "Failed to load overrides");
       } finally {
         setLoading(false);
       }
@@ -50,9 +50,7 @@ export function Overrides() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold">Overrides</h1>
-        <p className="text-muted-foreground">
-          List of overridden reservations
-        </p>
+        <p className="text-muted-foreground">List of overridden reservations</p>
       </div>
 
       <Card>
@@ -95,16 +93,15 @@ export function Overrides() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-                      <span className="font-semibold">
-                        Booking #{ov.reservation_id}
-                      </span>
+                      <span className="font-semibold">Booking #{ov.reservation_id}</span>
                     </div>
                     <div className="text-muted-foreground">
-                      New status: <Badge variant="secondary" className="capitalize">{ov.new_status}</Badge>
+                      New status:{" "}
+                      <Badge variant="secondary" className="capitalize">
+                        {ov.new_status}
+                      </Badge>
                     </div>
-                    {ov.note && (
-                      <div className="text-muted-foreground">{ov.note}</div>
-                    )}
+                    {ov.note && <div className="text-muted-foreground">{ov.note}</div>}
                     <div className="text-xs text-muted-foreground flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {new Date(ov.created_at).toLocaleString()}

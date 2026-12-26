@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
-import * as z from 'zod'
-import { toast } from 'sonner'
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { toast } from "sonner";
 
 import {
   Form,
@@ -12,133 +12,133 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Upload, X } from 'lucide-react'
-import type { SystemSettingsDto } from '@/types/admin'
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Upload, X } from "lucide-react";
+import type { SystemSettingsDto } from "@/types/admin";
 
-import { getSystemSettings, updateSystemSettings } from '../api'
+import { getSystemSettings, updateSystemSettings } from "../api";
 
 function applyFavicon(url: string | null | undefined) {
-  if (!url) return
+  if (!url) return;
   const link =
-    (document.querySelector('#app-favicon') as HTMLLinkElement | null) ??
-    (document.querySelector("link[rel~='icon']") as HTMLLinkElement | null)
-  if (!link) return
-  link.href = `${url}${url.includes('?') ? '&' : '?'}v=${Date.now()}`
+    (document.querySelector("#app-favicon") as HTMLLinkElement | null) ??
+    (document.querySelector("link[rel~='icon']") as HTMLLinkElement | null);
+  if (!link) return;
+  link.href = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
 }
 
 function applyTitle(title: string | null | undefined) {
-  if (!title) return
-  document.title = title
+  if (!title) return;
+  document.title = title;
 }
 
 const settingsFormSchema = z.object({
-  systemName: z.string().min(1, 'System name is required'),
-})
+  systemName: z.string().min(1, "System name is required"),
+});
 
-type SettingsFormValues = z.infer<typeof settingsFormSchema>
+type SettingsFormValues = z.infer<typeof settingsFormSchema>;
 
 export function Settings() {
-  const [isLoading, setIsLoading] = useState(true)
-  const [currentSettings, setCurrentSettings] = useState<SystemSettingsDto | null>(null)
-  const [logoPreview, setLogoPreview] = useState<string | null>(null)
-  const [logoFile, setLogoFile] = useState<File | null>(null)
+  const [isLoading, setIsLoading] = useState(true);
+  const [currentSettings, setCurrentSettings] = useState<SystemSettingsDto | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
 
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
-    defaultValues: { systemName: '' },
-  })
+    defaultValues: { systemName: "" },
+  });
 
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        setIsLoading(true)
-        const response = await getSystemSettings()
-        const settings = response.data
+        setIsLoading(true);
+        const response = await getSystemSettings();
+        const settings = response.data;
 
-        setCurrentSettings(settings)
-        form.reset({ systemName: settings.systemName || '' })
-        setLogoPreview(settings.systemLogoUrl ?? null)
+        setCurrentSettings(settings);
+        form.reset({ systemName: settings.systemName || "" });
+        setLogoPreview(settings.systemLogoUrl ?? null);
 
-        applyTitle(settings.systemName)
-        applyFavicon(settings.systemLogoUrl)
+        applyTitle(settings.systemName);
+        applyFavicon(settings.systemLogoUrl);
       } catch (error) {
-        console.error('Failed to load settings:', error)
-        toast.error('Failed to load settings')
+        console.error("Failed to load settings:", error);
+        toast.error("Failed to load settings");
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-    }
+    };
 
-    fetchSettings()
-  }, [form])
+    fetchSettings();
+  }, [form]);
 
   const handleLogoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    if (!file) return
+    const file = event.target.files?.[0];
+    if (!file) return;
 
-    setLogoFile(file)
+    setLogoFile(file);
 
-    const reader = new FileReader()
+    const reader = new FileReader();
     reader.onloadend = () => {
-      const result = reader.result as string
-      setLogoPreview(result)
+      const result = reader.result as string;
+      setLogoPreview(result);
       // Immediate UX feedback; server URL will replace it on save
-      applyFavicon(result)
-    }
-    reader.readAsDataURL(file)
-  }
+      applyFavicon(result);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleRemoveLogo = () => {
-    setLogoPreview(null)
-    setLogoFile(null)
-  }
+    setLogoPreview(null);
+    setLogoFile(null);
+  };
 
   const onSubmit = async (values: SettingsFormValues) => {
     try {
       if (!currentSettings) {
-        toast.error('Settings are not loaded yet')
-        return
+        toast.error("Settings are not loaded yet");
+        return;
       }
 
       const payload: SystemSettingsDto & { logo?: File } = {
         ...currentSettings,
         systemName: values.systemName,
         // These are fixed in the UI; keep payload consistent
-        defaultCurrency: 'ETB',
-        defaultTimezone: 'UTC',
+        defaultCurrency: "ETB",
+        defaultTimezone: "UTC",
         ...(logoFile ? { logo: logoFile } : {}),
-      }
+      };
 
-      const response = await updateSystemSettings(payload)
-      const updatedSettings = response.data
+      const response = await updateSystemSettings(payload);
+      const updatedSettings = response.data;
 
-      setCurrentSettings(updatedSettings)
-      setLogoPreview(updatedSettings.systemLogoUrl ?? null)
-      setLogoFile(null)
+      setCurrentSettings(updatedSettings);
+      setLogoPreview(updatedSettings.systemLogoUrl ?? null);
+      setLogoFile(null);
 
-      applyTitle(updatedSettings.systemName)
-      applyFavicon(updatedSettings.systemLogoUrl)
+      applyTitle(updatedSettings.systemName);
+      applyFavicon(updatedSettings.systemLogoUrl);
 
-      toast.success('Settings saved successfully')
+      toast.success("Settings saved successfully");
     } catch (error) {
-      console.error('Error saving settings:', error)
-      toast.error('Failed to save settings')
+      console.error("Error saving settings:", error);
+      toast.error("Failed to save settings");
     }
-  }
+  };
 
   const handleReset = () => {
-    if (!currentSettings) return
-    form.reset({ systemName: currentSettings.systemName || '' })
-    setLogoPreview(currentSettings.systemLogoUrl ?? null)
-    setLogoFile(null)
+    if (!currentSettings) return;
+    form.reset({ systemName: currentSettings.systemName || "" });
+    setLogoPreview(currentSettings.systemLogoUrl ?? null);
+    setLogoFile(null);
 
-    applyTitle(currentSettings.systemName)
-    applyFavicon(currentSettings.systemLogoUrl)
-  }
+    applyTitle(currentSettings.systemName);
+    applyFavicon(currentSettings.systemLogoUrl);
+  };
 
   return (
     <div className="space-y-6">
@@ -164,7 +164,11 @@ export function Settings() {
                   <FormItem>
                     <FormLabel>System Name</FormLabel>
                     <FormControl>
-                      <Input placeholder="Hotel Reservation System" {...field} disabled={isLoading} />
+                      <Input
+                        placeholder="Hotel Reservation System"
+                        {...field}
+                        disabled={isLoading}
+                      />
                     </FormControl>
                     <FormDescription>The name displayed throughout the system</FormDescription>
                     <FormMessage />
@@ -246,7 +250,7 @@ export function Settings() {
                   Reset to Last Saved
                 </Button>
                 <Button type="submit" disabled={isLoading || form.formState.isSubmitting}>
-                  {form.formState.isSubmitting ? 'Saving...' : 'Save Settings'}
+                  {form.formState.isSubmitting ? "Saving..." : "Save Settings"}
                 </Button>
               </div>
             </form>
@@ -263,7 +267,7 @@ export function Settings() {
           <div className="flex items-center gap-4 p-4 border rounded-lg">
             {logoPreview && <img src={logoPreview} alt="Logo" className="h-10 w-auto" />}
             <div>
-              <h3 className="font-semibold">{form.watch('systemName') || 'System Name'}</h3>
+              <h3 className="font-semibold">{form.watch("systemName") || "System Name"}</h3>
               <p className="text-sm text-muted-foreground">
                 Default Currency: ETB | Default Timezone: UTC
               </p>
@@ -272,7 +276,5 @@ export function Settings() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
-
-

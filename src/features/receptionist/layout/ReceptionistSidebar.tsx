@@ -1,17 +1,12 @@
-import { Link, useLocation } from 'react-router-dom';
-import {
-  LayoutDashboard,
-  CalendarRange,
-  Bed,
-  FileText,
-} from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { Link, useLocation } from "react-router-dom";
+import { LayoutDashboard, CalendarRange, Bed, FileText } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const navItems = [
-  { title: 'Dashboard', href: '/receptionist/dashboard', icon: LayoutDashboard },
-  { title: 'Reservations', href: '/receptionist/reservations', icon: CalendarRange },
-  { title: 'Rooms', href: '/receptionist/rooms', icon: Bed },
-  { title: 'Reports', href: '/receptionist/reports', icon: FileText },
+  { title: "Dashboard", href: "/receptionist/dashboard", icon: LayoutDashboard },
+  { title: "Reservations", href: "/receptionist/reservations", icon: CalendarRange },
+  { title: "Rooms", href: "/receptionist/rooms", icon: Bed },
+  { title: "Reports", href: "/receptionist/reports", icon: FileText },
 ];
 
 export function ReceptionistSidebar() {
@@ -32,10 +27,10 @@ export function ReceptionistSidebar() {
               key={item.href}
               to={item.href}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               )}
             >
               <Icon className="h-4 w-4" />
@@ -47,4 +42,3 @@ export function ReceptionistSidebar() {
     </div>
   );
 }
-

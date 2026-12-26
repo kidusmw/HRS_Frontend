@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -7,8 +7,8 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnFiltersState,
-} from '@tanstack/react-table';
-import type { ColumnDef, SortingState } from '@tanstack/react-table';
+} from "@tanstack/react-table";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
 import {
   Table,
   TableBody,
@@ -16,20 +16,20 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { MoreHorizontal, Plus, Search } from 'lucide-react';
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { MoreHorizontal, Plus, Search } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,17 +37,13 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { UserForm } from '@/features/admin/components/UserForm';
-import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
-import type { UserListItem } from '@/types/admin';
-import { formatDistanceToNow } from 'date-fns';
-import {
-  getUsers,
-  deleteUser,
-  updateUser,
-} from '../api/adminApi';
-import { toast } from 'sonner';
+} from "@/components/ui/dropdown-menu";
+import { UserForm } from "@/features/admin/components/UserForm";
+import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
+import type { UserListItem } from "@/types/admin";
+import { formatDistanceToNow } from "date-fns";
+import { getUsers, deleteUser, updateUser } from "../api/adminApi";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -55,18 +51,18 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
+} from "@/components/ui/dialog";
 
-type HotelUserRole = 'receptionist' | 'manager';
+type HotelUserRole = "receptionist" | "manager";
 
 function getRoleBadgeVariant(role: HotelUserRole) {
   switch (role) {
-    case 'manager':
-      return 'secondary';
-    case 'receptionist':
-      return 'outline';
+    case "manager":
+      return "secondary";
+    case "receptionist":
+      return "outline";
     default:
-      return 'outline';
+      return "outline";
   }
 }
 
@@ -74,24 +70,24 @@ const createColumns = (
   handleEditUser: (user: UserListItem) => void,
   handleToggleActive: (user: UserListItem) => void,
   handleResetPassword: (userId: number) => void,
-  handleDeleteUser: (user: UserListItem) => void
+  handleDeleteUser: (user: UserListItem) => void,
 ): ColumnDef<UserListItem>[] => [
   {
-    accessorKey: 'name',
-    header: 'Name',
+    accessorKey: "name",
+    header: "Name",
   },
   {
-    accessorKey: 'email',
-    header: 'Email',
+    accessorKey: "email",
+    header: "Email",
   },
   {
-    accessorKey: 'role',
-    header: 'Role',
+    accessorKey: "role",
+    header: "Role",
     filterFn: (row, id, value) => {
       return row.getValue(id) === value;
     },
     cell: ({ row }) => {
-      const role = row.getValue('role') as HotelUserRole;
+      const role = row.getValue("role") as HotelUserRole;
       return (
         <Badge variant={getRoleBadgeVariant(role)}>
           {role.charAt(0).toUpperCase() + role.slice(1)}
@@ -100,33 +96,33 @@ const createColumns = (
     },
   },
   {
-    accessorKey: 'phoneNumber',
-    header: 'Phone',
+    accessorKey: "phoneNumber",
+    header: "Phone",
     cell: ({ row }) => {
-      const phone = row.getValue('phoneNumber') as string | null;
+      const phone = row.getValue("phoneNumber") as string | null;
       return phone || <span className="text-muted-foreground">N/A</span>;
     },
   },
   {
-    accessorKey: 'isActive',
-    header: 'Status',
+    accessorKey: "isActive",
+    header: "Status",
     filterFn: (row, id, value) => {
       return row.getValue(id) === value;
     },
     cell: ({ row }) => {
-      const isActive = row.getValue('isActive') as boolean;
+      const isActive = row.getValue("isActive") as boolean;
       return (
-        <Badge variant={isActive ? 'default' : 'secondary'}>
-          {isActive ? 'Active' : 'Inactive'}
+        <Badge variant={isActive ? "default" : "secondary"}>
+          {isActive ? "Active" : "Inactive"}
         </Badge>
       );
     },
   },
   {
-    accessorKey: 'lastActiveAt',
-    header: 'Last Active',
+    accessorKey: "lastActiveAt",
+    header: "Last Active",
     cell: ({ row }) => {
-      const lastActive = row.getValue('lastActiveAt') as string | null;
+      const lastActive = row.getValue("lastActiveAt") as string | null;
       if (!lastActive) return <span className="text-muted-foreground">Never</span>;
       return (
         <span className="text-sm text-muted-foreground">
@@ -136,7 +132,7 @@ const createColumns = (
     },
   },
   {
-    id: 'actions',
+    id: "actions",
     cell: ({ row }) => {
       const user = row.original;
       return (
@@ -148,12 +144,10 @@ const createColumns = (
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => handleEditUser(user)}>
-              Edit
-            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => handleEditUser(user)}>Edit</DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => handleToggleActive(user)}>
-              {user.isActive ? 'Deactivate' : 'Activate'}
+              {user.isActive ? "Deactivate" : "Activate"}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => handleResetPassword(user.id)}>
               Reset Password
@@ -173,12 +167,11 @@ const createColumns = (
 ];
 
 export function Users() {
-
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [globalFilter, setGlobalFilter] = useState('');
-  const [roleFilter, setRoleFilter] = useState<string>('all');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [globalFilter, setGlobalFilter] = useState("");
+  const [roleFilter, setRoleFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -201,9 +194,9 @@ export function Users() {
         const response = await getUsers({ perPage: 100 });
         setUsers(response.data);
       } catch (error: any) {
-        console.error('Failed to load users:', error);
+        console.error("Failed to load users:", error);
         const errorMessage =
-          error.response?.data?.message || error.message || 'Failed to load users';
+          error.response?.data?.message || error.message || "Failed to load users";
         toast.error(errorMessage);
       } finally {
         setIsLoading(false);
@@ -221,14 +214,14 @@ export function Users() {
     try {
       // Use update endpoint to toggle active status
       await updateUser(user.id, { active: !user.isActive });
-      toast.success(`User ${!user.isActive ? 'activated' : 'deactivated'} successfully`);
+      toast.success(`User ${!user.isActive ? "activated" : "deactivated"} successfully`);
       // Refresh users list
       const response = await getUsers({ perPage: 100 });
       setUsers(response.data);
     } catch (error: any) {
-      console.error('Failed to toggle user status:', error);
+      console.error("Failed to toggle user status:", error);
       const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to update user status';
+        error.response?.data?.message || error.message || "Failed to update user status";
       toast.error(errorMessage);
     }
   };
@@ -236,7 +229,7 @@ export function Users() {
   const handleResetPassword = async (_userId: number) => {
     // Note: Password reset endpoint not yet implemented in backend
     // For now, show a message that this feature needs to be implemented
-    toast.error('Password reset feature not yet implemented. Please update password manually.');
+    toast.error("Password reset feature not yet implemented. Please update password manually.");
     // TODO: Implement password reset endpoint in backend
     // const user = users.find((u) => u.id === userId);
     // await resetUserPassword(userId);
@@ -256,9 +249,9 @@ export function Users() {
       const response = await getUsers({ perPage: 100 });
       setUsers(response.data);
     } catch (error: any) {
-      console.error('Failed to refresh users:', error);
+      console.error("Failed to refresh users:", error);
       const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to refresh users';
+        error.response?.data?.message || error.message || "Failed to refresh users";
       toast.error(errorMessage);
     }
   };
@@ -272,7 +265,7 @@ export function Users() {
     const userToDelete = deleteDialog.user;
     try {
       await deleteUser(userToDelete.id);
-      toast.success('User deleted successfully');
+      toast.success("User deleted successfully");
       setDeleteDialog({ open: false, user: null });
       // Refresh users list - remove from state immediately and then fetch fresh data
       setUsers((prevUsers) => prevUsers.filter((u) => u.id !== userToDelete.id));
@@ -280,25 +273,30 @@ export function Users() {
       const response = await getUsers({ perPage: 100 });
       setUsers(response.data);
     } catch (error: any) {
-      console.error('Failed to delete user:', error);
+      console.error("Failed to delete user:", error);
       const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to delete user';
+        error.response?.data?.message || error.message || "Failed to delete user";
       toast.error(errorMessage);
     }
   };
 
-  const columns = createColumns(handleEditUser, handleToggleActive, handleResetPassword, handleDeleteUser);
+  const columns = createColumns(
+    handleEditUser,
+    handleToggleActive,
+    handleResetPassword,
+    handleDeleteUser,
+  );
 
   // Update column filters when external filter states change
   useEffect(() => {
     const filters: ColumnFiltersState = [];
-    if (roleFilter !== 'all') {
-      filters.push({ id: 'role', value: roleFilter });
+    if (roleFilter !== "all") {
+      filters.push({ id: "role", value: roleFilter });
     }
-    if (statusFilter !== 'all') {
-      filters.push({ 
-        id: 'isActive', 
-        value: statusFilter === 'active' 
+    if (statusFilter !== "all") {
+      filters.push({
+        id: "isActive",
+        value: statusFilter === "active",
       });
     }
     setColumnFilters(filters);
@@ -316,8 +314,8 @@ export function Users() {
     onGlobalFilterChange: setGlobalFilter,
     globalFilterFn: (row, _columnId, filterValue) => {
       const searchValue = filterValue.toLowerCase();
-      const name = row.original.name?.toLowerCase() || '';
-      const email = row.original.email?.toLowerCase() || '';
+      const name = row.original.name?.toLowerCase() || "";
+      const email = row.original.email?.toLowerCase() || "";
       return name.includes(searchValue) || email.includes(searchValue);
     },
     state: {
@@ -337,9 +335,7 @@ export function Users() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">User Management</h1>
-          <p className="text-muted-foreground">
-            Manage hotel staff and user accounts
-          </p>
+          <p className="text-muted-foreground">Manage hotel staff and user accounts</p>
         </div>
         <Drawer open={isDrawerOpen} onOpenChange={setIsDrawerOpen}>
           <DrawerTrigger asChild>
@@ -412,10 +408,7 @@ export function Users() {
                       <TableHead key={header.id}>
                         {header.isPlaceholder
                           ? null
-                          : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
+                          : flexRender(header.column.columnDef.header, header.getContext())}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -427,20 +420,14 @@ export function Users() {
                     <TableRow key={row.id}>
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>
-                          {flexRender(
-                            cell.column.columnDef.cell,
-                            cell.getContext()
-                          )}
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell
-                      colSpan={columns.length}
-                      className="h-24 text-center"
-                    >
+                    <TableCell colSpan={columns.length} className="h-24 text-center">
                       No users found.
                     </TableCell>
                   </TableRow>
@@ -490,7 +477,7 @@ export function Users() {
               A new password has been generated and sent to:
             </p>
             <p className="font-medium text-sm break-all">
-              {resetPasswordDialog.userEmail || 'N/A'}
+              {resetPasswordDialog.userEmail || "N/A"}
             </p>
             <p className="text-sm text-muted-foreground">
               The user will receive an email with their new password and instructions to change it.
@@ -498,9 +485,7 @@ export function Users() {
           </div>
           <DialogFooter>
             <Button
-              onClick={() =>
-                setResetPasswordDialog({ open: false, userId: null, userEmail: null })
-              }
+              onClick={() => setResetPasswordDialog({ open: false, userId: null, userEmail: null })}
             >
               Close
             </Button>
@@ -517,22 +502,15 @@ export function Users() {
           <DialogHeader>
             <DialogTitle>Delete User</DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete{' '}
-              <strong>{deleteDialog.user?.name}</strong> ({deleteDialog.user?.email})?
-              This action cannot be undone.
+              Are you sure you want to delete <strong>{deleteDialog.user?.name}</strong> (
+              {deleteDialog.user?.email})? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setDeleteDialog({ open: false, user: null })}
-            >
+            <Button variant="outline" onClick={() => setDeleteDialog({ open: false, user: null })}>
               Cancel
             </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-            >
+            <Button variant="destructive" onClick={confirmDelete}>
               Delete
             </Button>
           </DialogFooter>

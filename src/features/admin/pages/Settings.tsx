@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
+import { useState, useEffect } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
 import {
   Form,
   FormControl,
@@ -10,15 +10,15 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Switch } from '@/components/ui/switch';
-import { Upload, X } from 'lucide-react';
-import { toast } from 'sonner';
-import type { HotelImage } from '@/types/admin';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import { Upload, X } from "lucide-react";
+import { toast } from "sonner";
+import type { HotelImage } from "@/types/admin";
 import {
   getHotelImages,
   createHotelImages,
@@ -28,16 +28,16 @@ import {
   updateAdminSettings,
   getAdminLogo,
   uploadAdminLogo,
-} from '../api/adminApi';
+} from "../api/adminApi";
 
 const settingsFormSchema = z.object({
   checkInTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, {
-    message: 'Must be a valid time in HH:MM format',
+    message: "Must be a valid time in HH:MM format",
   }),
   checkOutTime: z.string().regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, {
-    message: 'Must be a valid time in HH:MM format',
+    message: "Must be a valid time in HH:MM format",
   }),
-  cancellationHours: z.number().int().min(0, 'Cancellation hours must be 0 or greater'),
+  cancellationHours: z.number().int().min(0, "Cancellation hours must be 0 or greater"),
   allowOnlineBooking: z.boolean(),
   emailNotifications: z.boolean(),
 });
@@ -62,8 +62,8 @@ export function Settings() {
   const form = useForm<SettingsFormValues>({
     resolver: zodResolver(settingsFormSchema),
     defaultValues: {
-      checkInTime: '15:00',
-      checkOutTime: '11:00',
+      checkInTime: "15:00",
+      checkOutTime: "11:00",
       cancellationHours: 24,
       allowOnlineBooking: true,
       emailNotifications: true,
@@ -83,7 +83,7 @@ export function Settings() {
       setImageLastPage(meta.last_page);
     } catch (error) {
       console.error(error);
-      toast.error('Failed to load hotel images');
+      toast.error("Failed to load hotel images");
     } finally {
       setImagesLoading(false);
     }
@@ -103,8 +103,8 @@ export function Settings() {
         setCurrentSettings(settings);
 
         form.reset({
-          checkInTime: settings.checkInTime || '15:00',
-          checkOutTime: settings.checkOutTime || '11:00',
+          checkInTime: settings.checkInTime || "15:00",
+          checkOutTime: settings.checkOutTime || "11:00",
           cancellationHours: settings.cancellationHours || 24,
           allowOnlineBooking: settings.allowOnlineBooking ?? true,
           emailNotifications: settings.emailNotifications ?? true,
@@ -117,8 +117,8 @@ export function Settings() {
           setLogoPreview(null);
         }
       } catch (error) {
-        console.error('Failed to load settings:', error);
-        toast.error('Failed to load settings');
+        console.error("Failed to load settings:", error);
+        toast.error("Failed to load settings");
       } finally {
         setIsLoading(false);
       }
@@ -142,7 +142,7 @@ export function Settings() {
   };
 
   const handleRemoveLogo = () => {
-    if (logoPreview?.startsWith('blob:')) {
+    if (logoPreview?.startsWith("blob:")) {
       URL.revokeObjectURL(logoPreview);
     }
     setLogoFile(null);
@@ -170,27 +170,30 @@ export function Settings() {
 
   const handleUploadImages = async () => {
     if (!files || files.length === 0) {
-      toast.error('Please select at least one image');
+      toast.error("Please select at least one image");
       return;
     }
 
     try {
       setUploadingImages(true);
       // oxlint-disable-next-line no-console
-      console.log('[gallery] uploading images', files.map((f) => ({ name: f.name, size: f.size, type: f.type })));
+      console.log(
+        "[gallery] uploading images",
+        files.map((f) => ({ name: f.name, size: f.size, type: f.type })),
+      );
       await createHotelImages({
         images: files,
       });
       // oxlint-disable-next-line no-console
-      console.log('[gallery] uploaded images');
+      console.log("[gallery] uploaded images");
 
-      toast.success('Images uploaded successfully');
+      toast.success("Images uploaded successfully");
       setFiles([]);
       setSelectedPreviews([]);
       await fetchImages(imagePage);
     } catch (error) {
       console.error(error);
-      toast.error('Failed to upload images');
+      toast.error("Failed to upload images");
     } finally {
       setUploadingImages(false);
     }
@@ -202,7 +205,7 @@ export function Settings() {
       setImages((prev) => prev.map((img) => (img.id === image.id ? updated.data : img)));
     } catch (error) {
       console.error(error);
-      toast.error('Failed to update image status');
+      toast.error("Failed to update image status");
     }
   };
 
@@ -212,19 +215,19 @@ export function Settings() {
       setImages((prev) => prev.map((img) => (img.id === image.id ? updated.data : img)));
     } catch (error) {
       console.error(error);
-      toast.error('Failed to update image description');
+      toast.error("Failed to update image description");
     }
   };
 
   const handleDeleteImage = async (image: HotelImage) => {
-    if (!window.confirm('Delete this image?')) return;
+    if (!window.confirm("Delete this image?")) return;
     try {
       await deleteHotelImage(image.id);
       setImages((prev) => prev.filter((img) => img.id !== image.id));
-      toast.success('Image deleted');
+      toast.success("Image deleted");
     } catch (error) {
       console.error(error);
-      toast.error('Failed to delete image');
+      toast.error("Failed to delete image");
     }
   };
 
@@ -287,14 +290,12 @@ export function Settings() {
     try {
       setSavingOrder(true);
       await Promise.all(
-        images.map((img) =>
-          updateHotelImage(img.id, { displayOrder: img.displayOrder })
-        )
+        images.map((img) => updateHotelImage(img.id, { displayOrder: img.displayOrder })),
       );
-      toast.success('Image order updated');
+      toast.success("Image order updated");
     } catch (error) {
       console.error(error);
-      toast.error('Failed to update order');
+      toast.error("Failed to update order");
       // refresh from server to restore order
       await fetchImages(imagePage);
     } finally {
@@ -336,11 +337,11 @@ export function Settings() {
       setLogoPreview(logoResp.data.logoUrl || null);
       setLogoFile(null);
 
-      toast.success('Settings saved successfully');
+      toast.success("Settings saved successfully");
     } catch (error: any) {
-      console.error('Error saving settings:', error);
+      console.error("Error saving settings:", error);
       const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to save settings';
+        error.response?.data?.message || error.message || "Failed to save settings";
       toast.error(errorMessage);
     } finally {
       setUploadingImages(false);
@@ -350,8 +351,8 @@ export function Settings() {
   const handleReset = () => {
     if (currentSettings) {
       form.reset({
-        checkInTime: currentSettings.checkInTime || '15:00',
-        checkOutTime: currentSettings.checkOutTime || '11:00',
+        checkInTime: currentSettings.checkInTime || "15:00",
+        checkOutTime: currentSettings.checkOutTime || "11:00",
         cancellationHours: currentSettings.cancellationHours || 24,
         allowOnlineBooking: currentSettings.allowOnlineBooking ?? true,
         emailNotifications: currentSettings.emailNotifications ?? true,
@@ -388,9 +389,7 @@ export function Settings() {
     <div className="space-y-6 pb-24">
       <div>
         <h1 className="text-3xl font-bold">System Configuration</h1>
-        <p className="text-muted-foreground">
-          Configure hotel-specific settings and preferences
-        </p>
+        <p className="text-muted-foreground">Configure hotel-specific settings and preferences</p>
       </div>
 
       <Form {...form}>
@@ -406,69 +405,69 @@ export function Settings() {
               <CardDescription>Customize your hotel's appearance</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-                  <FormItem>
-                    <FormLabel>Hotel Logo</FormLabel>
-                    <FormControl>
-                      <div className="space-y-4">
-                        {logoPreview ? (
-                          <div className="space-y-2">
-                            <div className="relative inline-block">
-                              <img
-                                src={logoPreview}
-                                alt="Logo preview"
-                                className="h-20 w-auto border rounded"
-                                onError={() => {
-                              toast.error('Failed to load image');
-                                  setLogoPreview(null);
+              <FormItem>
+                <FormLabel>Hotel Logo</FormLabel>
+                <FormControl>
+                  <div className="space-y-4">
+                    {logoPreview ? (
+                      <div className="space-y-2">
+                        <div className="relative inline-block">
+                          <img
+                            src={logoPreview}
+                            alt="Logo preview"
+                            className="h-20 w-auto border rounded"
+                            onError={() => {
+                              toast.error("Failed to load image");
+                              setLogoPreview(null);
                               handleRemoveLogo();
-                                }}
-                              />
-                              <Button
-                                type="button"
-                                variant="destructive"
-                                size="icon"
-                                className="absolute -top-2 -right-2 h-6 w-6"
-                                onClick={handleRemoveLogo}
-                              >
-                                <X className="h-4 w-4" />
-                              </Button>
-                            </div>
-                            <div className="flex items-center gap-4">
-                              <Input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleLogoUpload}
-                                className="hidden"
-                                id="logo-upload"
-                              />
-                              <label htmlFor="logo-upload">
-                                <Button type="button" variant="outline" size="sm" asChild>
-                                  <span>
-                                    <Upload className="mr-2 h-4 w-4" />
-                                    Change Logo
-                                  </span>
-                                </Button>
-                              </label>
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="space-y-4">
-                            <div className="flex items-center gap-4">
-                              <Input
-                                type="file"
-                                accept="image/*"
-                                onChange={handleLogoUpload}
-                                className="hidden"
-                                id="logo-upload"
-                              />
-                              <label htmlFor="logo-upload">
-                                <Button type="button" variant="outline" asChild>
-                                  <span>
-                                    <Upload className="mr-2 h-4 w-4" />
-                                    Upload Logo
-                                  </span>
-                                </Button>
-                              </label>
+                            }}
+                          />
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute -top-2 -right-2 h-6 w-6"
+                            onClick={handleRemoveLogo}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <Input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleLogoUpload}
+                            className="hidden"
+                            id="logo-upload"
+                          />
+                          <label htmlFor="logo-upload">
+                            <Button type="button" variant="outline" size="sm" asChild>
+                              <span>
+                                <Upload className="mr-2 h-4 w-4" />
+                                Change Logo
+                              </span>
+                            </Button>
+                          </label>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-4">
+                          <Input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleLogoUpload}
+                            className="hidden"
+                            id="logo-upload"
+                          />
+                          <label htmlFor="logo-upload">
+                            <Button type="button" variant="outline" asChild>
+                              <span>
+                                <Upload className="mr-2 h-4 w-4" />
+                                Upload Logo
+                              </span>
+                            </Button>
+                          </label>
                         </div>
                       </div>
                     )}
@@ -495,35 +494,35 @@ export function Settings() {
                   className="sm:w-1/2"
                 />
                 <Button onClick={handleUploadImages} disabled={uploadingImages}>
-                  {uploadingImages ? 'Uploading...' : 'Upload Selected Images'}
+                  {uploadingImages ? "Uploading..." : "Upload Selected Images"}
                 </Button>
               </div>
-          {selectedPreviews.length > 0 && (
-            <div className="mt-2">
-              <p className="text-sm text-muted-foreground mb-2">Selected (not yet uploaded):</p>
-              <div className="grid gap-3 sm:grid-cols-3">
-                {selectedPreviews.map((url, idx) => (
-                  <div
-                    key={url}
-                    className="rounded-lg border p-2 space-y-2 cursor-move"
-                    draggable
-                    onDragStart={() => handlePreviewDragStart(idx)}
-                    onDragOver={(e) => handlePreviewDragOver(e, idx)}
-                    onDrop={handlePreviewDrop}
-                  >
-                    <img
-                      src={url}
-                      alt={`Selected ${idx + 1}`}
-                      className="h-20 w-full rounded-md object-cover"
-                    />
-                    <p className="text-xs text-muted-foreground truncate">
-                      {(files && files[idx]?.name) || `Image ${idx + 1}`}
-                    </p>
+              {selectedPreviews.length > 0 && (
+                <div className="mt-2">
+                  <p className="text-sm text-muted-foreground mb-2">Selected (not yet uploaded):</p>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {selectedPreviews.map((url, idx) => (
+                      <div
+                        key={url}
+                        className="rounded-lg border p-2 space-y-2 cursor-move"
+                        draggable
+                        onDragStart={() => handlePreviewDragStart(idx)}
+                        onDragOver={(e) => handlePreviewDragOver(e, idx)}
+                        onDrop={handlePreviewDrop}
+                      >
+                        <img
+                          src={url}
+                          alt={`Selected ${idx + 1}`}
+                          className="h-20 w-full rounded-md object-cover"
+                        />
+                        <p className="text-xs text-muted-foreground truncate">
+                          {(files && files[idx]?.name) || `Image ${idx + 1}`}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
+                </div>
+              )}
 
               {imagesLoading ? (
                 <p className="text-sm text-muted-foreground">Loading images...</p>
@@ -543,20 +542,20 @@ export function Settings() {
                       {image.imageUrl ? (
                         <img
                           src={image.imageUrl}
-                          alt={image.altText ?? ''}
+                          alt={image.altText ?? ""}
                           className="h-28 w-full rounded-md object-cover"
                         />
                       ) : (
                         <div className="flex h-28 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">
                           No preview
-                            </div>
+                        </div>
                       )}
                       <div className="space-y-2">
                         <div className="space-y-1">
                           <FormLabel htmlFor={`img-alt-${image.id}`}>Description</FormLabel>
-                            <Input
+                          <Input
                             id={`img-alt-${image.id}`}
-                            defaultValue={image.altText ?? ''}
+                            defaultValue={image.altText ?? ""}
                             onBlur={(e) => handleAltTextChange(image, e.target.value)}
                             placeholder="Short description for accessibility / SEO"
                           />
@@ -578,9 +577,7 @@ export function Settings() {
                             Delete
                           </Button>
                         </div>
-                        <p className="text-xs text-muted-foreground">
-                          Order: {image.displayOrder}
-                        </p>
+                        <p className="text-xs text-muted-foreground">Order: {image.displayOrder}</p>
                       </div>
                     </div>
                   ))}
@@ -620,7 +617,9 @@ export function Settings() {
           <Card>
             <CardHeader>
               <CardTitle>Operational Settings</CardTitle>
-              <CardDescription>Configure check-in, check-out, and cancellation policies</CardDescription>
+              <CardDescription>
+                Configure check-in, check-out, and cancellation policies
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="grid grid-cols-2 gap-4">
@@ -633,9 +632,7 @@ export function Settings() {
                       <FormControl>
                         <Input type="time" {...field} disabled />
                       </FormControl>
-                      <FormDescription>
-                        Default check-in time for guests
-                      </FormDescription>
+                      <FormDescription>Default check-in time for guests</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -650,9 +647,7 @@ export function Settings() {
                       <FormControl>
                         <Input type="time" {...field} disabled />
                       </FormControl>
-                      <FormDescription>
-                        Default check-out time for guests
-                      </FormDescription>
+                      <FormDescription>Default check-out time for guests</FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -672,7 +667,7 @@ export function Settings() {
                         placeholder="24"
                         {...field}
                         onChange={(e) => field.onChange(parseInt(e.target.value, 10) || 0)}
-                        value={field.value || ''}
+                        value={field.value || ""}
                         disabled
                       />
                     </FormControl>
@@ -709,10 +704,7 @@ export function Settings() {
                       </FormDescription>
                     </div>
                     <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -724,7 +716,9 @@ export function Settings() {
           <Card>
             <CardHeader>
               <CardTitle>Notification Settings</CardTitle>
-              <CardDescription>Configure how guests receive booking confirmations and updates</CardDescription>
+              <CardDescription>
+                Configure how guests receive booking confirmations and updates
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <FormField
@@ -739,10 +733,7 @@ export function Settings() {
                       </FormDescription>
                     </div>
                     <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
+                      <Switch checked={field.value} onCheckedChange={field.onChange} />
                     </FormControl>
                   </FormItem>
                 )}
@@ -753,15 +744,11 @@ export function Settings() {
           {/* Save Settings Button */}
           <div className="sticky bottom-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-t pt-4 pb-4 mt-6 z-10">
             <div className="flex justify-end gap-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleReset}
-              >
+              <Button type="button" variant="outline" onClick={handleReset}>
                 Reset to Last Saved
               </Button>
               <Button type="submit" disabled={form.formState.isSubmitting} size="lg">
-                {form.formState.isSubmitting ? 'Saving...' : 'Save Settings'}
+                {form.formState.isSubmitting ? "Saving..." : "Save Settings"}
               </Button>
             </div>
           </div>
@@ -770,4 +757,3 @@ export function Settings() {
     </div>
   );
 }
-

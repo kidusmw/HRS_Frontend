@@ -1,7 +1,7 @@
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
-import { useEffect, useState, useRef } from 'react';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+import { useEffect, useState, useRef } from "react";
 import {
   Form,
   FormControl,
@@ -10,27 +10,27 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Button } from '@/components/ui/button';
-import type { HotelListItem } from '@/types/admin';
-import { createHotel, getUsers, updateHotel } from '../api';
-import { toast } from 'sonner';
+} from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import type { HotelListItem } from "@/types/admin";
+import { createHotel, getUsers, updateHotel } from "../api";
+import { toast } from "sonner";
 
 const hotelFormSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  city: z.string().min(1, 'City is required'),
-  country: z.string().min(1, 'Country is required'),
-  phoneNumber: z.string().min(1, 'Phone number is required'),
-  email: z.string().email('Invalid email address'),
+  name: z.string().min(1, "Name is required"),
+  city: z.string().min(1, "City is required"),
+  country: z.string().min(1, "Country is required"),
+  phoneNumber: z.string().min(1, "Phone number is required"),
+  email: z.string().email("Invalid email address"),
   description: z.string().optional(),
   adminId: z.number().nullable().optional(),
 });
@@ -50,12 +50,12 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
   const form = useForm<HotelFormValues>({
     resolver: zodResolver(hotelFormSchema),
     defaultValues: {
-      name: hotel?.name || '',
-      city: hotel?.city || '',
-      country: hotel?.country || '',
-      phoneNumber: hotel?.phoneNumber || '',
-      email: hotel?.email || '',
-      description: '',
+      name: hotel?.name || "",
+      city: hotel?.city || "",
+      country: hotel?.country || "",
+      phoneNumber: hotel?.phoneNumber || "",
+      email: hotel?.email || "",
+      description: "",
       adminId: hotel?.adminId || null,
     },
   });
@@ -63,16 +63,16 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
   useEffect(() => {
     const fetchAdmins = async () => {
       try {
-        const response = await getUsers({ role: 'admin', perPage: 100 });
+        const response = await getUsers({ role: "admin", perPage: 100 });
         setAdmins(
           response.data.map((u) => ({
             id: u.id,
             name: u.name,
             email: u.email,
-          }))
+          })),
         );
       } catch (error) {
-        console.error('Failed to load admins:', error);
+        console.error("Failed to load admins:", error);
       }
     };
     fetchAdmins();
@@ -92,23 +92,23 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
       if (hotel) {
         // Reset all form fields with fresh hotel data
         form.reset({
-          name: hotel.name || '',
-          city: hotel.city || '',
-          country: hotel.country || '',
-          phoneNumber: hotel.phoneNumber || '',
-          email: hotel.email || '',
-          description: '',
+          name: hotel.name || "",
+          city: hotel.city || "",
+          country: hotel.country || "",
+          phoneNumber: hotel.phoneNumber || "",
+          email: hotel.email || "",
+          description: "",
           adminId: hotel.adminId ?? null,
         });
       } else {
         // Reset to empty values for new hotel
         form.reset({
-          name: '',
-          city: '',
-          country: '',
-          phoneNumber: '',
-          email: '',
-          description: '',
+          name: "",
+          city: "",
+          country: "",
+          phoneNumber: "",
+          email: "",
+          description: "",
           adminId: null,
         });
       }
@@ -128,7 +128,7 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
           adminId: values.adminId ?? null,
         };
         const response = await updateHotel(hotel.id, updateData);
-        toast.success('Hotel updated successfully');
+        toast.success("Hotel updated successfully");
         // Pass the updated hotel to onSuccess so it can immediately update the state
         onSuccess(response.data);
       } else {
@@ -141,14 +141,13 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
           description: values.description || null,
           adminId: values.adminId ?? null,
         });
-        toast.success('Hotel created successfully');
+        toast.success("Hotel created successfully");
         // Pass the new hotel to onSuccess
         onSuccess(response.data);
       }
     } catch (error: any) {
-      console.error('Error submitting form:', error);
-      const errorMessage =
-        error.response?.data?.message || error.message || 'Failed to save hotel';
+      console.error("Error submitting form:", error);
+      const errorMessage = error.response?.data?.message || error.message || "Failed to save hotel";
       toast.error(errorMessage);
     }
   };
@@ -181,7 +180,7 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
                   <span className="text-destructive ml-1">*</span>
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="New York" {...field} value={field.value || ''} required />
+                  <Input placeholder="New York" {...field} value={field.value || ""} required />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -198,7 +197,12 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
                   <span className="text-destructive ml-1">*</span>
                 </FormLabel>
                 <FormControl>
-                  <Input placeholder="United States" {...field} value={field.value || ''} required />
+                  <Input
+                    placeholder="United States"
+                    {...field}
+                    value={field.value || ""}
+                    required
+                  />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -247,12 +251,10 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
                   placeholder="Brief description of the hotel..."
                   className="resize-none"
                   {...field}
-                  value={field.value || ''}
+                  value={field.value || ""}
                 />
               </FormControl>
-              <FormDescription>
-                Optional description of the hotel and its amenities
-              </FormDescription>
+              <FormDescription>Optional description of the hotel and its amenities</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -265,10 +267,8 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
             <FormItem>
               <FormLabel>Assign Admin</FormLabel>
               <Select
-                onValueChange={(value) =>
-                  field.onChange(value === 'null' ? null : Number(value))
-                }
-                value={field.value?.toString() || 'null'}
+                onValueChange={(value) => field.onChange(value === "null" ? null : Number(value))}
+                value={field.value?.toString() || "null"}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -284,9 +284,7 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
                   ))}
                 </SelectContent>
               </Select>
-              <FormDescription>
-                Assign an existing admin user to manage this hotel
-              </FormDescription>
+              <FormDescription>Assign an existing admin user to manage this hotel</FormDescription>
               <FormMessage />
             </FormItem>
           )}
@@ -297,11 +295,10 @@ export function HotelForm({ hotel, onSuccess, onCancel }: HotelFormProps) {
             Cancel
           </Button>
           <Button type="submit" disabled={form.formState.isSubmitting}>
-            {form.formState.isSubmitting ? 'Saving...' : isEditing ? 'Update' : 'Create'}
+            {form.formState.isSubmitting ? "Saving..." : isEditing ? "Update" : "Create"}
           </Button>
         </div>
       </form>
     </Form>
   );
 }
-

@@ -1,120 +1,116 @@
-import { useEffect, useState } from 'react'
-import { format } from 'date-fns'
-import { Calendar, MapPin, CreditCard, CheckCircle2, Clock, XCircle } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Badge } from '@/components/ui/badge'
+import { useEffect, useState } from "react";
+import { format } from "date-fns";
+import { Calendar, MapPin, CreditCard, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import {
   createReview,
   getMyReservations,
   getMyReviews,
   type CustomerReservation,
   type MyReview,
-} from '../api/customerApi'
-import { ReservationReviewSection } from '../components/ReservationReviewSection'
+} from "../api/customerApi";
+import { ReservationReviewSection } from "../components/ReservationReviewSection";
 
 function getStatusBadge(status: string) {
-  const statusLower = status.toLowerCase()
-  
-  if (statusLower === 'confirmed' || statusLower === 'checked_in') {
+  const statusLower = status.toLowerCase();
+
+  if (statusLower === "confirmed" || statusLower === "checked_in") {
     return (
       <Badge variant="default" className="bg-green-500 hover:bg-green-600">
         <CheckCircle2 className="mr-1 h-3 w-3" />
-        {status.replace('_', ' ').toUpperCase()}
+        {status.replace("_", " ").toUpperCase()}
       </Badge>
-    )
+    );
   }
-  
-  if (statusLower === 'pending') {
+
+  if (statusLower === "pending") {
     return (
       <Badge variant="secondary">
         <Clock className="mr-1 h-3 w-3" />
         PENDING
       </Badge>
-    )
+    );
   }
-  
-  if (statusLower === 'checked_out' || statusLower === 'cancelled') {
+
+  if (statusLower === "checked_out" || statusLower === "cancelled") {
     return (
       <Badge variant="outline" className="border-gray-400 text-gray-600">
         <XCircle className="mr-1 h-3 w-3" />
-        {status.replace('_', ' ').toUpperCase()}
+        {status.replace("_", " ").toUpperCase()}
       </Badge>
-    )
+    );
   }
-  
-  return (
-    <Badge variant="outline">
-      {status.replace('_', ' ').toUpperCase()}
-    </Badge>
-  )
+
+  return <Badge variant="outline">{status.replace("_", " ").toUpperCase()}</Badge>;
 }
 
 function getPaymentStatusBadge(paymentStatus: string, amountPaid: number, totalAmount: number) {
-  if (paymentStatus === 'paid' || amountPaid >= totalAmount) {
+  if (paymentStatus === "paid" || amountPaid >= totalAmount) {
     return (
       <Badge variant="default" className="bg-green-500 hover:bg-green-600">
         <CheckCircle2 className="mr-1 h-3 w-3" />
         PAID
       </Badge>
-    )
+    );
   }
-  
-  if (paymentStatus === 'pending' && amountPaid > 0) {
+
+  if (paymentStatus === "pending" && amountPaid > 0) {
     return (
       <Badge variant="secondary">
         <Clock className="mr-1 h-3 w-3" />
         PARTIAL
       </Badge>
-    )
+    );
   }
-  
+
   return (
     <Badge variant="outline" className="border-orange-400 text-orange-600">
       <Clock className="mr-1 h-3 w-3" />
       PENDING
     </Badge>
-  )
+  );
 }
 
 export function Reservations() {
-  const [reservations, setReservations] = useState<CustomerReservation[]>([])
-  const [reviewsByHotelId, setReviewsByHotelId] = useState<Record<string, MyReview>>({})
-  const [submittingHotelId, setSubmittingHotelId] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [reservations, setReservations] = useState<CustomerReservation[]>([]);
+  const [reviewsByHotelId, setReviewsByHotelId] = useState<Record<string, MyReview>>({});
+  const [submittingHotelId, setSubmittingHotelId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true)
-    setError(null)
+    setLoading(true);
+    setError(null);
     Promise.all([getMyReservations(), getMyReviews()])
       .then(([reservationData, reviewData]) => {
-        setReservations(reservationData)
-        const map: Record<string, MyReview> = {}
+        setReservations(reservationData);
+        const map: Record<string, MyReview> = {};
         for (const r of reviewData) {
-          map[String(r.hotelId)] = r
+          map[String(r.hotelId)] = r;
         }
-        setReviewsByHotelId(map)
+        setReviewsByHotelId(map);
       })
-      .catch(() => setError('Unable to load your reservations.'))
-      .finally(() => setLoading(false))
-  }, [])
+      .catch(() => setError("Unable to load your reservations."))
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleSubmitReview = async (args: { hotelId: number; rating: number; comment: string }) => {
-    setSubmittingHotelId(String(args.hotelId))
+    setSubmittingHotelId(String(args.hotelId));
     try {
       const created = await createReview({
         hotel_id: args.hotelId,
         rating: args.rating,
         review: args.comment,
-      })
-      setReviewsByHotelId((prev) => ({ ...prev, [String(args.hotelId)]: created }))
+      });
+      setReviewsByHotelId((prev) => ({ ...prev, [String(args.hotelId)]: created }));
     } catch (e: any) {
-      alert(e?.response?.data?.message || 'Failed to submit review. Please try again.')
+      alert(e?.response?.data?.message || "Failed to submit review. Please try again.");
     } finally {
-      setSubmittingHotelId(null)
+      setSubmittingHotelId(null);
     }
-  }
+  };
 
   if (loading) {
     return (
@@ -137,7 +133,7 @@ export function Reservations() {
           ))}
         </div>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -157,7 +153,7 @@ export function Reservations() {
           </Card>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -167,8 +163,8 @@ export function Reservations() {
           <h1 className="text-2xl font-bold leading-tight sm:text-3xl">My Reservations</h1>
           <p className="text-muted-foreground">
             {reservations.length === 0
-              ? 'You have no reservations yet.'
-              : `You have ${reservations.length} reservation${reservations.length !== 1 ? 's' : ''}.`}
+              ? "You have no reservations yet."
+              : `You have ${reservations.length} reservation${reservations.length !== 1 ? "s" : ""}.`}
           </p>
         </div>
       </section>
@@ -177,7 +173,9 @@ export function Reservations() {
         {reservations.length === 0 ? (
           <Card>
             <CardContent className="p-12 text-center">
-              <p className="text-muted-foreground">No reservations found. Start exploring hotels to make a reservation!</p>
+              <p className="text-muted-foreground">
+                No reservations found. Start exploring hotels to make a reservation!
+              </p>
             </CardContent>
           </Card>
         ) : (
@@ -203,7 +201,7 @@ export function Reservations() {
                     {getPaymentStatusBadge(
                       reservation.paymentStatus,
                       reservation.amountPaid,
-                      reservation.totalAmount
+                      reservation.totalAmount,
                     )}
                   </div>
                 </div>
@@ -215,7 +213,7 @@ export function Reservations() {
                     <div>
                       <p className="text-sm font-medium">Check-in</p>
                       <p className="text-sm text-muted-foreground">
-                        {format(new Date(reservation.checkIn), 'MMM dd, yyyy')}
+                        {format(new Date(reservation.checkIn), "MMM dd, yyyy")}
                       </p>
                     </div>
                   </div>
@@ -224,7 +222,7 @@ export function Reservations() {
                     <div>
                       <p className="text-sm font-medium">Check-out</p>
                       <p className="text-sm text-muted-foreground">
-                        {format(new Date(reservation.checkOut), 'MMM dd, yyyy')}
+                        {format(new Date(reservation.checkOut), "MMM dd, yyyy")}
                       </p>
                     </div>
                   </div>
@@ -247,7 +245,7 @@ export function Reservations() {
                     <div>
                       <p className="text-sm font-medium">Booked on</p>
                       <p className="text-sm text-muted-foreground">
-                        {format(new Date(reservation.createdAt), 'MMM dd, yyyy')}
+                        {format(new Date(reservation.createdAt), "MMM dd, yyyy")}
                       </p>
                     </div>
                   </div>
@@ -257,9 +255,13 @@ export function Reservations() {
                   hotelId={reservation.hotelId}
                   reservationStatus={reservation.status}
                   existingReview={
-                    reservation.hotelId ? reviewsByHotelId[String(reservation.hotelId)] ?? null : null
+                    reservation.hotelId
+                      ? (reviewsByHotelId[String(reservation.hotelId)] ?? null)
+                      : null
                   }
-                  isSubmitting={reservation.hotelId ? submittingHotelId === String(reservation.hotelId) : false}
+                  isSubmitting={
+                    reservation.hotelId ? submittingHotelId === String(reservation.hotelId) : false
+                  }
                   onSubmit={handleSubmitReview}
                 />
               </CardContent>
@@ -268,6 +270,5 @@ export function Reservations() {
         )}
       </div>
     </div>
-  )
+  );
 }
-

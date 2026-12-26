@@ -1,8 +1,8 @@
-import { Link, useLocation } from 'react-router-dom';
-import { useEffect, useState } from 'react';
-import { useSelector } from 'react-redux';
-import type { RootState } from '@/app/store';
-import { cn } from '@/lib/utils';
+import { Link, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import type { RootState } from "@/app/store";
+import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   Users,
@@ -11,43 +11,43 @@ import {
   FileText,
   Database,
   CreditCard,
-} from 'lucide-react';
-import { getAdminLogo } from '../api/adminApi';
+} from "lucide-react";
+import { getAdminLogo } from "../api/adminApi";
 
 const navItems = [
   {
-    title: 'Dashboard',
-    href: '/admin/dashboard',
+    title: "Dashboard",
+    href: "/admin/dashboard",
     icon: LayoutDashboard,
   },
   {
-    title: 'User Management',
-    href: '/admin/users',
+    title: "User Management",
+    href: "/admin/users",
     icon: Users,
   },
   {
-    title: 'Room Management',
-    href: '/admin/rooms',
+    title: "Room Management",
+    href: "/admin/rooms",
     icon: Bed,
   },
   {
-    title: 'System Configuration',
-    href: '/admin/settings',
+    title: "System Configuration",
+    href: "/admin/settings",
     icon: Settings,
   },
   {
-    title: 'Audit/Activity Logs',
-    href: '/admin/logs',
+    title: "Audit/Activity Logs",
+    href: "/admin/logs",
     icon: FileText,
   },
   {
-    title: 'Backup',
-    href: '/admin/backups',
+    title: "Backup",
+    href: "/admin/backups",
     icon: Database,
   },
   {
-    title: 'Payments',
-    href: '/admin/payments',
+    title: "Payments",
+    href: "/admin/payments",
     icon: CreditCard,
   },
 ];
@@ -74,7 +74,7 @@ export function AppSidebar() {
     (currentUser as any)?.hotel_name ||
     (currentUser as any)?.hotelName ||
     currentUser?.name ||
-    'Hotel';
+    "Hotel";
 
   return (
     <div className="flex h-full w-64 flex-col border-r bg-background">
@@ -90,10 +90,10 @@ export function AppSidebar() {
               key={item.href}
               to={item.href}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
                 isActive
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               )}
             >
               <Icon className="h-4 w-4" />
@@ -107,9 +107,7 @@ export function AppSidebar() {
           {logoUrl ? (
             <img src={logoUrl} alt="Hotel logo" className="h-full w-full object-cover" />
           ) : (
-            <span className="text-sm font-semibold">
-              {hotelName.slice(0, 2).toUpperCase()}
-            </span>
+            <span className="text-sm font-semibold">{hotelName.slice(0, 2).toUpperCase()}</span>
           )}
         </div>
         <div className="flex flex-col">
@@ -120,4 +118,3 @@ export function AppSidebar() {
     </div>
   );
 }
-

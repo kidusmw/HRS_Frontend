@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from 'sonner';
-import { CreditCard } from 'lucide-react';
-import { getSystemSettings } from '../api';
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "sonner";
+import { CreditCard } from "lucide-react";
+import { getSystemSettings } from "../api";
 
 export function PaymentOptions() {
   const [isLoading, setIsLoading] = useState(true);
@@ -21,7 +21,7 @@ export function PaymentOptions() {
       await getSystemSettings();
     } catch (error) {
       console.error(error);
-      toast.error('Failed to load payment options');
+      toast.error("Failed to load payment options");
     } finally {
       setIsLoading(false);
     }
@@ -92,9 +92,7 @@ export function PaymentOptions() {
           {/* Stripe */}
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label className="text-base font-medium">
-                Stripe
-              </Label>
+              <Label className="text-base font-medium">Stripe</Label>
               <p className="text-sm text-muted-foreground">
                 Stripe payment integration will be available in future updates
               </p>
@@ -109,9 +107,7 @@ export function PaymentOptions() {
           {/* Telebirr */}
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <Label className="text-base font-medium">
-                Telebirr
-              </Label>
+              <Label className="text-base font-medium">Telebirr</Label>
               <p className="text-sm text-muted-foreground">
                 Telebirr payment integration will be available in future updates
               </p>
@@ -125,4 +121,3 @@ export function PaymentOptions() {
     </div>
   );
 }
-

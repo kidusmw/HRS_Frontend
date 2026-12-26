@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from "react";
 import {
   flexRender,
   getCoreRowModel,
@@ -7,57 +7,64 @@ import {
   getSortedRowModel,
   useReactTable,
   type ColumnFiltersState,
-} from '@tanstack/react-table'
-import type { ColumnDef, SortingState } from '@tanstack/react-table'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+} from "@tanstack/react-table";
+import type { ColumnDef, SortingState } from "@tanstack/react-table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import type { Role, UserListItem } from '@/types/admin'
-import { formatDistanceToNow } from 'date-fns'
-import { Search } from 'lucide-react'
-import { UserActions } from './UserActions'
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { Role, UserListItem } from "@/types/admin";
+import { formatDistanceToNow } from "date-fns";
+import { Search } from "lucide-react";
+import { UserActions } from "./UserActions";
 
-const roles: Role[] = ['client', 'admin', 'super_admin']
+const roles: Role[] = ["client", "admin", "super_admin"];
 
 function getRoleBadgeVariant(role: Role) {
   switch (role) {
-    case 'super_admin':
-      return 'default'
-    case 'admin':
-      return 'secondary'
-    case 'manager':
-      return 'outline'
+    case "super_admin":
+      return "default";
+    case "admin":
+      return "secondary";
+    case "manager":
+      return "outline";
     default:
-      return 'outline'
+      return "outline";
   }
 }
 
-type HotelOption = { id: string; name: string }
+type HotelOption = { id: string; name: string };
 
 type Props = {
-  users: UserListItem[]
-  hotels: HotelOption[]
-  globalFilter: string
-  roleFilter: string
-  statusFilter: string
-  hotelFilter: string
-  onGlobalFilterChange: (value: string) => void
-  onRoleFilterChange: (value: string) => void
-  onStatusFilterChange: (value: string) => void
-  onHotelFilterChange: (value: string) => void
-  onEdit: (user: UserListItem) => void
-  onToggleActive: (user: UserListItem) => void
-  onResetPassword: (userId: number) => void
-  onDelete: (user: UserListItem) => void
-}
+  users: UserListItem[];
+  hotels: HotelOption[];
+  globalFilter: string;
+  roleFilter: string;
+  statusFilter: string;
+  hotelFilter: string;
+  onGlobalFilterChange: (value: string) => void;
+  onRoleFilterChange: (value: string) => void;
+  onStatusFilterChange: (value: string) => void;
+  onHotelFilterChange: (value: string) => void;
+  onEdit: (user: UserListItem) => void;
+  onToggleActive: (user: UserListItem) => void;
+  onResetPassword: (userId: number) => void;
+  onDelete: (user: UserListItem) => void;
+};
 
 export function UsersTable({
   users,
@@ -75,78 +82,86 @@ export function UsersTable({
   onResetPassword,
   onDelete,
 }: Props) {
-  const [sorting, setSorting] = useState<SortingState>([])
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const columns: ColumnDef<UserListItem>[] = useMemo(
     () => [
-      { accessorKey: 'name', header: 'Name' },
-      { accessorKey: 'email', header: 'Email' },
+      { accessorKey: "name", header: "Name" },
+      { accessorKey: "email", header: "Email" },
       {
-        accessorKey: 'role',
-        header: 'Role',
+        accessorKey: "role",
+        header: "Role",
         filterFn: (row, id, value) => row.getValue(id) === value,
         cell: ({ row }) => {
-          const role = row.getValue('role') as Role
-          return <Badge variant={getRoleBadgeVariant(role)}>{role.replace('_', ' ').toUpperCase()}</Badge>
+          const role = row.getValue("role") as Role;
+          return (
+            <Badge variant={getRoleBadgeVariant(role)}>
+              {role.replace("_", " ").toUpperCase()}
+            </Badge>
+          );
         },
       },
       {
-        accessorKey: 'hotelName',
-        header: 'Hotel',
+        accessorKey: "hotelName",
+        header: "Hotel",
         enableColumnFilter: false,
         cell: ({ row }) => {
-          const hotelName = row.getValue('hotelName') as string | null
+          const hotelName = row.getValue("hotelName") as string | null;
           return (
             hotelName || (
               <Badge variant="outline" className="text-xs">
                 No assigned hotel
               </Badge>
             )
-          )
+          );
         },
       },
       {
-        id: 'hotelId',
-        accessorKey: 'hotelId',
-        header: 'Hotel ID',
+        id: "hotelId",
+        accessorKey: "hotelId",
+        header: "Hotel ID",
         enableColumnFilter: false,
         filterFn: (row, _id, value) => row.original.hotelId?.toString() === value,
         cell: ({ row }) => {
-          const hotelId = row.getValue('hotelId') as number | null | undefined
+          const hotelId = row.getValue("hotelId") as number | null | undefined;
           return hotelId ? (
             <span className="text-muted-foreground">{hotelId}</span>
           ) : (
             <Badge variant="outline" className="text-xs">
               No assigned hotel
             </Badge>
-          )
+          );
         },
       },
       {
-        accessorKey: 'isActive',
-        header: 'Status',
+        accessorKey: "isActive",
+        header: "Status",
         filterFn: (row, id, value) => row.getValue(id) === value,
         cell: ({ row }) => {
-          const isActive = row.getValue('isActive') as boolean
-          return <Badge variant={isActive ? 'default' : 'secondary'}>{isActive ? 'Active' : 'Inactive'}</Badge>
+          const isActive = row.getValue("isActive") as boolean;
+          return (
+            <Badge variant={isActive ? "default" : "secondary"}>
+              {isActive ? "Active" : "Inactive"}
+            </Badge>
+          );
         },
       },
       {
-        accessorKey: 'lastActiveAt',
-        header: 'Last Active',
+        accessorKey: "lastActiveAt",
+        header: "Last Active",
         cell: ({ row }) => {
-          const lastActive = row.getValue('lastActiveAt') as string | null
-          if (!lastActive) return <span className="text-muted-foreground">Never</span>
+          const lastActive = row.getValue("lastActiveAt") as string | null;
+          if (!lastActive) return <span className="text-muted-foreground">Never</span>;
           return (
             <span className="text-sm text-muted-foreground">
               {formatDistanceToNow(new Date(lastActive), { addSuffix: true })}
             </span>
-          )
+          );
         },
       },
       {
-        id: 'actions',
+        id: "actions",
         cell: ({ row }) => (
           <UserActions
             user={row.original}
@@ -158,16 +173,16 @@ export function UsersTable({
         ),
       },
     ],
-    [onDelete, onEdit, onResetPassword, onToggleActive]
-  )
+    [onDelete, onEdit, onResetPassword, onToggleActive],
+  );
 
   useEffect(() => {
-    const filters: ColumnFiltersState = []
-    if (roleFilter !== 'all') filters.push({ id: 'role', value: roleFilter })
-    if (statusFilter !== 'all') filters.push({ id: 'isActive', value: statusFilter === 'active' })
-    if (hotelFilter !== 'all') filters.push({ id: 'hotelId', value: hotelFilter })
-    setColumnFilters(filters)
-  }, [hotelFilter, roleFilter, statusFilter])
+    const filters: ColumnFiltersState = [];
+    if (roleFilter !== "all") filters.push({ id: "role", value: roleFilter });
+    if (statusFilter !== "all") filters.push({ id: "isActive", value: statusFilter === "active" });
+    if (hotelFilter !== "all") filters.push({ id: "hotelId", value: hotelFilter });
+    setColumnFilters(filters);
+  }, [hotelFilter, roleFilter, statusFilter]);
 
   const table = useReactTable({
     data: users,
@@ -180,13 +195,13 @@ export function UsersTable({
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: onGlobalFilterChange,
     globalFilterFn: (row, _columnId, filterValue) => {
-      const searchValue = String(filterValue).toLowerCase()
-      const name = row.original.name?.toLowerCase() || ''
-      const email = row.original.email?.toLowerCase() || ''
-      return name.includes(searchValue) || email.includes(searchValue)
+      const searchValue = String(filterValue).toLowerCase();
+      const name = row.original.name?.toLowerCase() || "";
+      const email = row.original.email?.toLowerCase() || "";
+      return name.includes(searchValue) || email.includes(searchValue);
     },
     state: { sorting, columnFilters, globalFilter },
-  })
+  });
 
   return (
     <>
@@ -209,7 +224,7 @@ export function UsersTable({
             <SelectItem value="all">All Roles</SelectItem>
             {roles.map((role) => (
               <SelectItem key={role} value={role}>
-                {role.replace('_', ' ').toUpperCase()}
+                {role.replace("_", " ").toUpperCase()}
               </SelectItem>
             ))}
           </SelectContent>
@@ -247,7 +262,9 @@ export function UsersTable({
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 ))}
               </TableRow>
@@ -258,7 +275,9 @@ export function UsersTable({
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
                   ))}
                 </TableRow>
               ))
@@ -275,15 +294,23 @@ export function UsersTable({
 
       {/* Pagination */}
       <div className="flex items-center justify-end space-x-2">
-        <Button variant="outline" size="sm" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.previousPage()}
+          disabled={!table.getCanPreviousPage()}
+        >
           Previous
         </Button>
-        <Button variant="outline" size="sm" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.nextPage()}
+          disabled={!table.getCanNextPage()}
+        >
           Next
         </Button>
       </div>
     </>
-  )
+  );
 }
-
-

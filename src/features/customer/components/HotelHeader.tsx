@@ -1,11 +1,11 @@
-import { MapPin, Star } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import type { Hotel } from '../types'
+import { MapPin, Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import type { Hotel } from "../types";
 
 type Props = {
-  hotel: Hotel
-  avgRating: number
-}
+  hotel: Hotel;
+  avgRating: number;
+};
 
 export function HotelHeader({ hotel, avgRating }: Props) {
   return (
@@ -28,6 +28,5 @@ export function HotelHeader({ hotel, avgRating }: Props) {
         </span>
       </div>
     </div>
-  )
+  );
 }
-

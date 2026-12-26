@@ -1,5 +1,5 @@
-import { Search, User } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Search, User } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,12 +7,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { useSelector, useDispatch } from 'react-redux';
-import type { RootState, AppDispatch } from '@/app/store';
-import { logoutUserThunk } from '@/features/auth/authSlice';
-import { NotificationBell } from '../components/NotificationBell';
-import { useNavigate } from 'react-router-dom';
+} from "@/components/ui/dropdown-menu";
+import { useSelector, useDispatch } from "react-redux";
+import type { RootState, AppDispatch } from "@/app/store";
+import { logoutUserThunk } from "@/features/auth/authSlice";
+import { NotificationBell } from "../components/NotificationBell";
+import { useNavigate } from "react-router-dom";
 
 export function Topbar() {
   const navigate = useNavigate();
@@ -21,7 +21,7 @@ export function Topbar() {
 
   const handleLogout = async () => {
     await dispatch(logoutUserThunk());
-    navigate('/login');
+    navigate("/login");
   };
 
   return (
@@ -54,7 +54,7 @@ export function Topbar() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate('/super-admin/profile')}>
+            <DropdownMenuItem onClick={() => navigate("/super-admin/profile")}>
               Profile
             </DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -65,4 +65,3 @@ export function Topbar() {
     </div>
   );
 }
-

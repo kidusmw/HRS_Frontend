@@ -1,18 +1,17 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
+import { AlertTriangle, Bed, Calendar, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Link } from "react-router-dom";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-  AlertTriangle,
-  Bed,
-  Calendar,
-  LayoutDashboard,
-  ShieldCheck,
-} from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Link } from 'react-router-dom';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getDashboardMetrics, getAlerts, getBookings, getOverrides } from '@/features/manager/api/managerApi';
-import { toast } from 'sonner';
+  getDashboardMetrics,
+  getAlerts,
+  getBookings,
+  getOverrides,
+} from "@/features/manager/api/managerApi";
+import { toast } from "sonner";
 
 export function Dashboard() {
   const [loading, setLoading] = useState(true);
@@ -27,7 +26,7 @@ export function Dashboard() {
         setLoading(true);
         const [metricsData, alertsData, bookingsData, overridesData] = await Promise.all([
           getDashboardMetrics(),
-          getAlerts({ status: 'open', per_page: 5 }),
+          getAlerts({ status: "open", per_page: 5 }),
           getBookings({ per_page: 4 }),
           getOverrides({ per_page: 2 }),
         ]);
@@ -36,21 +35,21 @@ export function Dashboard() {
         // Transform booking data
         const transformedBookings = (bookingsData.data || []).map((booking: any) => ({
           id: booking.id,
-          guestName: booking.user?.name || 'Guest',
-          roomNumber: booking.room?.number || 'N/A',
-          roomType: booking.room?.type || 'N/A',
+          guestName: booking.user?.name || "Guest",
+          roomNumber: booking.room?.number || "N/A",
+          roomType: booking.room?.type || "N/A",
           checkIn: booking.check_in,
           checkOut: booking.check_out,
           status: booking.status,
           amount: booking.total_amount || booking.room?.price || 0,
-          channel: booking.source || 'web',
+          channel: booking.source || "web",
           createdAt: booking.created_at,
         }));
         setBookings(transformedBookings);
         setOverrides(overridesData.data || []);
       } catch (error: any) {
-        console.error('Failed to load dashboard data:', error);
-        toast.error(error.response?.data?.message || 'Failed to load dashboard data');
+        console.error("Failed to load dashboard data:", error);
+        toast.error(error.response?.data?.message || "Failed to load dashboard data");
       } finally {
         setLoading(false);
       }
@@ -74,10 +73,10 @@ export function Dashboard() {
   const bookingSummary = {
     total: bookings.length,
     byStatus: {
-      confirmed: bookings.filter((b) => b.status === 'confirmed').length,
-      pending: bookings.filter((b) => b.status === 'pending').length,
-      checked_in: bookings.filter((b) => b.status === 'checked_in').length,
-      cancelled: bookings.filter((b) => b.status === 'cancelled').length,
+      confirmed: bookings.filter((b) => b.status === "confirmed").length,
+      pending: bookings.filter((b) => b.status === "pending").length,
+      checked_in: bookings.filter((b) => b.status === "checked_in").length,
+      cancelled: bookings.filter((b) => b.status === "cancelled").length,
     },
   };
 
@@ -126,7 +125,9 @@ export function Dashboard() {
             <Bed className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{metrics?.kpis?.occupancyPct?.toFixed(1) || 0}%</div>
+            <div className="text-2xl font-bold">
+              {metrics?.kpis?.occupancyPct?.toFixed(1) || 0}%
+            </div>
             <p className="text-xs text-muted-foreground">
               {metrics?.kpis?.roomsAvailable || 0} available rooms
             </p>
@@ -172,7 +173,7 @@ export function Dashboard() {
                     </div>
                   </div>
                   <Badge variant="secondary" className="capitalize">
-                    {b.status.replace('_', ' ')}
+                    {b.status.replace("_", " ")}
                   </Badge>
                 </div>
               ))}
@@ -203,7 +204,7 @@ export function Dashboard() {
                   </div>
                   <Badge
                     className="capitalize"
-                    variant={alert.severity === 'critical' ? 'destructive' : 'secondary'}
+                    variant={alert.severity === "critical" ? "destructive" : "secondary"}
                   >
                     {alert.severity}
                   </Badge>
@@ -238,4 +239,3 @@ export function Dashboard() {
     </div>
   );
 }
-

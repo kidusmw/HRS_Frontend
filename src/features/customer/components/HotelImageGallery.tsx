@@ -1,21 +1,21 @@
 type Props = {
-  images: string[]
-  hotelName: string
-}
+  images: string[];
+  hotelName: string;
+};
 
 export function HotelImageGallery({ images, hotelName }: Props) {
-  const mainImage = images[0]
-  const sideTopImage = images[1] ?? mainImage
-  const sideBottomImage = images[2] ?? mainImage
-  const thumbImages = images.slice(3, 8) // up to 5 thumbs
-  const extraThumbCount = Math.max(0, images.length - 3 - thumbImages.length)
+  const mainImage = images[0];
+  const sideTopImage = images[1] ?? mainImage;
+  const sideBottomImage = images[2] ?? mainImage;
+  const thumbImages = images.slice(3, 8); // up to 5 thumbs
+  const extraThumbCount = Math.max(0, images.length - 3 - thumbImages.length);
 
   if (!mainImage) {
     return (
       <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
         No photos available
       </div>
-    )
+    );
   }
 
   return (
@@ -57,8 +57,8 @@ export function HotelImageGallery({ images, hotelName }: Props) {
       {thumbImages.length > 0 && (
         <div className="grid grid-cols-3 border-t md:hidden">
           {thumbImages.map((src, idx) => {
-            const isLast = idx === thumbImages.length - 1
-            const showOverlay = isLast && extraThumbCount > 0
+            const isLast = idx === thumbImages.length - 1;
+            const showOverlay = isLast && extraThumbCount > 0;
 
             return (
               <div key={`${src}-${idx}`} className="relative border-r last:border-r-0">
@@ -74,11 +74,10 @@ export function HotelImageGallery({ images, hotelName }: Props) {
                   </div>
                 )}
               </div>
-            )
+            );
           })}
         </div>
       )}
     </div>
-  )
+  );
 }
-

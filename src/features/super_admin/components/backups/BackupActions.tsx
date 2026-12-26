@@ -1,24 +1,38 @@
-import { Database, Play } from 'lucide-react'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Dialog, DialogContent, DialogDescription as DDesc, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Database, Play } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription as DDesc,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-type HotelOption = { id: number; name: string }
+type HotelOption = { id: number; name: string };
 
 type Props = {
-  hotels: HotelOption[]
-  selectedHotelId: string
-  onSelectedHotelIdChange: (v: string) => void
-  isFullBackupDialogOpen: boolean
-  onFullBackupDialogOpenChange: (open: boolean) => void
-  isHotelBackupDialogOpen: boolean
-  onHotelBackupDialogOpenChange: (open: boolean) => void
-  isRunningBackup: boolean
-  onRunFullBackup: () => void
-  onRunHotelBackup: () => void
-}
+  hotels: HotelOption[];
+  selectedHotelId: string;
+  onSelectedHotelIdChange: (v: string) => void;
+  isFullBackupDialogOpen: boolean;
+  onFullBackupDialogOpenChange: (open: boolean) => void;
+  isHotelBackupDialogOpen: boolean;
+  onHotelBackupDialogOpenChange: (open: boolean) => void;
+  isRunningBackup: boolean;
+  onRunFullBackup: () => void;
+  onRunHotelBackup: () => void;
+};
 
 export function BackupActions({
   hotels,
@@ -40,7 +54,9 @@ export function BackupActions({
             <Database className="h-5 w-5" />
             Full System Backup
           </CardTitle>
-          <CardDescription>Create a complete backup of all hotels, users, reservations, and settings</CardDescription>
+          <CardDescription>
+            Create a complete backup of all hotels, users, reservations, and settings
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Dialog open={isFullBackupDialogOpen} onOpenChange={onFullBackupDialogOpenChange}>
@@ -54,19 +70,21 @@ export function BackupActions({
               <DialogHeader>
                 <DialogTitle>Confirm Full System Backup</DialogTitle>
                 <DDesc>
-                  This will create a complete backup of the entire system including all hotels, users, reservations, and
-                  settings. This process may take several minutes.
+                  This will create a complete backup of the entire system including all hotels,
+                  users, reservations, and settings. This process may take several minutes.
                 </DDesc>
               </DialogHeader>
               <Alert>
-                <AlertDescription>Full backups use Spatie Laravel Backup and include both database and files.</AlertDescription>
+                <AlertDescription>
+                  Full backups use Spatie Laravel Backup and include both database and files.
+                </AlertDescription>
               </Alert>
               <DialogFooter>
                 <Button variant="outline" onClick={() => onFullBackupDialogOpenChange(false)}>
                   Cancel
                 </Button>
                 <Button onClick={onRunFullBackup} disabled={isRunningBackup}>
-                  {isRunningBackup ? 'Starting...' : 'Start Backup'}
+                  {isRunningBackup ? "Starting..." : "Start Backup"}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -107,20 +125,23 @@ export function BackupActions({
               <DialogHeader>
                 <DialogTitle>Confirm Hotel Backup</DialogTitle>
                 <DDesc>
-                  This will create a JSON export for{' '}
-                  {hotels.find((h) => h.id.toString() === selectedHotelId)?.name || 'the selected hotel'}. The export
-                  includes hotel data, rooms, staff, and reservations.
+                  This will create a JSON export for{" "}
+                  {hotels.find((h) => h.id.toString() === selectedHotelId)?.name ||
+                    "the selected hotel"}
+                  . The export includes hotel data, rooms, staff, and reservations.
                 </DDesc>
               </DialogHeader>
               <Alert>
-                <AlertDescription>Hotel backups are exported as JSON files (no SQL restore in Phase 1).</AlertDescription>
+                <AlertDescription>
+                  Hotel backups are exported as JSON files (no SQL restore in Phase 1).
+                </AlertDescription>
               </Alert>
               <DialogFooter>
                 <Button variant="outline" onClick={() => onHotelBackupDialogOpenChange(false)}>
                   Cancel
                 </Button>
                 <Button onClick={onRunHotelBackup} disabled={!selectedHotelId || isRunningBackup}>
-                  {isRunningBackup ? 'Starting...' : 'Start Backup'}
+                  {isRunningBackup ? "Starting..." : "Start Backup"}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -128,7 +149,5 @@ export function BackupActions({
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
-
-

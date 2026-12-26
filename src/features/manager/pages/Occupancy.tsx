@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { AlertTriangle, Bell, Gauge } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getOccupancy, getAlerts } from '@/features/manager/api/managerApi';
-import { toast } from 'sonner';
+import { useEffect, useState } from "react";
+import { AlertTriangle, Bell, Gauge } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getOccupancy, getAlerts } from "@/features/manager/api/managerApi";
+import { toast } from "sonner";
 
 export function Occupancy() {
   const [alertPage, setAlertPage] = useState(1);
@@ -22,8 +22,8 @@ export function Occupancy() {
         const response = await getOccupancy();
         setOccupancy(response.data || []);
       } catch (error: any) {
-        console.error('Failed to load occupancy:', error);
-        toast.error(error.response?.data?.message || 'Failed to load occupancy');
+        console.error("Failed to load occupancy:", error);
+        toast.error(error.response?.data?.message || "Failed to load occupancy");
       } finally {
         setLoadingOccupancy(false);
       }
@@ -39,8 +39,8 @@ export function Occupancy() {
         setAlerts(response.data || []);
         setAlertsMeta(response.meta);
       } catch (error: any) {
-        console.error('Failed to load alerts:', error);
-        toast.error(error.response?.data?.message || 'Failed to load alerts');
+        console.error("Failed to load alerts:", error);
+        toast.error(error.response?.data?.message || "Failed to load alerts");
       } finally {
         setLoadingAlerts(false);
       }
@@ -56,34 +56,30 @@ export function Occupancy() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3">
-        {loadingOccupancy ? (
-          Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-32" />
-          ))
-        ) : (
-          occupancy.map((item) => (
-            <Card key={item.label}>
-              <CardHeader className="pb-2">
-                <CardTitle className="flex items-center gap-2 text-sm">
-                  <Gauge className="h-4 w-4 text-muted-foreground" />
-                  {item.label}
-                </CardTitle>
-                <CardDescription>
-                  {item.roomsOccupied} occupied / {item.roomsAvailable} available
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="text-2xl font-bold">{item.occupancyRate}%</div>
-                <div className="h-2 w-full rounded-full bg-muted">
-                  <div
-                    className="h-2 rounded-full bg-primary"
-                    style={{ width: `${item.occupancyRate}%` }}
-                  />
-                </div>
-              </CardContent>
-            </Card>
-          ))
-        )}
+        {loadingOccupancy
+          ? Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32" />)
+          : occupancy.map((item) => (
+              <Card key={item.label}>
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-2 text-sm">
+                    <Gauge className="h-4 w-4 text-muted-foreground" />
+                    {item.label}
+                  </CardTitle>
+                  <CardDescription>
+                    {item.roomsOccupied} occupied / {item.roomsAvailable} available
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="text-2xl font-bold">{item.occupancyRate}%</div>
+                  <div className="h-2 w-full rounded-full bg-muted">
+                    <div
+                      className="h-2 rounded-full bg-primary"
+                      style={{ width: `${item.occupancyRate}%` }}
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
       </div>
 
       <Card>
@@ -112,11 +108,11 @@ export function Occupancy() {
                     <div className="flex items-center gap-2">
                       <AlertTriangle
                         className={`h-4 w-4 ${
-                          alert.severity === 'critical'
-                            ? 'text-red-500'
-                            : alert.severity === 'warning'
-                              ? 'text-amber-500'
-                              : 'text-blue-500'
+                          alert.severity === "critical"
+                            ? "text-red-500"
+                            : alert.severity === "warning"
+                              ? "text-amber-500"
+                              : "text-blue-500"
                         }`}
                       />
                       <span className="font-semibold">{alert.message}</span>
@@ -127,7 +123,7 @@ export function Occupancy() {
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <Badge
-                      variant={alert.severity === 'critical' ? 'destructive' : 'secondary'}
+                      variant={alert.severity === "critical" ? "destructive" : "secondary"}
                       className="capitalize"
                     >
                       {alert.severity}

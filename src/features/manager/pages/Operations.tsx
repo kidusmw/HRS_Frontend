@@ -1,22 +1,32 @@
-import { useEffect, useState } from 'react';
-import { Activity, ShieldCheck, UserCheck, Search } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
-import { getActivities, createOverride, type ReceptionistActivity } from '@/features/manager/api/managerApi';
-import { toast } from 'sonner';
+import { useEffect, useState } from "react";
+import { Activity, ShieldCheck, UserCheck, Search } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  getActivities,
+  createOverride,
+  type ReceptionistActivity,
+} from "@/features/manager/api/managerApi";
+import { toast } from "sonner";
 
 export function Operations() {
-  const [overrideBookingId, setOverrideBookingId] = useState('');
-  const [overrideStatus, setOverrideStatus] = useState('confirmed');
-  const [overrideNote, setOverrideNote] = useState('');
+  const [overrideBookingId, setOverrideBookingId] = useState("");
+  const [overrideStatus, setOverrideStatus] = useState("confirmed");
+  const [overrideNote, setOverrideNote] = useState("");
   const [activityPage, setActivityPage] = useState(1);
-  const [activitySearch, setActivitySearch] = useState('');
+  const [activitySearch, setActivitySearch] = useState("");
   const [loading, setLoading] = useState(false);
   const [activityLoading, setActivityLoading] = useState(true);
   const [activities, setActivities] = useState<ReceptionistActivity[]>([]);
@@ -42,8 +52,8 @@ export function Operations() {
         setActivities(response.data || []);
         setActivityMeta(response.meta);
       } catch (error: any) {
-        console.error('Failed to load activities:', error);
-        toast.error(error.response?.data?.message || 'Failed to load activities');
+        console.error("Failed to load activities:", error);
+        toast.error(error.response?.data?.message || "Failed to load activities");
       } finally {
         setActivityLoading(false);
       }
@@ -58,7 +68,7 @@ export function Operations() {
   const submitOverride = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!overrideBookingId) {
-      toast.error('Enter a booking ID to override.');
+      toast.error("Enter a booking ID to override.");
       return;
     }
     try {
@@ -69,16 +79,16 @@ export function Operations() {
         note: overrideNote || undefined,
       });
       toast.success(`Override created for booking #${overrideBookingId}`);
-      setOverrideBookingId('');
-      setOverrideStatus('confirmed');
-      setOverrideNote('');
+      setOverrideBookingId("");
+      setOverrideStatus("confirmed");
+      setOverrideNote("");
       // Reload activities
       const response = await getActivities({ page: 1, per_page: 6 });
       setActivities(response.data || []);
       setActivityMeta(response.meta);
     } catch (error: any) {
-      console.error('Failed to create override:', error);
-      toast.error(error.response?.data?.message || 'Failed to create override');
+      console.error("Failed to create override:", error);
+      toast.error(error.response?.data?.message || "Failed to create override");
     } finally {
       setLoading(false);
     }
@@ -130,7 +140,9 @@ export function Operations() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => setActivityPage((p) => Math.min(activityMeta.last_page, p + 1))}
+                      onClick={() =>
+                        setActivityPage((p) => Math.min(activityMeta.last_page, p + 1))
+                      }
                       disabled={activityPage === activityMeta.last_page}
                     >
                       Next
@@ -160,9 +172,7 @@ export function Operations() {
                         <span className="font-semibold">{activity.description}</span>
                       </div>
                       {activity.receptionist && (
-                        <div className="text-muted-foreground">
-                          By {activity.receptionist.name}
-                        </div>
+                        <div className="text-muted-foreground">By {activity.receptionist.name}</div>
                       )}
                       {activity.reservation_id && (
                         <div className="text-muted-foreground">
@@ -173,17 +183,21 @@ export function Operations() {
                         {new Date(activity.timestamp).toLocaleString()}
                       </div>
                     </div>
-                    <Badge 
+                    <Badge
                       variant={
-                        activity.type === 'check_in' ? 'default' :
-                        activity.type === 'check_out' ? 'secondary' :
-                        activity.type === 'cancellation' ? 'destructive' :
-                        activity.type === 'confirmation' ? 'default' :
-                        'outline'
+                        activity.type === "check_in"
+                          ? "default"
+                          : activity.type === "check_out"
+                            ? "secondary"
+                            : activity.type === "cancellation"
+                              ? "destructive"
+                              : activity.type === "confirmation"
+                                ? "default"
+                                : "outline"
                       }
                       className="capitalize ml-2"
                     >
-                      {activity.type.replace('_', ' ')}
+                      {activity.type.replace("_", " ")}
                     </Badge>
                   </div>
                 ))}
@@ -243,7 +257,7 @@ export function Operations() {
                 />
               </div>
               <Button type="submit" disabled={loading}>
-                {loading ? 'Creating...' : 'Create override'}
+                {loading ? "Creating..." : "Create override"}
               </Button>
             </form>
           </CardContent>

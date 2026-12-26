@@ -1,4 +1,4 @@
-export type Role = 'client' | 'receptionist' | 'manager' | 'admin' | 'superadmin' | 'super_admin';
+export type Role = "client" | "receptionist" | "manager" | "admin" | "superadmin" | "super_admin";
 
 export interface User {
   id: number;
@@ -46,9 +46,9 @@ export interface AuthResponse {
 }
 
 export type GoogleOAuthCallbackResponse = {
-  message?: string
-  user?: User
-  access_token?: string
-  token_type?: string
-  error?: string
-}
+  message?: string;
+  user?: User;
+  access_token?: string;
+  token_type?: string;
+  error?: string;
+};

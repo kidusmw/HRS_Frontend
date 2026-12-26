@@ -1,4 +1,4 @@
-import api from '@/lib/axios';
+import api from "@/lib/axios";
 import type {
   UserListItem,
   RoomListItem,
@@ -10,11 +10,11 @@ import type {
   HotelImage,
   RoomImage,
   NotificationItem,
-} from '@/types/admin';
-import type { GetRoomsQueryDto } from './dtos/roomsDto'
-import { toGetRoomsParams } from './dtos/roomsDto'
+} from "@/types/admin";
+import type { GetRoomsQueryDto } from "./dtos/roomsDto";
+import { toGetRoomsParams } from "./dtos/roomsDto";
 
-const BASE_URL = '/admin';
+const BASE_URL = "/admin";
 
 /*
  * Settings
@@ -34,8 +34,7 @@ export interface AdminSettings {
 // Update Admin Settings Dto
 // This is the data that is sent to the backend when updating the admin settings
 // It is a partial of the AdminSettings interface meaning that only the fields that are provided will be updated.
-export interface UpdateAdminSettingsDto extends Partial<AdminSettings> {
-}
+export interface UpdateAdminSettingsDto extends Partial<AdminSettings> {}
 
 export const getAdminSettings = async (): Promise<{ data: AdminSettings }> => {
   const response = await api.get(`${BASE_URL}/settings`);
@@ -43,7 +42,7 @@ export const getAdminSettings = async (): Promise<{ data: AdminSettings }> => {
 };
 
 export const updateAdminSettings = async (
-  data: UpdateAdminSettingsDto
+  data: UpdateAdminSettingsDto,
 ): Promise<{ data: AdminSettings }> => {
   const response = await api.put(`${BASE_URL}/settings`, data);
   return response.data;
@@ -65,17 +64,17 @@ export const getAdminLogo = async (): Promise<{ data: AdminLogo }> => {
 
 export const uploadAdminLogo = async (logoFile: File): Promise<{ data: AdminLogo }> => {
   const formData = new FormData();
-  formData.append('logo', logoFile);
+  formData.append("logo", logoFile);
 
   const response = await api.post(`${BASE_URL}/hotel-logo`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: { "Content-Type": "multipart/form-data" },
   });
   return response.data;
 };
 
 /*
-* Dashboard
-*/ 
+ * Dashboard
+ */
 export interface AdminDashboardMetrics {
   kpis: {
     occupancyPct: number;
@@ -97,8 +96,8 @@ export const getDashboardMetrics = async (): Promise<AdminDashboardMetrics> => {
 };
 
 /*
-* Users
-*/ 
+ * Users
+ */
 
 export interface GetUsersParams {
   search?: string;
@@ -108,7 +107,9 @@ export interface GetUsersParams {
   perPage?: number;
 }
 
-export const getUsers = async (params?: GetUsersParams): Promise<{
+export const getUsers = async (
+  params?: GetUsersParams,
+): Promise<{
   data: UserListItem[];
   links: unknown;
   meta: unknown;
@@ -125,7 +126,7 @@ export const getUser = async (id: number): Promise<{ data: UserListItem }> => {
 export interface CreateUserDto {
   name: string;
   email: string;
-  role: 'receptionist' | 'manager';
+  role: "receptionist" | "manager";
   password?: string;
   phoneNumber?: string;
   active?: boolean;
@@ -135,7 +136,7 @@ export interface CreateUserDto {
 export interface UpdateUserDto {
   name?: string;
   email?: string;
-  role?: 'receptionist' | 'manager';
+  role?: "receptionist" | "manager";
   password?: string;
   phoneNumber?: string;
   active?: boolean;
@@ -155,30 +156,30 @@ export const createUser = async (data: CreateUserDto): Promise<{ data: UserListI
   if (data.supervisorId !== undefined) {
     payload.supervisor_id = data.supervisorId;
   }
-  
+
   if (data.password) {
     payload.password = data.password;
   }
-  
+
   const response = await api.post(`${BASE_URL}/users`, payload);
   return response.data;
 };
 
 export const updateUser = async (
   id: number,
-  data: UpdateUserDto
+  data: UpdateUserDto,
 ): Promise<{ data: UserListItem }> => {
   // Convert camelCase to snake_case for backend
   const payload: any = {};
-  
+
   if (data.name !== undefined) payload.name = data.name;
   if (data.email !== undefined) payload.email = data.email;
   if (data.role !== undefined) payload.role = data.role;
-  if (data.password !== undefined && data.password !== '') payload.password = data.password;
+  if (data.password !== undefined && data.password !== "") payload.password = data.password;
   if (data.phoneNumber !== undefined) payload.phoneNumber = data.phoneNumber;
   if (data.active !== undefined) payload.active = data.active;
   if (data.supervisorId !== undefined) payload.supervisor_id = data.supervisorId;
-  
+
   const response = await api.put(`${BASE_URL}/users/${id}`, payload);
   return response.data;
 };
@@ -188,8 +189,8 @@ export const deleteUser = async (id: number): Promise<void> => {
 };
 
 /*
-* Rooms
-*/ 
+ * Rooms
+ */
 
 export interface GetRoomsParams {
   search?: string;
@@ -198,7 +199,9 @@ export interface GetRoomsParams {
   page?: number;
   perPage?: number;
 }
-export const getRooms = async (dto?: GetRoomsQueryDto): Promise<{
+export const getRooms = async (
+  dto?: GetRoomsQueryDto,
+): Promise<{
   data: RoomListItem[];
   links: unknown;
   meta: unknown;
@@ -213,7 +216,9 @@ export const getRoom = async (id: number): Promise<{ data: RoomListItem }> => {
   return response.data;
 };
 
-export const createRoom = async (data: CreateRoomDto): Promise<{ message: string; data: RoomListItem[]; count: number }> => {
+export const createRoom = async (
+  data: CreateRoomDto,
+): Promise<{ message: string; data: RoomListItem[]; count: number }> => {
   // Convert camelCase to snake_case for backend
   // Note: isAvailable is not sent - it defaults to true on backend and is managed by receptionists/managers
   // capacity here means "number of rooms to create"
@@ -222,28 +227,28 @@ export const createRoom = async (data: CreateRoomDto): Promise<{ message: string
     price: data.price,
     capacity: data.capacity, // Number of rooms to create
   };
-  
+
   if (data.description !== undefined) {
     payload.description = data.description || null;
   }
-  
+
   const response = await api.post(`${BASE_URL}/rooms`, payload);
   return response.data;
 };
 
 export const updateRoom = async (
   id: number,
-  data: UpdateRoomDto
+  data: UpdateRoomDto,
 ): Promise<{ data: RoomListItem }> => {
   // Convert camelCase to snake_case for backend
   const payload: any = {};
-  
+
   if (data.type !== undefined) payload.type = data.type;
   if (data.price !== undefined) payload.price = data.price;
   if (data.isAvailable !== undefined) payload.isAvailable = data.isAvailable;
   if (data.capacity !== undefined) payload.capacity = data.capacity;
   if (data.description !== undefined) payload.description = data.description || null;
-  
+
   const response = await api.put(`${BASE_URL}/rooms/${id}`, payload);
   return response.data;
 };
@@ -253,8 +258,8 @@ export const deleteRoom = async (id: number): Promise<void> => {
 };
 
 /*
-* Payments
-*/ 
+ * Payments
+ */
 
 export interface GetPaymentsParams {
   search?: string;
@@ -263,7 +268,9 @@ export interface GetPaymentsParams {
   per_page?: number;
 }
 
-export const getPayments = async (params?: GetPaymentsParams): Promise<{
+export const getPayments = async (
+  params?: GetPaymentsParams,
+): Promise<{
   data: PaymentListItem[];
   links: unknown;
   meta: {
@@ -285,10 +292,10 @@ export const getPayment = async (id: number): Promise<{ data: PaymentListItem }>
 };
 
 /*
-* Logs
-*/ 
+ * Logs
+ */
 
-// Get Logs Params 
+// Get Logs Params
 export interface GetLogsParams {
   userId?: number;
   action?: string;
@@ -298,9 +305,11 @@ export interface GetLogsParams {
   per_page?: number;
 }
 
-// Get Logs 
+// Get Logs
 // Fetches logs from the database through pahinated api
-export const getLogs = async (params?: GetLogsParams): Promise<{
+export const getLogs = async (
+  params?: GetLogsParams,
+): Promise<{
   data: AuditLogItem[]; // Array of audit log items
   links: unknown; // Links to the next and previous pages
   meta: {
@@ -317,7 +326,7 @@ export const getLogs = async (params?: GetLogsParams): Promise<{
   return response.data;
 };
 
-// Get Log 
+// Get Log
 // Fetches a single log from the database by id
 export const getLog = async (id: number): Promise<{ data: AuditLogItem }> => {
   // Fetch a single log from the database by id
@@ -327,16 +336,18 @@ export const getLog = async (id: number): Promise<{ data: AuditLogItem }> => {
 
 /*
  * Backups
- */ 
+ */
 
 export interface GetBackupsParams {
   page?: number;
   per_page?: number;
 }
 
-// Get Backups 
+// Get Backups
 // Fetches backups from the database through paginated api
-export const getBackups = async (params?: GetBackupsParams): Promise<{
+export const getBackups = async (
+  params?: GetBackupsParams,
+): Promise<{
   data: BackupItem[];
   links: unknown;
   meta: {
@@ -352,19 +363,19 @@ export const getBackups = async (params?: GetBackupsParams): Promise<{
   return response.data;
 };
 
-// Create Backup 
+// Create Backup
 // Creates a new backup for the hotel
 export const createBackup = async (): Promise<{ data: BackupItem }> => {
   const response = await api.post(`${BASE_URL}/backups`);
   return response.data;
 };
 
-// Download Backup 
+// Download Backup
 // Downloads a backup file from the database by id. Download file is a blob.
 // Blob is a binary large object. This is a file that is stored in the database.
 export const downloadBackup = async (id: number): Promise<Blob> => {
   const response = await api.get(`${BASE_URL}/backups/${id}/download`, {
-    responseType: 'blob',
+    responseType: "blob",
   });
   return response.data;
 };
@@ -380,7 +391,7 @@ export interface GetHotelImagesParams {
 }
 
 export const getHotelImages = async (
-  params?: GetHotelImagesParams
+  params?: GetHotelImagesParams,
 ): Promise<{
   data: HotelImage[];
   links: unknown;
@@ -405,28 +416,28 @@ export interface CreateHotelImagesDto {
 }
 
 export const createHotelImages = async (
-  payload: CreateHotelImagesDto
+  payload: CreateHotelImagesDto,
 ): Promise<{
   data: HotelImage[];
 }> => {
   const formData = new FormData();
 
   payload.images.forEach((file) => {
-    formData.append('images[]', file);
+    formData.append("images[]", file);
   });
 
   if (payload.altText) {
     payload.altText.forEach((text) => {
-      formData.append('alt_text[]', text ?? '');
+      formData.append("alt_text[]", text ?? "");
     });
   }
 
   if (payload.displayOrder) {
     payload.displayOrder.forEach((order) => {
       if (order != null) {
-        formData.append('display_order[]', String(order));
+        formData.append("display_order[]", String(order));
       } else {
-        formData.append('display_order[]', '');
+        formData.append("display_order[]", "");
       }
     });
   }
@@ -434,15 +445,15 @@ export const createHotelImages = async (
   if (payload.isActive) {
     payload.isActive.forEach((active) => {
       if (active != null) {
-        formData.append('is_active[]', active ? '1' : '0');
+        formData.append("is_active[]", active ? "1" : "0");
       } else {
-        formData.append('is_active[]', '');
+        formData.append("is_active[]", "");
       }
     });
   }
 
   const response = await api.post(`${BASE_URL}/hotel-images`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: { "Content-Type": "multipart/form-data" },
   });
 
   return response.data;
@@ -456,7 +467,7 @@ export interface UpdateHotelImageDto {
 
 export const updateHotelImage = async (
   id: number,
-  data: UpdateHotelImageDto
+  data: UpdateHotelImageDto,
 ): Promise<{ data: HotelImage }> => {
   const payload: any = {};
 
@@ -484,7 +495,7 @@ export interface GetRoomImagesParams {
 }
 
 export const getRoomImages = async (
-  params: GetRoomImagesParams
+  params: GetRoomImagesParams,
 ): Promise<{
   data: RoomImage[];
   links: unknown;
@@ -510,29 +521,29 @@ export interface CreateRoomImagesDto {
 }
 
 export const createRoomImages = async (
-  payload: CreateRoomImagesDto
+  payload: CreateRoomImagesDto,
 ): Promise<{
   data: RoomImage[];
 }> => {
   const formData = new FormData();
-  formData.append('room_id', String(payload.roomId));
+  formData.append("room_id", String(payload.roomId));
 
   payload.images.forEach((file) => {
-    formData.append('images[]', file);
+    formData.append("images[]", file);
   });
 
   if (payload.altText) {
     payload.altText.forEach((text) => {
-      formData.append('alt_text[]', text ?? '');
+      formData.append("alt_text[]", text ?? "");
     });
   }
 
   if (payload.displayOrder) {
     payload.displayOrder.forEach((order) => {
       if (order != null) {
-        formData.append('display_order[]', String(order));
+        formData.append("display_order[]", String(order));
       } else {
-        formData.append('display_order[]', '');
+        formData.append("display_order[]", "");
       }
     });
   }
@@ -540,15 +551,15 @@ export const createRoomImages = async (
   if (payload.isActive) {
     payload.isActive.forEach((active) => {
       if (active != null) {
-        formData.append('is_active[]', active ? '1' : '0');
+        formData.append("is_active[]", active ? "1" : "0");
       } else {
-        formData.append('is_active[]', '');
+        formData.append("is_active[]", "");
       }
     });
   }
 
   const response = await api.post(`${BASE_URL}/room-images`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    headers: { "Content-Type": "multipart/form-data" },
   });
 
   return response.data;
@@ -562,7 +573,7 @@ export interface UpdateRoomImageDto {
 
 export const updateRoomImage = async (
   id: number,
-  data: UpdateRoomImageDto
+  data: UpdateRoomImageDto,
 ): Promise<{ data: RoomImage }> => {
   const payload: any = {};
 
@@ -581,7 +592,9 @@ export const deleteRoomImage = async (id: number): Promise<void> => {
 /*
  * Notifications (admin)
  */
-export const getAdminNotifications = async (params?: { limit?: number }): Promise<{ data: NotificationItem[] }> => {
+export const getAdminNotifications = async (params?: {
+  limit?: number;
+}): Promise<{ data: NotificationItem[] }> => {
   const response = await api.get(`${BASE_URL}/notifications`, { params });
   return response.data;
 };
@@ -590,5 +603,3 @@ export const markAdminNotificationRead = async (id: number): Promise<{ message: 
   const response = await api.patch(`${BASE_URL}/notifications/${id}/read`);
   return response.data;
 };
-
-

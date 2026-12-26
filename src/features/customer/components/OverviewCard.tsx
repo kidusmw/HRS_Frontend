@@ -1,10 +1,10 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Separator } from '@/components/ui/separator'
-import type { Hotel } from '../types'
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import type { Hotel } from "../types";
 
 type Props = {
-  hotel: Hotel
-}
+  hotel: Hotel;
+};
 
 export function OverviewCard({ hotel }: Props) {
   return (
@@ -23,6 +23,5 @@ export function OverviewCard({ hotel }: Props) {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
-

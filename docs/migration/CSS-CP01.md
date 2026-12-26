@@ -16,13 +16,13 @@ Static extraction check: expanding the three local imports in source order repro
 
 The execution environment could not resolve github.com when attempting a local Git read, so a clean checkout and npm execution were not possible there. The existing repository has Vitest with jsdom and at least one receptionist hook test. No browser test suite or CI workflow was present in the inspected baseline tree.
 
-| Check | Status |
-| --- | --- |
-| Source reconstruction | Passed (whitespace-normalized equality) |
-| npm ci, lint, build, non-watch tests | Not yet verified |
-| Raw and gzip asset sizes | Not yet measured |
-| Browser light/dark, responsive and keyboard parity | Not yet verified |
-| Accessibility and performance | Not yet verified |
+| Check                                              | Status                                  |
+| -------------------------------------------------- | --------------------------------------- |
+| Source reconstruction                              | Passed (whitespace-normalized equality) |
+| npm ci, lint, build, non-watch tests               | Not yet verified                        |
+| Raw and gzip asset sizes                           | Not yet measured                        |
+| Browser light/dark, responsive and keyboard parity | Not yet verified                        |
+| Accessibility and performance                      | Not yet verified                        |
 
 ## Validation before approval
 
