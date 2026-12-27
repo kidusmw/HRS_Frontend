@@ -1,3 +1,4 @@
+import "vite-plus/test/browser";
 import { expect, test } from "vite-plus/test";
 import { render } from "vitest-browser-svelte";
 import FoundationView from "@stayfinder/views/foundation";

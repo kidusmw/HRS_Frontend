@@ -5,6 +5,7 @@ on:
     paths:
       - 'apps/web/**'
       - 'packages/**'
+      - 'patches/**'
       - 'package.json'
       - 'bun.lock'
       - 'bunfig.toml'
@@ -50,6 +51,7 @@ jobs:
           const excluded = new Set(['@testing-library/dom','lightningcss','@swc/helpers','@vitest/browser']);
           const allowed = names.filter(n => !excluded.has(n) && !n.startsWith('lightningcss-')).sort();
           root.devDependencies = {...root.devDependencies, '@testing-library/dom':'10.4.1', lightningcss:'1.30.1'};
+          root.patchedDependencies = {...root.patchedDependencies, 'bits-ui@2.24.3':'patches/bits-ui@2.24.3.patch'};
           fs.writeFileSync('package.json',JSON.stringify(root,null,2)+'\n');
           fs.writeFileSync('bunfig.toml','[install]\nlinker = "isolated"\npeer = false\nhoistPattern = '+JSON.stringify(allowed)+'\n');
           NODE
@@ -61,6 +63,7 @@ jobs:
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           bun install --lockfile-only --omit=peer
           cp package.json bun.lock bunfig.toml ../evidence/
+          cp -r patches ../evidence/
           bun install --frozen-lockfile --omit=peer
           for name in '@testing-library/dom' lightningcss '@swc/helpers' '@vitest/browser'; do
             test ! -e "node_modules/.bun/node_modules/$name"
@@ -183,6 +186,25 @@ jobs:
         id: new_node
         with:
           node-version: '24.22.3'
+      - name: Inspect Vitest and provider instance resolution
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
+          node --input-type=module <<'NODE' | tee "$RUNNER_TEMP/stayfinder-combined/evidence/vitest-resolution.txt"
+          import { createRequire } from 'node:module';
+          const req = createRequire(import.meta.url);
+          for (const owner of ['vite-plus','@vitest/browser-playwright','@vitest/browser','vitest-browser-svelte']) {
+            const issuer = req.resolve(owner + '/package.json');
+            const r = createRequire(issuer);
+            console.log(owner, issuer);
+            for (const peer of ['vitest','vite','@vitest/browser','@vitest/browser-playwright','@types/node']) {
+              try { console.log(peer, r.resolve(peer + '/package.json')); }
+              catch (error) { console.log(peer, error.code); }
+            }
+          }
+          NODE
       - name: Independent type checks and real SvelteKit build
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         id: new_build
@@ -219,38 +241,6 @@ jobs:
             }
           }
           NODE
-      - name: Qualify narrow Bits UI declaration repair (diagnostic only)
-        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          # The published component declaration imports a same-named symbol
-          # that it redeclares locally. Do not modify library runtime code.
-          bun patch bits-ui@2.24.3
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import path from 'node:path';
-          const root = fs.realpathSync('packages/views/node_modules/bits-ui');
-          const target = path.join(root,'dist/bits/utilities/focus-scope/focus-scope.svelte.d.ts');
-          const original = fs.readFileSync(target,'utf8');
-          const line = 'import { FocusScope } from "./focus-scope.svelte.js";';
-          if (original.split(line).length !== 2 || !original.includes('declare const FocusScope: import("svelte").Component<FocusScopeImplProps')) throw new Error('Unexpected published declaration');
-          fs.writeFileSync(target,original.replace(line+'\n',''));
-          NODE
-          bun patch --commit packages/views/node_modules/bits-ui --omit=peer
-          cp package.json bun.lock bunfig.toml ../evidence/
-          cp -r patches ../evidence/
-          rm -rf node_modules apps/legacy/node_modules apps/web/node_modules packages/contracts/node_modules packages/views/node_modules
-          bun install --frozen-lockfile --omit=peer
-          cmp bun.lock ../evidence/bun.lock
-          failed=0
-          (cd packages/contracts && bun run check) || failed=1
-          (cd packages/views && bun run check) || failed=1
-          (cd apps/web && bun run check) || failed=1
-          (cd apps/web && bun run build) || failed=1
-          test -s apps/web/build/200.html || failed=1
-          exit "$failed"
       - name: Deliberate contract type failure probe
         if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
         shell: bash
@@ -267,11 +257,12 @@ jobs:
           rm src/qualification-probe.ts
           bun run check
       - name: Browser Mode and production-like CSR serving
-        if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
+          test -s build/200.html
           bun run playwright install --with-deps chromium
           bun run test:browser
           bun run dev -- --host 127.0.0.1 --port 4174 --strictPort > /tmp/stayfinder-dev.log 2>&1 &
