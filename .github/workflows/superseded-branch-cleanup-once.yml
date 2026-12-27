@@ -1,0 +1,57 @@
+name: One-time superseded branch cleanup
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/superseded-branch-cleanup-once.yml'
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    if: github.event.pull_request.number == 66 && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/bun-workspace-foundation'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 1
+      - name: Remove only owner-authorized obsolete refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          leases=()
+          deletes=()
+          while read -r pr branch expected; do
+            ref="refs/heads/$branch"
+            case "$branch" in
+              migration/css-*|fix/cp02-t18-walk-in-contact-display) ;;
+              *) echo "Unexpected target: $branch"; exit 1 ;;
+            esac
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" | jq -e --arg branch "$branch" --arg expected "$expected" '.state == "closed" and .merged == false and .head.ref == $branch and .head.sha == $expected and (.body | contains("Consolidation disposition"))' >/dev/null
+            current=$(git ls-remote --heads origin "$ref" | cut -f1)
+            if [[ -z "$current" ]]; then echo "Already absent: $branch"; continue; fi
+            [[ "$current" == "$expected" ]] || { echo "Changed tip, refusing deletion: $branch"; exit 1; }
+            leases+=("--force-with-lease=$ref:$expected")
+            deletes+=(":$ref")
+          done <<'REFS'
+          51 fix/cp02-t18-walk-in-contact-display 3833f3b4b9262762e9d63ae323cc5de13f547de7
+          52 migration/css-cp00-style-contract 17d57d4bff40e29eb2f52e94d02ea3013f597f51
+          53 migration/css-cp01-native-foundation ff7e0a7d2edeb8d9cb27b94c7abe5d23314e2534
+          54 migration/css-cp01-r01-native-toolchain 3dd2d8a4489a1a44b324350d4264aa2adfbde42f
+          55 migration/css-cp01-r02-typescript7 0b593b09c93acd91fc87bf025fcaacc7b134d761
+          56 migration/css-cp01-r03-quality 354104464baee0c77656a9a059419f4f80fe8f2e
+          57 migration/css-cp01-r04-portable-types 33c794a648cf104463772a286e2bd03037e6b9fc
+          58 migration/css-cp02a-native-primitives 0b4366bdcc61cd78184d32d4944270dd75485c9e
+          59 migration/css-cp02b-native-display 1126978e3c300156bc3fee2055ff44cbd5ca83ec
+          60 migration/css-cp02c-native-form aadbff09cc9cd1c91c4e6d26b82c3e92e3c92166
+          61 migration/css-cp02d-native-batch 52f3fd2f1a66c7c2697101007784ee257669e056
+          62 migration/css-cp02e-native-overlays 17a4a43be48546f2166d90289d43bbe0bd4e0a30
+          REFS
+          if (( ${#deletes[@]} )); then git push --atomic "${leases[@]}" origin "${deletes[@]}"; fi
+          git ls-remote --heads origin
+          echo 'Owner-authorized obsolete branch cleanup complete; no tags created.'
