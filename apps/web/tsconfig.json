@@ -1,5 +1,5 @@
 {
-  "extends": "./.svelte-kit/tsconfig.json",
+  "extends": "$app/tsconfig",
   "contentMappers": [
     {
       "package": "@sveltejs/ts-content-mapper"
@@ -10,6 +10,18 @@
     "allowJs": true,
     "checkJs": true,
     "moduleResolution": "bundler",
-    "noEmit": true
-  }
+    "noEmit": true,
+    "types": [
+      "$app/types",
+      "node"
+    ]
+  },
+  "include": [
+    "src",
+    "qualification",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "src/service-worker"
+  ]
 }

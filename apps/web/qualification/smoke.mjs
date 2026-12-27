@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
+  /** @type {string[]} */
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const url = process.argv[2];

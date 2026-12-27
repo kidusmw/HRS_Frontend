@@ -4,7 +4,7 @@ import FoundationView from "@stayfinder/views/foundation";
 import { foundationViewSchema } from "@stayfinder/contracts/view";
 
 test("portable view and Bits UI dialog render in the actual Kit browser setup", async () => {
-  const screen = render(FoundationView, {
+  const screen = await render(FoundationView, {
     model: foundationViewSchema.parse({ title: "Qualification view" }),
   });
   await expect.element(screen.getByRole("heading", { name: "Qualification view" })).toBeVisible();

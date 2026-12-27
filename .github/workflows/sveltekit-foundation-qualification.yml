@@ -51,7 +51,7 @@ jobs:
           const allowed = names.filter(n => !excluded.has(n) && !n.startsWith('lightningcss-')).sort();
           root.devDependencies = {...root.devDependencies, '@testing-library/dom':'10.4.1', lightningcss:'1.30.1'};
           fs.writeFileSync('package.json',JSON.stringify(root,null,2)+'\n');
-          fs.writeFileSync('bunfig.toml','[install]\nlinker = "isolated"\nhoistPattern = '+JSON.stringify(allowed)+'\n');
+          fs.writeFileSync('bunfig.toml','[install]\nlinker = "isolated"\npeer = false\nhoistPattern = '+JSON.stringify(allowed)+'\n');
           NODE
       - name: Generate candidate lock and verify isolated frozen install
         id: combined_install
@@ -59,9 +59,9 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          bun install --lockfile-only
+          bun install --lockfile-only --omit=peer
           cp package.json bun.lock bunfig.toml ../evidence/
-          bun install --frozen-lockfile
+          bun install --frozen-lockfile --omit=peer
           for name in '@testing-library/dom' lightningcss '@swc/helpers' '@vitest/browser'; do
             test ! -e "node_modules/.bun/node_modules/$name"
           done
@@ -150,7 +150,7 @@ jobs:
           if (failed) process.exitCode = 1;
           NODE
           node compare.mjs
-      - name: Inspect optional peer resolution and test omission of automatic peers
+      - name: Inspect optional peer resolution in qualified installation
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         shell: bash
         run: |
@@ -178,26 +178,6 @@ jobs:
             }
           }
           NODE
-          # Diagnostic only: try omission of automatic peer installation in a
-          # fresh, separately installed workspace. Do not change the primary gate.
-          mkdir -p filtered
-          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C filtered
-          cp candidate/{package.json,bun.lock,bunfig.toml} filtered/
-          cd filtered
-          bun install --lockfile-only --omit=peer
-          bun install --frozen-lockfile --omit=peer
-          npm run test -- --run
-          npm run build
-          diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
-          cd ..
-          mkdir -p filtered/evidence
-          cp compare.mjs filtered/compare.mjs
-          ln -s "$PWD/baseline" filtered/baseline
-          ln -s "$PWD/filtered" filtered/candidate
-          filtered_status=0
-          (cd filtered && node compare.mjs) || filtered_status=$?
-          for report in filtered/evidence/*.json; do cp "$report" "evidence/omit-peer-$(basename "$report")"; done
-          exit "$filtered_status"
       - uses: actions/setup-node@v4
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         id: new_node
@@ -216,7 +196,8 @@ jobs:
           (cd apps/web && bun run check) || failed=1
           (cd apps/web && bun run build) || failed=1
           test -s apps/web/build/200.html || failed=1
-          test -d apps/web/.svelte-kit/types || failed=1
+          test -e apps/web/node_modules/\$app/tsconfig || failed=1
+          test -e apps/web/node_modules/\$app/types || failed=1
           (cd apps/web && bun run vp --version) || failed=1
           exit "$failed"
       - name: Inspect Bits UI declaration and mapper resolution
@@ -238,6 +219,38 @@ jobs:
             }
           }
           NODE
+      - name: Qualify narrow Bits UI declaration repair (diagnostic only)
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          # The published component declaration imports a same-named symbol
+          # that it redeclares locally. Do not modify library runtime code.
+          bun patch bits-ui@2.24.3
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = fs.realpathSync('packages/views/node_modules/bits-ui');
+          const target = path.join(root,'dist/bits/utilities/focus-scope/focus-scope.svelte.d.ts');
+          const original = fs.readFileSync(target,'utf8');
+          const line = 'import { FocusScope } from "./focus-scope.svelte.js";';
+          if (original.split(line).length !== 2 || !original.includes('declare const FocusScope: import("svelte").Component<FocusScopeImplProps')) throw new Error('Unexpected published declaration');
+          fs.writeFileSync(target,original.replace(line+'\n',''));
+          NODE
+          bun patch --commit packages/views/node_modules/bits-ui --omit=peer
+          cp package.json bun.lock bunfig.toml ../evidence/
+          cp -r patches ../evidence/
+          rm -rf node_modules apps/legacy/node_modules apps/web/node_modules packages/contracts/node_modules packages/views/node_modules
+          bun install --frozen-lockfile --omit=peer
+          cmp bun.lock ../evidence/bun.lock
+          failed=0
+          (cd packages/contracts && bun run check) || failed=1
+          (cd packages/views && bun run check) || failed=1
+          (cd apps/web && bun run check) || failed=1
+          (cd apps/web && bun run build) || failed=1
+          test -s apps/web/build/200.html || failed=1
+          exit "$failed"
       - name: Deliberate contract type failure probe
         if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
         shell: bash
