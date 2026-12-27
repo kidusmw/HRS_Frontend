@@ -1,0 +1,166 @@
+name: Bun workspace qualification
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/bun-workspace-qualification.yml'
+      - 'package.json'
+      - 'bun.lock'
+      - 'bunfig.toml'
+      - 'apps/legacy/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Prepare isolated baseline and workspace candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(bun --version)" = "1.5.0"
+          mkdir -p "$RUNNER_TEMP/bun-qualification"/{baseline,candidate,evidence}
+          cd "$RUNNER_TEMP/bun-qualification"
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C baseline
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
+          cd candidate
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const root = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const legacy = JSON.parse(fs.readFileSync('apps/legacy/package.json', 'utf8'));
+          const oldLock = JSON.parse(fs.readFileSync('apps/legacy/package-lock.json', 'utf8'));
+          if (oldLock.lockfileVersion < 2 || !oldLock.packages?.['']) throw new Error('Unsupported npm lock format');
+          root.workspaces = ['apps/legacy'];
+          root.packageManager = 'bun@1.5.0';
+          fs.writeFileSync('package.json', JSON.stringify(root, null, 2) + '\n');
+          fs.writeFileSync('bunfig.toml', '[install]\nlinker = "isolated"\n');
+          // Lift the existing npm lock into an experimental root workspace seed.
+          // This is not an approved or committed lockfile. Actual resolution and
+          // runtime parity must pass before the Bun-generated result is accepted.
+          const packages = { ...oldLock.packages };
+          packages['apps/legacy'] = packages[''];
+          packages[''] = { name: root.name, workspaces: root.workspaces };
+          if (packages['node_modules/' + legacy.name]) throw new Error('Workspace name conflicts with locked dependency');
+          packages['node_modules/' + legacy.name] = { resolved: 'apps/legacy', link: true };
+          const seed = { ...oldLock, name: root.name, packages };
+          delete seed.version;
+          delete seed.dependencies;
+          fs.writeFileSync('package-lock.json', JSON.stringify(seed, null, 2) + '\n');
+          fs.rmSync('apps/legacy/package-lock.json');
+          NODE
+          cp package.json bunfig.toml "$RUNNER_TEMP/bun-qualification/evidence/"
+      - name: Capture npm baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification/baseline/apps/legacy"
+          npm ci
+          npm run test -- --run
+          npm run build
+      - name: Generate and freeze Bun workspace lock
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification/candidate"
+          bun install --lockfile-only
+          test -s bun.lock
+          cp bun.lock "$RUNNER_TEMP/bun-qualification/evidence/"
+          rm package-lock.json
+          bun install --frozen-lockfile
+          cmp bun.lock "$RUNNER_TEMP/bun-qualification/evidence/bun.lock"
+          bun pm untrusted | tee "$RUNNER_TEMP/bun-qualification/evidence/untrusted-scripts.txt"
+      - name: Verify legacy tests and build using Bun-installed dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification/candidate/apps/legacy"
+          npm run test -- --run
+          npm run build
+      - name: Compare resolved dependency edges and build bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification"
+          cat > compare.mjs <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const resolve = (from, name) => {
+            let dir = from;
+            while (true) {
+              const p = path.join(dir, 'node_modules', name, 'package.json');
+              if (fs.existsSync(p)) return fs.realpathSync(path.dirname(p));
+              const parent = path.dirname(dir);
+              if (dir === parent) return null;
+              dir = parent;
+            }
+          };
+          function graph(dir) {
+            const visited = new Set(), edges = new Set();
+            function visit(location, root = false) {
+              location = fs.realpathSync(location);
+              if (visited.has(location)) return;
+              visited.add(location);
+              const pkg = read(path.join(location, 'package.json'));
+              const fields = root ? ['dependencies','devDependencies','optionalDependencies','peerDependencies'] : ['dependencies','optionalDependencies','peerDependencies'];
+              for (const field of fields) {
+                for (const name of Object.keys(pkg[field] ?? {})) {
+                  const dest = resolve(location, name);
+                  const target = dest ? read(path.join(dest, 'package.json')) : null;
+                  edges.add(JSON.stringify([pkg.name,pkg.version,field,name,target?.version ?? null]));
+                  if (dest) visit(dest);
+                }
+              }
+            }
+            visit(dir, true);
+            return [...edges].sort();
+          }
+          function output(dir) {
+            const result = {};
+            function walk(current) {
+              for (const e of fs.readdirSync(current, {withFileTypes:true})) {
+                const p = path.join(current,e.name);
+                if (e.isDirectory()) walk(p);
+                else if (e.isFile()) result[path.relative(dir,p)] = createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+                else throw new Error('Unexpected build entry: ' + p);
+              }
+            }
+            walk(dir);
+            return Object.fromEntries(Object.entries(result).sort(([a],[b])=>a.localeCompare(b)));
+          }
+          let failed = false;
+          for (const [label, fn, suffix] of [['dependencies', graph, ''], ['build', output, '/dist']]) {
+            const a = fn(path.resolve('baseline/apps/legacy' + suffix));
+            const b = fn(path.resolve('candidate/apps/legacy' + suffix));
+            fs.writeFileSync('evidence/' + label + '-npm.json', JSON.stringify(a,null,2));
+            fs.writeFileSync('evidence/' + label + '-bun.json', JSON.stringify(b,null,2));
+            const equal = JSON.stringify(a) === JSON.stringify(b);
+            console.log(label + ': ' + (equal ? 'MATCH' : 'DIFFERENT'));
+            if (!equal) failed = true;
+          }
+          if (failed) process.exitCode = 1;
+          NODE
+          node compare.mjs
+      - name: Upload qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bun-workspace-qualification
+          path: ${{ runner.temp }}/bun-qualification/evidence/
+          if-no-files-found: warn
+          retention-days: 14
