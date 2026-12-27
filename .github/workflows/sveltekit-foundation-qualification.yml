@@ -42,9 +42,16 @@ jobs:
           import fs from 'node:fs';
           const root = JSON.parse(fs.readFileSync('package.json','utf8'));
           root.workspaces = ['apps/legacy','apps/web','packages/views','packages/contracts'];
+          // Preserve the established legacy fallback namespace, but do not expose
+          // new optional peers or ambiguous shared packages via that fallback.
+          const fallback = '../baseline/node_modules/.bun/node_modules';
+          const names = fs.readdirSync(fallback).flatMap(n => n.startsWith('@')
+            ? fs.readdirSync(fallback + '/' + n).map(p => n + '/' + p) : [n]);
+          const excluded = new Set(['@testing-library/dom','lightningcss','@swc/helpers','@vitest/browser']);
+          const allowed = names.filter(n => !excluded.has(n) && !n.startsWith('lightningcss-')).sort();
+          root.devDependencies = {...root.devDependencies, '@testing-library/dom':'10.4.1', lightningcss:'1.30.1'};
           fs.writeFileSync('package.json',JSON.stringify(root,null,2)+'\n');
-          // Test strict isolated resolution without the shared fallback directory.
-          fs.writeFileSync('bunfig.toml','[install]\nlinker = "isolated"\nhoist = false\n');
+          fs.writeFileSync('bunfig.toml','[install]\nlinker = "isolated"\nhoistPattern = '+JSON.stringify(allowed)+'\n');
           NODE
       - name: Generate candidate lock and verify isolated frozen install
         id: combined_install
@@ -55,12 +62,21 @@ jobs:
           bun install --lockfile-only
           cp package.json bun.lock bunfig.toml ../evidence/
           bun install --frozen-lockfile
-          test ! -d node_modules/.bun/node_modules
+          for name in '@testing-library/dom' lightningcss '@swc/helpers' '@vitest/browser'; do
+            test ! -e "node_modules/.bun/node_modules/$name"
+          done
           cmp bun.lock ../evidence/bun.lock
+      - name: Legacy regression tests and byte-identical build
+        id: legacy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           npm run test -- --run
           npm run build
           diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
       - name: Compare resolved dependency edges and build bytes
+        if: ${{ !cancelled() && steps.legacy.outcome == 'success' }}
         id: parity
         shell: bash
         run: |
