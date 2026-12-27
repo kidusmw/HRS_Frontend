@@ -1,0 +1,64 @@
+{
+  "plugins": [
+    "typescript"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "packages/contracts/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "svelte",
+              "svelte/*",
+              "@sveltejs/*",
+              "@stayfinder/views",
+              "@stayfinder/views/*",
+              "@stayfinder/web",
+              "@stayfinder/web/*",
+              "ky",
+              "@tanstack/*",
+              "$app/*",
+              "$lib/*"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/views/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              "@stayfinder/web",
+              "@stayfinder/web/*",
+              "@sveltejs/kit",
+              "@sveltejs/kit/*",
+              "$app/*",
+              "$lib/*",
+              "ky",
+              "@tanstack/svelte-query",
+              "@tanstack/query-core",
+              "@stayfinder/contracts/wire",
+              "@stayfinder/contracts/wire/*"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

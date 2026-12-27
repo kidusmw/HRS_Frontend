@@ -275,6 +275,40 @@ jobs:
           trap 'kill "$devpid" "$staticpid" 2>/dev/null || true' EXIT
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node qualification/smoke.mjs http://127.0.0.1:4173
+      - name: Deliberate Svelte type failure probes
+        if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          for dir in packages/views apps/web; do
+            (
+              cd "$dir"
+              probe=src/QualificationTypeProbe.svelte
+              test ! -e "$probe"
+              trap 'rm -f "$probe"' EXIT
+              printf '<script lang="ts">\n  const probe: string = 42;\n</script>\n<p>{probe}</p>\n' > "$probe"
+              if bun run check > "$RUNNER_TEMP/svelte-type-probe.log" 2>&1; then
+                cat "$RUNNER_TEMP/svelte-type-probe.log"
+                exit 1
+              fi
+              cat "$RUNNER_TEMP/svelte-type-probe.log"
+              grep -F 'QualificationTypeProbe.svelte' "$RUNNER_TEMP/svelte-type-probe.log"
+              grep -F "not assignable to type 'string'" "$RUNNER_TEMP/svelte-type-probe.log"
+              rm "$probe"
+              bun run check
+            )
+          done
+      - name: Scope lint and format checks to new application and packages
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          failed=0
+          apps/web/node_modules/.bin/oxlint --deny-warnings -c apps/web/.oxlintrc.json apps/web/src apps/web/vite.config.ts apps/web/qualification packages/contracts/src packages/views/src || failed=1
+          apps/web/node_modules/.bin/oxfmt --check apps/web/src apps/web/vite.config.ts apps/web/qualification apps/web/tsconfig.json apps/web/package.json packages/contracts/src packages/contracts/tsconfig.json packages/contracts/package.json packages/views/src packages/views/tsconfig.json packages/views/package.json || failed=1
+          exit "$failed"
       - name: Upload candidate workspace lock and evidence
         if: always()
         uses: actions/upload-artifact@v4
