@@ -50,7 +50,9 @@ function TooltipContent({
         {...props}
       >
         {children}
-        <TooltipPrimitive.Arrow className={cn(styles.arrow, "translate-y-[calc(-50%_-_2px)] rotate-45")} />
+        <TooltipPrimitive.Arrow
+          className={cn(styles.arrow, "translate-y-[calc(-50%_-_2px)] rotate-45")}
+        />
       </TooltipPrimitive.Content>
     </TooltipPrimitive.Portal>
   );
