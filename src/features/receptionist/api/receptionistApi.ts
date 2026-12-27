@@ -122,6 +122,10 @@ export interface ReceptionistReservation {
   id: number;
   room_id: number;
   user_id: number;
+  is_walk_in?: boolean;
+  guest_name?: string | null;
+  guest_email?: string | null;
+  guest_phone?: string | null;
   check_in: string;
   check_out: string;
   status: 'pending' | 'confirmed' | 'checked_in' | 'checked_out' | 'cancelled';

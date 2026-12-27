@@ -7,6 +7,7 @@ import type { ReceptionistReservation } from '../api/receptionistApi'
 import type { ReservationStatus } from '../hooks/useReservations'
 import { reservationStatusLabels } from '../hooks/useReservations'
 import { ReservationActions } from './ReservationActions'
+import { reservationGuestContact } from './reservationGuestContact'
 
 type Props = {
   loading: boolean
@@ -49,13 +50,15 @@ export function ReservationsTable({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {reservations.map((r) => (
+            {reservations.map((r) => {
+              const guest = reservationGuestContact(r)
+              return (
               <TableRow key={r.id}>
                 <TableCell>#{r.id}</TableCell>
                 <TableCell>
                   <div>
-                    <div className="font-semibold">{r.user?.name || 'Guest'}</div>
-                    <div className="text-xs text-muted-foreground">{r.user?.email || ''}</div>
+                    <div className="font-semibold">{guest.name}</div>
+                    <div className="text-xs text-muted-foreground">{guest.email}</div>
                   </div>
                 </TableCell>
                 <TableCell>
@@ -87,7 +90,8 @@ export function ReservationsTable({
                   />
                 </TableCell>
               </TableRow>
-            ))}
+              )
+            })}
             {reservations.length === 0 && (
               <TableRow>
                 <TableCell colSpan={7} className="text-center text-muted-foreground">
