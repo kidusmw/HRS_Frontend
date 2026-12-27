@@ -1,60 +1,35 @@
-# StayFinder (HRS) Frontend
+# StayFinder frontend
 
-React + TypeScript + Vite frontend for the **Hotel Reservation System (StayFinder)**.
+Repository Foundation — legacy relocation
 
-## Requirements
+The existing React application is preserved under `apps/legacy`. Its source, tests, public assets, package manifest, npm lockfile, TypeScript/Vite/Vitest configs and historical deployment files are unchanged from the approved baseline.
 
-- Node.js **20+**
-- npm **9+** (or compatible)
+## Legacy development and verification
 
-## Setup
+Use Node.js 22.x and npm. From the repository root:
 
-Install dependencies:
-
-```bash
-npm install
-```
-
-Create an env file (recommended):
-
-```bash
-cp .env.example .env.local
-```
-
-## Environment variables
-
-- `VITE_API_BASE_URL`: Backend API base URL.
-  - Default (if unset): `http://localhost:8000/api`
-
-Example `.env.local`:
-
-```bash
-VITE_API_BASE_URL=http://localhost:8000/api
-```
-
-## Run (development)
-
-```bash
+```sh
+npm run legacy:install
+npm run test -- --run
+npm run build
 npm run dev
 ```
 
-## Build (production)
+The root scripts delegate to the legacy directory, including its existing dependency lockfile. Do not install legacy dependencies at the repository root or upgrade them during relocation.
 
-```bash
-npm run build
-```
+For optional local backend connectivity, create `apps/legacy/.env.local` with `VITE_API_BASE_URL` set to the authorized API base URL. The existing default remains `http://localhost:8000/api`. No backend credentials or URL are configured by this change.
 
-## Notes
+## Hosting baseline
 
-- The app can apply **system branding** (title + favicon) by calling `GET /system/settings` on startup (see `src/main.tsx`).
+- Before: main commit `5a9c8ab40abbfc7a0bf47d2866ea5645af6f4326`, Vercel deployment `dpl_G9aioQSwYRoDBfTH2ZPRyp9AM6H2`; 18 tests passed, TypeScript/Vite build passed, output `dist`.
+- After (candidate): repository root remains the Vercel build root; `vercel.json` installs from `apps/legacy/package-lock.json`, runs the same tests/build, and serves `apps/legacy/dist`. The SPA rewrite is unchanged. Existing routes remain owned by React.
+- Vercel project Node version: 22.x. All-deployment authentication remains enabled. No public release or Laravel integration is authorized by relocation.
+- Baseline output: `index-Bb7ojtPG.js` (1,807.57 kB; 522.20 kB gzip), `index-DS2M9KND.css` (80.27 kB; 13.94 kB gzip). Compare emitted artifacts after relocation, including Tailwind source discovery and public assets.
+- Existing qualifications: missing assets may return the SPA HTML; 33 npm audit findings were reported, and the JavaScript chunk exceeds the warning threshold. These are separate from relocation.
+- The historical Dockerfile and .dockerignore are retained under `apps/legacy`. The Dockerfile refers to /app/build and an absent ../nginx/default.conf; it is not the verified Vercel build path. Render and any external deployment consumers have not been qualified for the new layout; verify or explicitly resolve their status before merging.
 
-## Vite / React plugins
+## Workspace transition
 
-Vite supports multiple React plugins:
+This is a relocation-only candidate, not a completed Bun workspace. The target is root Bun orchestration, `apps/web`, `packages/views`, and `packages/contracts`. Activate these when real packages and a generated frozen Bun lockfile can be verified; do not commit a fabricated lockfile or empty scaffolding. The existing npm lockfile is retained as active deployment input and baseline evidence until dependency/deployment parity and the approved transition are established.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) (Babel)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) (SWC)
-
-### React Compiler
-
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+Before merging, independently verify the relocated build/tests, emitted assets, deep-link serving, and deployment paths. Actual backend integration remains deferred.
