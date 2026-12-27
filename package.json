@@ -2,10 +2,14 @@
   "name": "stayfinder-frontend",
   "private": true,
   "scripts": {
-    "legacy:install": "npm --prefix apps/legacy ci",
+    "legacy:install": "bun install --frozen-lockfile",
     "dev": "npm --prefix apps/legacy run dev --",
     "test": "npm --prefix apps/legacy run test --",
     "build": "npm --prefix apps/legacy run build",
     "preview": "npm --prefix apps/legacy run preview --"
-  }
+  },
+  "workspaces": [
+    "apps/legacy"
+  ],
+  "packageManager": "bun@1.5.0"
 }
