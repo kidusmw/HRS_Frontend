@@ -1,6 +1,8 @@
 {
   "contentMappers": [
-    "@sveltejs/ts-content-mapper"
+    {
+      "package": "@sveltejs/ts-content-mapper"
+    }
   ],
   "compilerOptions": {
     "strict": true,

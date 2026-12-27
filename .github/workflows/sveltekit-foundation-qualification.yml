@@ -150,6 +150,53 @@ jobs:
           if (failed) process.exitCode = 1;
           NODE
           node compare.mjs
+      - name: Inspect optional peer resolution and test filtered legacy installation
+        if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined"
+          node --input-type=module <<'NODE' | tee evidence/optional-peer-resolution.txt
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createRequire } from 'node:module';
+          for (const tree of ['baseline','candidate']) {
+            const base = path.resolve(tree,'apps/legacy');
+            const req = createRequire(path.join(base,'package.json'));
+            const swc = createRequire(req.resolve('@vitejs/plugin-react-swc'));
+            for (const [owner, issuer, peer] of [
+              ['vitest',req.resolve('vitest/package.json'),'@vitest/browser'],
+              ['@swc/core',swc.resolve('@swc/core/package.json'),'@swc/helpers']
+            ]) {
+              const manifest = JSON.parse(fs.readFileSync(issuer,'utf8'));
+              console.log(tree, owner, issuer, manifest.peerDependencies?.[peer], manifest.peerDependenciesMeta?.[peer]);
+              const r = createRequire(issuer);
+              for (const dir of r.resolve.paths(peer) ?? []) {
+                const target = path.join(dir,peer,'package.json');
+                if (fs.existsSync(target)) console.log('visible',peer,target,fs.realpathSync(target));
+              }
+            }
+          }
+          NODE
+          mkdir -p filtered
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C filtered
+          cp candidate/{package.json,bun.lock,bunfig.toml} filtered/
+          cd filtered
+          bun install --filter hrs-frontend --frozen-lockfile
+          npm run test -- --run
+          npm run build
+          diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
+          cd ..
+          mkdir -p filtered/evidence
+          cp compare.mjs filtered/compare.mjs
+          # Compare the filtered legacy installation against the same original baseline.
+          # Keep the combined parity gate unchanged.
+          ln -s "$PWD/baseline" filtered/baseline
+          ln -s "$PWD/filtered" filtered/candidate
+          filtered_status=0
+          (cd filtered && node compare.mjs) || filtered_status=$?
+          for report in filtered/evidence/*.json; do cp "$report" "evidence/filtered-$(basename "$report")"; done
+          exit "$filtered_status"
       - uses: actions/setup-node@v4
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         id: new_node
@@ -162,12 +209,15 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          (cd packages/contracts && bun run check)
-          (cd packages/views && bun run check)
-          (cd apps/web && bun run check && bun run build)
-          test -s apps/web/build/200.html
-          test -d apps/web/.svelte-kit/types
-          (cd apps/web && bun run --bun vp --version)
+          failed=0
+          (cd packages/contracts && bun run check) || failed=1
+          (cd packages/views && bun run check) || failed=1
+          (cd apps/web && bun run check) || failed=1
+          (cd apps/web && bun run build) || failed=1
+          test -s apps/web/build/200.html || failed=1
+          test -d apps/web/.svelte-kit/types || failed=1
+          (cd apps/web && bun run vp --version) || failed=1
+          exit "$failed"
       - name: Deliberate contract type failure probe
         if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
         shell: bash
