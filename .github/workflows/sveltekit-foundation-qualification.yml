@@ -150,7 +150,7 @@ jobs:
           if (failed) process.exitCode = 1;
           NODE
           node compare.mjs
-      - name: Inspect optional peer resolution and test filtered legacy installation
+      - name: Inspect optional peer resolution and test omission of automatic peers
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         shell: bash
         run: |
@@ -178,24 +178,25 @@ jobs:
             }
           }
           NODE
+          # Diagnostic only: try omission of automatic peer installation in a
+          # fresh, separately installed workspace. Do not change the primary gate.
           mkdir -p filtered
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C filtered
           cp candidate/{package.json,bun.lock,bunfig.toml} filtered/
           cd filtered
-          bun install --filter hrs-frontend --frozen-lockfile
+          bun install --lockfile-only --omit=peer
+          bun install --frozen-lockfile --omit=peer
           npm run test -- --run
           npm run build
           diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
           cd ..
           mkdir -p filtered/evidence
           cp compare.mjs filtered/compare.mjs
-          # Compare the filtered legacy installation against the same original baseline.
-          # Keep the combined parity gate unchanged.
           ln -s "$PWD/baseline" filtered/baseline
           ln -s "$PWD/filtered" filtered/candidate
           filtered_status=0
           (cd filtered && node compare.mjs) || filtered_status=$?
-          for report in filtered/evidence/*.json; do cp "$report" "evidence/filtered-$(basename "$report")"; done
+          for report in filtered/evidence/*.json; do cp "$report" "evidence/omit-peer-$(basename "$report")"; done
           exit "$filtered_status"
       - uses: actions/setup-node@v4
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
@@ -218,6 +219,25 @@ jobs:
           test -d apps/web/.svelte-kit/types || failed=1
           (cd apps/web && bun run vp --version) || failed=1
           exit "$failed"
+      - name: Inspect Bits UI declaration and mapper resolution
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/packages/views"
+          node --input-type=module <<'NODE' | tee "$RUNNER_TEMP/stayfinder-combined/evidence/bits-ui-declaration.txt"
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = fs.realpathSync('node_modules/bits-ui');
+          const dir = path.join(root,'dist/bits/utilities/focus-scope');
+          console.log('Directory entries:',fs.readdirSync(dir));
+          for (const name of fs.readdirSync(dir)) {
+            if (name.includes('focus-scope') && !name.endsWith('.map')) {
+              console.log('---',name);
+              console.log(fs.readFileSync(path.join(dir,name),'utf8').slice(0,14000));
+            }
+          }
+          NODE
       - name: Deliberate contract type failure probe
         if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
         shell: bash

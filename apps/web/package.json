@@ -30,6 +30,7 @@
     "playwright": "1.66.1",
     "@playwright/test": "1.66.1",
     "oxlint": "1.99.0",
-    "oxfmt": "0.84.0"
+    "oxfmt": "0.84.0",
+    "@types/node": "24.8.1"
   }
 }

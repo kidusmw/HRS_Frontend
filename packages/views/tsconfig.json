@@ -11,7 +11,10 @@
     "moduleResolution": "bundler",
     "allowJs": true,
     "checkJs": true,
-    "noEmit": true
+    "noEmit": true,
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "src/**/*.ts",
