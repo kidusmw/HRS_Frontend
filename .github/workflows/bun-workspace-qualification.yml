@@ -8,6 +8,7 @@ on:
       - 'package.json'
       - 'bun.lock'
       - 'bunfig.toml'
+      - 'vercel.json'
       - 'apps/legacy/**'
   workflow_dispatch:
 
@@ -28,7 +29,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: '1.5.0'
-      - name: Prepare isolated baseline and workspace candidate
+      - name: Prepare isolated baseline and committed workspace
         shell: bash
         run: |
           set -euo pipefail
@@ -37,32 +38,9 @@ jobs:
           cd "$RUNNER_TEMP/bun-qualification"
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C baseline
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
-          cd candidate
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const root = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const legacy = JSON.parse(fs.readFileSync('apps/legacy/package.json', 'utf8'));
-          const oldLock = JSON.parse(fs.readFileSync('apps/legacy/package-lock.json', 'utf8'));
-          if (oldLock.lockfileVersion < 2 || !oldLock.packages?.['']) throw new Error('Unsupported npm lock format');
-          root.workspaces = ['apps/legacy'];
-          root.packageManager = 'bun@1.5.0';
-          fs.writeFileSync('package.json', JSON.stringify(root, null, 2) + '\n');
-          fs.writeFileSync('bunfig.toml', '[install]\nlinker = "isolated"\n');
-          // Lift the existing npm lock into an experimental root workspace seed.
-          // This is not an approved or committed lockfile. Actual resolution and
-          // runtime parity must pass before the Bun-generated result is accepted.
-          const packages = { ...oldLock.packages };
-          packages['apps/legacy'] = packages[''];
-          packages[''] = { name: root.name, workspaces: root.workspaces };
-          if (packages['node_modules/' + legacy.name]) throw new Error('Workspace name conflicts with locked dependency');
-          packages['node_modules/' + legacy.name] = { resolved: 'apps/legacy', link: true };
-          const seed = { ...oldLock, name: root.name, packages };
-          delete seed.version;
-          delete seed.dependencies;
-          fs.writeFileSync('package-lock.json', JSON.stringify(seed, null, 2) + '\n');
-          fs.rmSync('apps/legacy/package-lock.json');
-          NODE
-          cp package.json bunfig.toml "$RUNNER_TEMP/bun-qualification/evidence/"
+          # Remove root orchestration only from the scratch npm control.
+          rm baseline/package.json baseline/bun.lock baseline/bunfig.toml
+          cp candidate/{package.json,bunfig.toml,bun.lock} evidence/
       - name: Capture npm baseline
         shell: bash
         run: |
@@ -71,23 +49,19 @@ jobs:
           npm ci
           npm run test -- --run
           npm run build
-      - name: Generate and freeze Bun workspace lock
+      - name: Install committed Bun workspace frozen
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/bun-qualification/candidate"
-          bun install --lockfile-only
-          test -s bun.lock
-          cp bun.lock "$RUNNER_TEMP/bun-qualification/evidence/"
-          rm package-lock.json
           bun install --frozen-lockfile
           cmp bun.lock "$RUNNER_TEMP/bun-qualification/evidence/bun.lock"
           bun pm untrusted | tee "$RUNNER_TEMP/bun-qualification/evidence/untrusted-scripts.txt"
-      - name: Verify legacy tests and build using Bun-installed dependencies
+      - name: Verify legacy tests and build through root delegation
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/bun-qualification/candidate/apps/legacy"
+          cd "$RUNNER_TEMP/bun-qualification/candidate"
           npm run test -- --run
           npm run build
       - name: Compare resolved dependency edges and build bytes
