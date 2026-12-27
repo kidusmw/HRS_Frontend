@@ -1,0 +1,111 @@
+name: SvelteKit combined foundation qualification
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'bun.lock'
+      - 'bunfig.toml'
+      - '.github/workflows/sveltekit-foundation-qualification.yml'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Verify exact baseline and prepare combined workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stayfinder-combined"/{candidate,baseline,evidence}
+          cd "$RUNNER_TEMP/stayfinder-combined"
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C baseline
+          cd baseline
+          bun install --frozen-lockfile
+          npm run test -- --run
+          npm run build
+          cd ../candidate
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const root = JSON.parse(fs.readFileSync('package.json','utf8'));
+          root.workspaces = ['apps/legacy','apps/web','packages/views','packages/contracts'];
+          fs.writeFileSync('package.json',JSON.stringify(root,null,2)+'\n');
+          NODE
+      - name: Generate candidate lock and verify isolated frozen install
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          bun install --lockfile-only
+          cp package.json bun.lock ../evidence/
+          bun install --frozen-lockfile
+          cmp bun.lock ../evidence/bun.lock
+          npm run test -- --run
+          npm run build
+          diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Independent type checks and real SvelteKit build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          (cd packages/contracts && bun run check)
+          (cd packages/views && bun run check)
+          (cd apps/web && bun run check && bun run build)
+          test -s apps/web/build/200.html
+          test -d apps/web/.svelte-kit/types
+          (cd apps/web && bun run --bun vp --version)
+      - name: Deliberate contract type failure probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/packages/contracts"
+          printf 'const probe: string = 42;\nexport { probe };\n' > src/qualification-probe.ts
+          if bun run check > /tmp/contract-failure.log 2>&1; then
+            cat /tmp/contract-failure.log
+            exit 1
+          fi
+          cat /tmp/contract-failure.log
+          grep -F 'qualification-probe.ts' /tmp/contract-failure.log
+          rm src/qualification-probe.ts
+          bun run check
+      - name: Browser Mode and production-like CSR serving
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
+          bun run playwright install --with-deps chromium
+          bun run test:browser
+          bun run dev -- --host 127.0.0.1 --port 4174 --strictPort > /tmp/stayfinder-dev.log 2>&1 &
+          devpid=$!
+          trap 'kill "$devpid" 2>/dev/null || true' EXIT
+          for i in {1..60}; do curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          node qualification/smoke.mjs http://127.0.0.1:4174
+          node qualification/serve.mjs &
+          staticpid=$!
+          trap 'kill "$devpid" "$staticpid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node qualification/smoke.mjs http://127.0.0.1:4173
+      - name: Upload candidate workspace lock and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sveltekit-foundation-candidate
+          path: ${{ runner.temp }}/stayfinder-combined/evidence/
+          if-no-files-found: warn
+          retention-days: 14

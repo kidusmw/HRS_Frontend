@@ -1,0 +1,36 @@
+name: One-time merged Bun branch cleanup
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/merged-bun-branch-cleanup-once.yml'
+permissions:
+  contents: read
+jobs:
+  cleanup:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feat/sveltekit-foundation'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          fetch-depth: 0
+      - name: Delete only exact merged Bun branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch=feat/bun-workspace-foundation
+          expected=f518016b64b0388b5fa154623cd559cb852f9ccd
+          merge=59a86fc23c9792752a20f7d56ecc265e699512e1
+          ref="refs/heads/$branch"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/66" | jq -e --arg branch "$branch" --arg expected "$expected" --arg merge "$merge" '.merged == true and .head.ref == $branch and .head.sha == $expected and .merge_commit_sha == $merge' >/dev/null
+          git merge-base --is-ancestor "$merge" HEAD
+          current=$(git ls-remote --heads origin "$ref" | cut -f1)
+          if [[ -z "$current" ]]; then echo 'Already absent'; exit 0; fi
+          test "$current" = "$expected"
+          git push "--force-with-lease=$ref:$expected" origin ":$ref"
