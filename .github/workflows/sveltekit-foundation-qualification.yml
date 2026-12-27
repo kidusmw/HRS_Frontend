@@ -43,20 +43,25 @@ jobs:
           const root = JSON.parse(fs.readFileSync('package.json','utf8'));
           root.workspaces = ['apps/legacy','apps/web','packages/views','packages/contracts'];
           fs.writeFileSync('package.json',JSON.stringify(root,null,2)+'\n');
+          // Test strict isolated resolution without the shared fallback directory.
+          fs.writeFileSync('bunfig.toml','[install]\nlinker = "isolated"\nhoist = false\n');
           NODE
       - name: Generate candidate lock and verify isolated frozen install
+        id: combined_install
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           bun install --lockfile-only
-          cp package.json bun.lock ../evidence/
+          cp package.json bun.lock bunfig.toml ../evidence/
           bun install --frozen-lockfile
+          test ! -d node_modules/.bun/node_modules
           cmp bun.lock ../evidence/bun.lock
           npm run test -- --run
           npm run build
           diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
       - name: Compare resolved dependency edges and build bytes
+        id: parity
         shell: bash
         run: |
           set -euo pipefail
@@ -117,15 +122,26 @@ jobs:
             fs.writeFileSync('evidence/' + label + '-bun.json', JSON.stringify(b,null,2));
             const equal = JSON.stringify(a) === JSON.stringify(b);
             console.log(label + ': ' + (equal ? 'MATCH' : 'DIFFERENT'));
-            if (!equal) failed = true;
+            if (!equal) {
+              failed = true;
+              if (label === 'dependencies') {
+                const left = new Set(a), right = new Set(b);
+                console.log('Baseline-only edges:', a.filter(edge => !right.has(edge)));
+                console.log('Candidate-only edges:', b.filter(edge => !left.has(edge)));
+              }
+            }
           }
           if (failed) process.exitCode = 1;
           NODE
           node compare.mjs
       - uses: actions/setup-node@v4
+        if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
+        id: new_node
         with:
           node-version: '24.22.3'
       - name: Independent type checks and real SvelteKit build
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        id: new_build
         shell: bash
         run: |
           set -euo pipefail
@@ -137,6 +153,7 @@ jobs:
           test -d apps/web/.svelte-kit/types
           (cd apps/web && bun run --bun vp --version)
       - name: Deliberate contract type failure probe
+        if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -151,6 +168,7 @@ jobs:
           rm src/qualification-probe.ts
           bun run check
       - name: Browser Mode and production-like CSR serving
+        if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
