@@ -1,0 +1,145 @@
+name: CSS overlay browser parity
+
+on:
+  push:
+    branches:
+      - migration/css-cp02e-native-overlays
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.0"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+      - name: Install frozen frontend
+        run: bun install --frozen-lockfile
+      - name: Audit baseline callers
+        run: |
+          git grep -n -E '<(Popover(Content|Trigger|Anchor)?|Tooltip(Content|Trigger|Provider)?)([[:space:]]|>|/|$)' 52f3fd2f1a66c7c2697101007784ee257669e056 -- src
+      - name: Install isolated Chromium test tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/css-browser"
+          cd "$RUNNER_TEMP/css-browser"
+          printf '{"name":"css-browser-parity","private":true,"type":"module"}\n' > package.json
+          bun add --exact playwright@1.56.1
+          bun run playwright install --with-deps chromium
+      - name: Compare baseline and candidate in Chromium
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/css-baseline"
+          git worktree add --detach "$baseline" 52f3fd2f1a66c7c2697101007784ee257669e056
+          (cd "$baseline" && bun install --frozen-lockfile)
+          mkdir -p "$RUNNER_TEMP/css-evidence"
+          cat > css-parity-fixture.html <<'HTML'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><div id="root"></div><script type="module" src="/src/__css_parity_fixture__.tsx"></script></body></html>
+          HTML
+          cat > src/__css_parity_fixture__.tsx <<'TSX'
+          import React from "react";
+          import { createRoot } from "react-dom/client";
+          import "./index.css";
+          import { Popover, PopoverTrigger, PopoverContent } from "./components/ui/popover";
+          import { Tooltip, TooltipTrigger, TooltipContent } from "./components/ui/tooltip";
+          document.documentElement.classList.toggle("dark", new URLSearchParams(location.search).get("theme") === "dark");
+          createRoot(document.getElementById("root")!).render(
+            <main style={{padding:24,display:"grid",gap:20,justifyItems:"start"}}>
+              <Popover><PopoverTrigger id="pop-trigger">Open popover</PopoverTrigger><PopoverContent id="popover"><button id="pop-action">Action</button></PopoverContent></Popover>
+              <Popover><PopoverTrigger id="custom-trigger">Open custom</PopoverTrigger><PopoverContent id="custom" className="w-48 p-2 rounded-lg">Custom size</PopoverContent></Popover>
+              <Tooltip><TooltipTrigger id="tip-trigger">Tooltip trigger</TooltipTrigger><TooltipContent id="tooltip">Room details</TooltipContent></Tooltip>
+              <Tooltip><TooltipTrigger id="tip-custom-trigger">Custom tooltip</TooltipTrigger><TooltipContent id="tip-custom" className="px-4 text-sm">Custom content</TooltipContent></Tooltip>
+            </main>
+          );
+          TSX
+          cp css-parity-fixture.html "$baseline/"
+          cp src/__css_parity_fixture__.tsx "$baseline/src/"
+          (cd "$baseline" && bun run vp dev --host 127.0.0.1 --port 4173 --strictPort > "$RUNNER_TEMP/css-evidence/baseline-server.log" 2>&1) &
+          basepid=$!
+          bun run vp dev --host 127.0.0.1 --port 4174 --strictPort > "$RUNNER_TEMP/css-evidence/candidate-server.log" 2>&1 &
+          candpid=$!
+          trap 'kill "$basepid" "$candpid" 2>/dev/null || true; rm -f css-parity-fixture.html src/__css_parity_fixture__.tsx' EXIT
+          for port in 4173 4174; do
+            for i in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null; then break; fi
+              sleep 1
+            done
+            curl -fsS "http://127.0.0.1:$port/css-parity-fixture.html" >/dev/null
+          done
+          cat > "$RUNNER_TEMP/css-browser/compare.mjs" <<'JS'
+          import { chromium } from "playwright";
+          import assert from "node:assert/strict";
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          const dir=path.join(process.env.RUNNER_TEMP,"css-evidence");
+          const browser=await chromium.launch({headless:true});
+          const props=["display","width","height","zIndex","borderRadius","borderTopWidth","borderTopColor","paddingTop","paddingRight","paddingBottom","paddingLeft","fontSize","lineHeight","color","backgroundColor","boxShadow","textWrap","transformOrigin","outlineStyle","fill","translate","rotate","animationDuration","animationTimingFunction"];
+          async function read(loc){
+            await loc.waitFor({state:"visible"});
+            await loc.page().waitForTimeout(250);
+            return loc.evaluate((e,props)=>{const s=getComputedStyle(e);return Object.fromEntries(props.map(p=>[p,s[p]]));},props);
+          }
+          async function measure(port,theme,width,name){
+            const page=await browser.newPage({viewport:{width,height:900}});
+            const errors=[];page.on("pageerror",e=>errors.push(e.message));
+            await page.goto("http://127.0.0.1:"+port+"/css-parity-fixture.html?theme="+theme);
+            const values={};
+            for(const [trigger,content] of [["pop-trigger","popover"],["custom-trigger","custom"]]){
+              await page.locator("#"+trigger).click();
+              const panel=page.locator("#"+content);
+              values[content]=await read(panel);
+              assert.equal(await page.locator("#"+trigger).getAttribute("aria-expanded"),"true");
+              await page.screenshot({path:path.join(dir,name+"-"+content+".png")});
+              await page.keyboard.press("Escape");
+              await panel.waitFor({state:"hidden"});
+              assert.equal(await page.locator("#"+trigger).getAttribute("aria-expanded"),"false");
+              assert.equal(await page.evaluate(()=>document.activeElement?.id),trigger);
+            }
+            for(const [trigger,content] of [["tip-trigger","tooltip"],["tip-custom-trigger","tip-custom"]]){
+              await page.locator("#"+trigger).focus();
+              const panel=page.locator("#"+content);
+              values[content]=await read(panel);
+              values[content+"-arrow"]=await read(panel.locator("svg").first());
+              await page.screenshot({path:path.join(dir,name+"-"+content+".png")});
+              await page.keyboard.press("Escape");
+              await panel.waitFor({state:"hidden"});
+            }
+            assert.deepEqual(errors,[]);
+            await page.close();return values;
+          }
+          try{
+            const diffs=[],report=[];
+            for(const theme of ["light","dark"])for(const width of [390,1440]){
+              const before=await measure(4173,theme,width,"before-"+theme+"-"+width);
+              const after=await measure(4174,theme,width,"after-"+theme+"-"+width);
+              report.push({theme,width,before,after});
+              for(const id of Object.keys(before))for(const key of Object.keys(before[id])){
+                if(before[id][key]!==after[id][key])diffs.push({theme,width,id,key,before:before[id][key],after:after[id][key]});
+              }
+              await fs.writeFile(path.join(dir,"computed-style-report.json"),JSON.stringify(report,null,2));
+            }
+            await fs.writeFile(path.join(dir,"differences.json"),JSON.stringify(diffs,null,2));
+            console.log("OVERLAY_DIFF "+JSON.stringify(diffs));assert.deepEqual(diffs,[]);
+            console.log("PASS: popover and tooltip across four theme/viewport combinations, caller overrides and Escape dismissal.");
+          }finally{await browser.close();}
+          JS
+          if ! node "$RUNNER_TEMP/css-browser/compare.mjs"; then
+            cat "$RUNNER_TEMP/css-evidence/"*-server.log
+            exit 1
+          fi
+      - name: Upload browser evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: css-overlay-parity
+          path: ${{ runner.temp }}/css-evidence/
+          if-no-files-found: warn

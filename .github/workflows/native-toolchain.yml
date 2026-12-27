@@ -11,6 +11,7 @@ on:
       - migration/css-cp02b-native-display
       - migration/css-cp02c-native-form
       - migration/css-cp02d-native-batch
+      - migration/css-cp02e-native-overlays
   pull_request:
     branches:
       - main

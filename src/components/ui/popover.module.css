@@ -1,0 +1,14 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .content {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+    z-index: 50;
+    width: 18rem;
+    transform-origin: var(--radix-popover-content-transform-origin);
+    border-radius: calc(var(--radius) - 2px);
+    border: 1px solid var(--border);
+    padding: 1rem;
+  }
+}

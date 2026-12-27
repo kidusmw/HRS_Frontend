@@ -1,0 +1,25 @@
+@layer theme, base, components, utilities;
+
+@layer components {
+  .content {
+    background-color: var(--foreground);
+    color: var(--background);
+    z-index: 50;
+    width: fit-content;
+    transform-origin: var(--radix-tooltip-content-transform-origin);
+    border-radius: calc(var(--radius) - 2px);
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-wrap: balance;
+  }
+
+  .arrow {
+    background-color: var(--foreground);
+    fill: var(--foreground);
+    z-index: 50;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 2px;
+  }
+}
