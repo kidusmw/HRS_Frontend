@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse } from "msw/http";
 import { setupServer } from "msw/node";
 
 test("MSW Node intercepts a JSON contract and rejects unhandled requests", async () => {
@@ -11,13 +11,13 @@ test("MSW Node intercepts a JSON contract and rejects unhandled requests", async
       return HttpResponse.json({ title: "Mocked qualification" });
     }),
   );
-  server.listen({ onUnhandledRequest: "error" });
+  server.listen({ onUnhandledFrame: "error" });
   try {
     const response = await fetch(url);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ title: "Mocked qualification" });
     expect(calls).toBe(1);
-    await expect(fetch(url + "/unexpected")).rejects.toThrow();
+    await expect(fetch(url + "/unexpected")).rejects.toThrow(/cannot bypass|unhandled|matching request handler/i);
   } finally {
     server.close();
   }
