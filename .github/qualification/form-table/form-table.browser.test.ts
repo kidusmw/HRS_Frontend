@@ -8,7 +8,9 @@ test("portable form validates and submits through a host callback", async () => 
   const screen = await render(FormProbe, { onAccepted });
   await screen.getByRole("textbox", { name: "Guest name" }).fill("Al");
   await screen.getByRole("button", { name: "Accept name" }).click();
-  await expect.poll(() => screen.getByRole("alert").query()?.textContent).toContain("Name is too short");
+  await expect
+    .poll(() => screen.getByRole("alert").query()?.textContent)
+    .toContain("Name is too short");
   expect(onAccepted).not.toHaveBeenCalled();
   await screen.getByRole("textbox", { name: "Guest name" }).fill("Alice");
   await screen.getByRole("button", { name: "Accept name" }).click();

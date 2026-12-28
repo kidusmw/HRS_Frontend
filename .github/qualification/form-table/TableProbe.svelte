@@ -44,13 +44,19 @@
 </button>
 <button type="button" onclick={() => (data = [...data, { name: "Amara" }])}>Add row</button>
 <table>
-  <caption>Qualification guests</caption>
+  <caption>
+    Qualification guests
+  </caption>
   <thead>
-    <tr><th scope="col">Guest</th></tr>
+    <tr>
+      <th scope="col">Guest</th>
+    </tr>
   </thead>
   <tbody>
     {#each table.getRowModel().rows as row (row.id)}
-      <tr><td>{row.original.name}</td></tr>
+      <tr>
+        <td>{row.original.name}</td>
+      </tr>
     {/each}
   </tbody>
 </table>

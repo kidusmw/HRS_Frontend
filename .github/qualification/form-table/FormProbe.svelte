@@ -17,7 +17,9 @@
 >
   <form.Field
     name="name"
-    validators={{ onChange: ({ value }) => (value.trim().length >= 3 ? undefined : "Name is too short") }}
+    validators={{
+      onChange: ({ value }) => (value.trim().length >= 3 ? undefined : "Name is too short"),
+    }}
   >
     {#snippet children(field)}
       <label for="qualification-name">Guest name</label>
