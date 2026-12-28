@@ -35,6 +35,17 @@ jobs:
           # Remove root orchestration only from the scratch npm control.
           rm baseline/package.json baseline/bun.lock baseline/bunfig.toml
           cp candidate/{package.json,bunfig.toml,bun.lock} evidence/
+      - name: Trial only - inject equivalent legacy text change in both scratch trees
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification"
+          for tree in baseline candidate; do
+            file="$tree/apps/legacy/index.html"
+            grep -F '<title>Stay Finder</title>' "$file"
+            sed -i 's/<title>Stay Finder<\/title>/<title>Stay Finder CI change probe<\/title>/' "$file"
+            grep -F '<title>Stay Finder CI change probe</title>' "$file"
+          done
       - name: Capture npm baseline
         shell: bash
         run: |
@@ -124,147 +135,11 @@ jobs:
           if (failed) process.exitCode = 1;
           NODE
           node compare.mjs
-      - name: Upload qualification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bun-workspace-qualification
-          path: ${{ runner.temp }}/bun-qualification/evidence/
-          if-no-files-found: warn
-          retention-days: 14
-  combined-foundation:
-    name: Combined foundation
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: '1.5.0'
-      - name: Verify exact baseline and prepare combined workspace
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/stayfinder-combined"/{candidate,baseline,evidence}
-          cd "$RUNNER_TEMP/stayfinder-combined"
-          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
-          git -C "$GITHUB_WORKSPACE" archive 59a86fc23c9792752a20f7d56ecc265e699512e1 | tar -x -C baseline
-          cd baseline
-          bun install --frozen-lockfile
-          npm run test -- --run
-          npm run build
-      - name: Verify committed combined workspace with frozen install
-        id: combined_install
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          cp package.json bun.lock bunfig.toml ../evidence/
-          cp -r patches ../evidence/
-          bun run legacy:install
-          for name in '@testing-library/dom' lightningcss '@swc/helpers' '@vitest/browser'; do
-            test ! -e "node_modules/.bun/node_modules/$name"
-          done
-          cmp bun.lock ../evidence/bun.lock
-          cmp package.json ../evidence/package.json
-          cmp bunfig.toml ../evidence/bunfig.toml
-          bun pm untrusted | tee ../evidence/untrusted-scripts.txt
-      - name: Legacy regression tests and byte-identical build
-        id: legacy
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          npm run test -- --run
-          npm run build
-          diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
-      - name: Compare resolved dependency edges and build bytes
-        if: ${{ !cancelled() && steps.legacy.outcome == 'success' }}
-        id: parity
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined"
-          cat > compare.mjs <<'NODE'
-          import fs from 'node:fs';
-          import path from 'node:path';
-          import { createHash } from 'node:crypto';
-          const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
-          const resolve = (from, name) => {
-            let dir = from;
-            while (true) {
-              const p = path.join(dir, 'node_modules', name, 'package.json');
-              if (fs.existsSync(p)) return fs.realpathSync(path.dirname(p));
-              const parent = path.dirname(dir);
-              if (dir === parent) return null;
-              dir = parent;
-            }
-          };
-          function graph(dir) {
-            const visited = new Set(), edges = new Set();
-            function visit(location, root = false) {
-              location = fs.realpathSync(location);
-              if (visited.has(location)) return;
-              visited.add(location);
-              const pkg = read(path.join(location, 'package.json'));
-              const fields = root ? ['dependencies','devDependencies','optionalDependencies','peerDependencies'] : ['dependencies','optionalDependencies','peerDependencies'];
-              for (const field of fields) {
-                for (const name of Object.keys(pkg[field] ?? {})) {
-                  const dest = resolve(location, name);
-                  const target = dest ? read(path.join(dest, 'package.json')) : null;
-                  edges.add(JSON.stringify([pkg.name,pkg.version,field,name,target?.version ?? null]));
-                  if (dest) visit(dest);
-                }
-              }
-            }
-            visit(dir, true);
-            return [...edges].sort();
-          }
-          function output(dir) {
-            const result = {};
-            function walk(current) {
-              for (const e of fs.readdirSync(current, {withFileTypes:true})) {
-                const p = path.join(current,e.name);
-                if (e.isDirectory()) walk(p);
-                else if (e.isFile()) result[path.relative(dir,p)] = createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-                else throw new Error('Unexpected build entry: ' + p);
-              }
-            }
-            walk(dir);
-            return Object.fromEntries(Object.entries(result).sort(([a],[b])=>a.localeCompare(b)));
-          }
-          let failed = false;
-          for (const [label, fn, suffix] of [['dependencies', graph, ''], ['build', output, '/dist']]) {
-            const a = fn(path.resolve('baseline/apps/legacy' + suffix));
-            const b = fn(path.resolve('candidate/apps/legacy' + suffix));
-            fs.writeFileSync('evidence/' + label + '-npm.json', JSON.stringify(a,null,2));
-            fs.writeFileSync('evidence/' + label + '-bun.json', JSON.stringify(b,null,2));
-            const equal = JSON.stringify(a) === JSON.stringify(b);
-            console.log(label + ': ' + (equal ? 'MATCH' : 'DIFFERENT'));
-            if (!equal) {
-              failed = true;
-              if (label === 'dependencies') {
-                const left = new Set(a), right = new Set(b);
-                console.log('Baseline-only edges:', a.filter(edge => !right.has(edge)));
-                console.log('Candidate-only edges:', b.filter(edge => !left.has(edge)));
-              }
-            }
-          }
-          if (failed) process.exitCode = 1;
-          NODE
-          node compare.mjs
       - name: Inspect optional peer resolution in qualified installation
-        if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined"
+          cd "$RUNNER_TEMP/bun-qualification"
           node --input-type=module <<'NODE' | tee evidence/optional-peer-resolution.txt
           import fs from 'node:fs';
           import path from 'node:path';
@@ -287,6 +162,95 @@ jobs:
             }
           }
           NODE
+      - name: Trial only - confirm intentional build change and reject mismatched bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification"
+          for tree in baseline candidate; do
+            grep -F '<title>Stay Finder CI change probe</title>' "$tree/apps/legacy/dist/index.html"
+          done
+          cp candidate/apps/legacy/dist/index.html "$RUNNER_TEMP/parity-index-original.html"
+          trap 'cp "$RUNNER_TEMP/parity-index-original.html" candidate/apps/legacy/dist/index.html' EXIT
+          printf '\n<!-- deliberately mismatched output -->\n' >> candidate/apps/legacy/dist/index.html
+          if node compare.mjs > evidence/deliberate-parity-failure.txt 2>&1; then
+            cat evidence/deliberate-parity-failure.txt
+            echo 'Parity gate accepted unequal build output'
+            exit 1
+          fi
+          cat evidence/deliberate-parity-failure.txt
+          grep -F 'dependencies: MATCH' evidence/deliberate-parity-failure.txt
+          grep -F 'build: DIFFERENT' evidence/deliberate-parity-failure.txt
+          cp "$RUNNER_TEMP/parity-index-original.html" candidate/apps/legacy/dist/index.html
+          node compare.mjs
+          trap - EXIT
+      - name: Upload qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bun-workspace-qualification
+          path: ${{ runner.temp }}/bun-qualification/evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  combined-foundation:
+    name: Combined foundation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Prepare current combined workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(bun --version)" = "1.5.0"
+          mkdir -p "$RUNNER_TEMP/stayfinder-combined"/{candidate,evidence}
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$RUNNER_TEMP/stayfinder-combined/candidate"
+      - name: Trial only - inject legacy text change in scratch combined workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          grep -F '<title>Stay Finder</title>' apps/legacy/index.html
+          sed -i 's/<title>Stay Finder<\/title>/<title>Stay Finder CI change probe<\/title>/' apps/legacy/index.html
+          grep -F '<title>Stay Finder CI change probe</title>' apps/legacy/index.html
+      - name: Verify committed combined workspace with frozen install
+        id: combined_install
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          cp package.json bun.lock bunfig.toml ../evidence/
+          cp -r patches ../evidence/
+          bun run legacy:install
+          for name in '@testing-library/dom' lightningcss '@swc/helpers' '@vitest/browser'; do
+            test ! -e "node_modules/.bun/node_modules/$name"
+          done
+          cmp bun.lock ../evidence/bun.lock
+          cmp package.json ../evidence/package.json
+          cmp bunfig.toml ../evidence/bunfig.toml
+          bun pm untrusted | tee ../evidence/untrusted-scripts.txt
+      - name: Verify current legacy regression tests and production build
+        id: legacy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          npm run test -- --run
+          npm run build
+          test -s apps/legacy/dist/index.html
+      - name: Trial only - verify changed legacy build is accepted
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -F '<title>Stay Finder CI change probe</title>' "$RUNNER_TEMP/stayfinder-combined/candidate/apps/legacy/dist/index.html"
       - uses: actions/setup-node@v4
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         id: new_node

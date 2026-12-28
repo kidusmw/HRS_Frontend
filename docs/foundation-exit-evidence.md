@@ -15,7 +15,7 @@ Evidence baseline: `eb4e48dc0b35e07232333cf694388730d5d3049c` (develop). Stable 
 | Architecture enforcement | [PR 72](https://github.com/kidusmw/HRS_Frontend/pull/72), [run 52205282619](https://github.com/kidusmw/HRS_Frontend/actions/runs/52205282619) | 18 negative and 4 positive fixtures; static guardrail, not security boundary or proof of lifecycle correctness. |
 | Consolidated CI | [PR 73](https://github.com/kidusmw/HRS_Frontend/pull/73), [run 52206593843](https://github.com/kidusmw/HRS_Frontend/actions/runs/52206593843) | Independent npm parity and combined foundation jobs passed, Vercel passed. All prior gates retained. |
 
-CI compares legacy dependency edges and build bytes against independent npm and pinned Bun baselines, not identical peer-instance topology. Existing legacy audit findings and bundle-size warnings are not resolved by this phase. Root install alias must use the same peer omission policy as Vercel and CI.
+The historical pinned Bun baseline comparison established relocation and toolchain migration parity. Following independent review F01, permanent CI compares legacy dependency edges and build bytes between equivalent current-source npm and Bun builds in the independent parity job, not against historical application output. The combined job still runs current legacy tests/build and all new stack gates. Edge equality is not identical peer-instance topology. Existing legacy audit findings and bundle-size warnings are not resolved by this phase. Root install alias must use the same peer omission policy as Vercel and CI.
 
 ## Deployment consumer classification
 
@@ -35,3 +35,7 @@ CI compares legacy dependency edges and build bytes against independent npm and 
 - Independent foundation review must cover the cumulative changes from stable main and return a clear verdict with blockers and limitations.
 - Owner explicitly approves promotion to main after review; until then keep main unchanged. Branches reported unprotected during PR 73; detailed protection API was inaccessible. No protection change is implied.
 - Application Foundation, real REST and shared authentication, visual baselines and human approval, operational telemetry, security/financial/inventory checks, and production cutover retain their own acceptance criteria. This record does not waive them.
+
+## Independent review remediation F01
+
+The frozen candidate `6b246e3d64518d703941f0a11aeaf2becf5ba2d7` received REQUEST CHANGES. F01 removes the immutable historical build constraint from permanent CI without removing same-source npm/Bun parity or current regression/build gates. A bounded scratch-only trial injects the same benign HTML title edit into the two parity trees and the combined tree; the comparator must also reject deliberately unequal output and pass again after restoration. The trial steps will be removed and the actual committed configuration requalified before merging. F02 deployment consumers, F03 source enforcement, F04 branch protection and independent re-review remain open. No main promotion.
