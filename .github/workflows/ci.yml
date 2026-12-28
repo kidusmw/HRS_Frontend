@@ -1,22 +1,139 @@
-name: SvelteKit combined foundation qualification
+name: Frontend CI
+
 on:
   pull_request:
-    branches: [develop]
-    paths:
-      - 'apps/web/**'
-      - 'packages/**'
-      - 'patches/**'
-      - 'apps/legacy/**'
-      - '.oxlintrc.foundation.json'
-      - 'vercel.json'
-      - 'package.json'
-      - 'bun.lock'
-      - 'bunfig.toml'
-      - '.github/workflows/sveltekit-foundation-qualification.yml'
+    branches: [develop, main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  qualify:
+  npm-parity:
+    name: Legacy npm parity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Prepare isolated baseline and committed workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(bun --version)" = "1.5.0"
+          mkdir -p "$RUNNER_TEMP/bun-qualification"/{baseline,candidate,evidence}
+          cd "$RUNNER_TEMP/bun-qualification"
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C baseline
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
+          # Remove root orchestration only from the scratch npm control.
+          rm baseline/package.json baseline/bun.lock baseline/bunfig.toml
+          cp candidate/{package.json,bunfig.toml,bun.lock} evidence/
+      - name: Capture npm baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification/baseline/apps/legacy"
+          npm ci
+          npm run test -- --run
+          npm run build
+      - name: Install committed Bun workspace frozen
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification/candidate"
+          bun install --frozen-lockfile --omit=peer
+          cmp bun.lock "$RUNNER_TEMP/bun-qualification/evidence/bun.lock"
+          bun pm untrusted | tee "$RUNNER_TEMP/bun-qualification/evidence/untrusted-scripts.txt"
+      - name: Verify legacy tests and build through root delegation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification/candidate"
+          npm run test -- --run
+          npm run build
+      - name: Compare resolved dependency edges and build bytes
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification"
+          cat > compare.mjs <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const resolve = (from, name) => {
+            let dir = from;
+            while (true) {
+              const p = path.join(dir, 'node_modules', name, 'package.json');
+              if (fs.existsSync(p)) return fs.realpathSync(path.dirname(p));
+              const parent = path.dirname(dir);
+              if (dir === parent) return null;
+              dir = parent;
+            }
+          };
+          function graph(dir) {
+            const visited = new Set(), edges = new Set();
+            function visit(location, root = false) {
+              location = fs.realpathSync(location);
+              if (visited.has(location)) return;
+              visited.add(location);
+              const pkg = read(path.join(location, 'package.json'));
+              const fields = root ? ['dependencies','devDependencies','optionalDependencies','peerDependencies'] : ['dependencies','optionalDependencies','peerDependencies'];
+              for (const field of fields) {
+                for (const name of Object.keys(pkg[field] ?? {})) {
+                  const dest = resolve(location, name);
+                  const target = dest ? read(path.join(dest, 'package.json')) : null;
+                  edges.add(JSON.stringify([pkg.name,pkg.version,field,name,target?.version ?? null]));
+                  if (dest) visit(dest);
+                }
+              }
+            }
+            visit(dir, true);
+            return [...edges].sort();
+          }
+          function output(dir) {
+            const result = {};
+            function walk(current) {
+              for (const e of fs.readdirSync(current, {withFileTypes:true})) {
+                const p = path.join(current,e.name);
+                if (e.isDirectory()) walk(p);
+                else if (e.isFile()) result[path.relative(dir,p)] = createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+                else throw new Error('Unexpected build entry: ' + p);
+              }
+            }
+            walk(dir);
+            return Object.fromEntries(Object.entries(result).sort(([a],[b])=>a.localeCompare(b)));
+          }
+          let failed = false;
+          for (const [label, fn, suffix] of [['dependencies', graph, ''], ['build', output, '/dist']]) {
+            const a = fn(path.resolve('baseline/apps/legacy' + suffix));
+            const b = fn(path.resolve('candidate/apps/legacy' + suffix));
+            fs.writeFileSync('evidence/' + label + '-npm.json', JSON.stringify(a,null,2));
+            fs.writeFileSync('evidence/' + label + '-bun.json', JSON.stringify(b,null,2));
+            const equal = JSON.stringify(a) === JSON.stringify(b);
+            console.log(label + ': ' + (equal ? 'MATCH' : 'DIFFERENT'));
+            if (!equal) failed = true;
+          }
+          if (failed) process.exitCode = 1;
+          NODE
+          node compare.mjs
+      - name: Upload qualification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bun-workspace-qualification
+          path: ${{ runner.temp }}/bun-qualification/evidence/
+          if-no-files-found: warn
+          retention-days: 14
+  combined-foundation:
+    name: Combined foundation
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
