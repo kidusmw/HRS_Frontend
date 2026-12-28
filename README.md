@@ -41,3 +41,7 @@ The historical Dockerfile and .dockerignore remain preserved. The Dockerfile ref
 ## Integration policy
 
 Implementation branches target develop after technical qualification. Independent review of the complete Repository Foundation and explicit owner approval are required before promotion into main. The qualification fixtures establish the core stack, not full application, REST, or release readiness.
+
+## HTTP and Query compatibility
+
+Ky 2.3.0, TanStack Svelte Query 6.4.14 and Query Core 5.108.11 passed the bounded combined trial [52199809052](https://github.com/kidusmw/HRS_Frontend/actions/runs/52199809052). The activated lockfile SHA-256 is `3aeaa6143517b1aa02723002f980e5d66c2858d4305a9f90f3f5a533ad66f3ab`. The fixtures demonstrate Ky retry disabled, Query-owned bounded HTTP 5xx read retries, permanent failures, malformed successful payloads, single-attempt direct GET/POST and Svelte Query rendering in actual Kit Browser Mode. These are qualification fixtures, not the production transport or complete retry policy. Cancellation, rate-limit handling, session isolation, financial reconciliation and real Laravel integration remain separate REST gates.
