@@ -32,15 +32,14 @@ jobs:
           cd "$RUNNER_TEMP/bun-qualification"
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C baseline
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
-          # Remove root orchestration only from the scratch npm control.
-          rm baseline/package.json baseline/bun.lock baseline/bunfig.toml
+          # npm is a scratch-only historical compatibility reference, not an application install path.
           cp candidate/{package.json,bunfig.toml,bun.lock} evidence/
-      - name: Capture npm baseline
+      - name: Capture isolated npm compatibility reference
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/bun-qualification/baseline/apps/legacy"
-          npm ci
+          npm ci --workspaces=false
           npm run test -- --run
           npm run build
       - name: Install committed Bun workspace frozen
@@ -56,8 +55,30 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/bun-qualification/candidate"
-          npm run test -- --run
-          npm run build
+          bun run test --run
+          bun run build
+      - name: Verify root Bun dev and preview delegation
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bun-qualification/candidate"
+          for mode in dev preview; do
+            port=4191
+            if [ "$mode" = preview ]; then port=4192; fi
+            bun run "$mode" --host 127.0.0.1 --port "$port" --strictPort > "../evidence/bun-$mode.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            ready=0
+            for i in {1..30}; do
+              if curl -fsS "http://127.0.0.1:$port/" > "../evidence/bun-$mode.html"; then ready=1; break; fi
+              sleep 1
+            done
+            test "$ready" = 1
+            grep -F '<title>Stay Finder</title>' "../evidence/bun-$mode.html"
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            trap - EXIT
+          done
       - name: Compare resolved dependency edges and build bytes
         shell: bash
         run: |
@@ -151,52 +172,6 @@ jobs:
             }
           }
           NODE
-      - name: F02 trial only - investigate full checkout npm installation
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/bun-qualification"
-          mkdir -p npm-probes evidence/npm-probes
-          npm --version | tee evidence/npm-probes/npm-version.txt
-          make_copy() {
-            mkdir "npm-probes/$1"
-            git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "npm-probes/$1"
-          }
-          probe() {
-            local label="$1" workdir="$2" rc=0
-            shift 2
-            if (cd "$workdir" && timeout 180s "$@") > "evidence/npm-probes/$label.log" 2>&1; then
-              rc=0
-            else
-              rc=$?
-            fi
-            printf '%s exit=%s\n' "$label" "$rc" | tee -a evidence/npm-probes/results.txt
-            grep -Ei 'EUNSUPPORTEDPROTOCOL|EUSAGE|Unsupported URL Type|npm error code|npm ERR! code|added [0-9]+ packages|up to date' "evidence/npm-probes/$label.log" | tail -20 || true
-            return "$rc"
-          }
-          make_copy root-install
-          probe root-install npm-probes/root-install npm install --package-lock-only --ignore-scripts --no-audit --no-fund || true
-          make_copy nested-install
-          probe nested-install npm-probes/nested-install/apps/legacy npm install --package-lock-only --ignore-scripts --no-audit --no-fund || true
-          make_copy nested-ci
-          probe nested-ci npm-probes/nested-ci/apps/legacy npm ci --no-audit --no-fund || true
-          make_copy optout
-          if probe optout-ci npm-probes/optout/apps/legacy npm ci --workspaces=false --no-audit --no-fund; then
-            probe optout-test npm-probes/optout/apps/legacy npm run test -- --run || true
-            if probe optout-build npm-probes/optout/apps/legacy npm run build; then
-              probe optout-build-parity "$PWD" diff -qr baseline/apps/legacy/dist npm-probes/optout/apps/legacy/dist || true
-            fi
-            probe optout-lock-parity "$PWD" cmp baseline/apps/legacy/package-lock.json npm-probes/optout/apps/legacy/package-lock.json || true
-          fi
-          make_copy prefix-optout
-          if probe prefix-optout-ci npm-probes/prefix-optout npm --prefix apps/legacy --workspaces=false ci --no-audit --no-fund; then
-            probe prefix-optout-test npm-probes/prefix-optout npm --prefix apps/legacy --workspaces=false run test -- --run || true
-            if probe prefix-optout-build npm-probes/prefix-optout npm --prefix apps/legacy --workspaces=false run build; then
-              probe prefix-optout-build-parity "$PWD" diff -qr baseline/apps/legacy/dist npm-probes/prefix-optout/apps/legacy/dist || true
-            fi
-            probe prefix-optout-lock-parity "$PWD" cmp baseline/apps/legacy/package-lock.json npm-probes/prefix-optout/apps/legacy/package-lock.json || true
-          fi
-          cat evidence/npm-probes/results.txt
       - name: Upload qualification evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -248,8 +223,8 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          npm run test -- --run
-          npm run build
+          bun run test --run
+          bun run build
           test -s apps/legacy/dist/index.html
       - uses: actions/setup-node@v4
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}

@@ -3,10 +3,10 @@
   "private": true,
   "scripts": {
     "legacy:install": "bun install --frozen-lockfile --omit=peer",
-    "dev": "npm --prefix apps/legacy run dev --",
-    "test": "npm --prefix apps/legacy run test --",
-    "build": "npm --prefix apps/legacy run build",
-    "preview": "npm --prefix apps/legacy run preview --"
+    "dev": "cd apps/legacy && bun run dev",
+    "test": "cd apps/legacy && bun run test",
+    "build": "cd apps/legacy && bun run build",
+    "preview": "cd apps/legacy && bun run preview"
   },
   "workspaces": [
     "apps/legacy",
