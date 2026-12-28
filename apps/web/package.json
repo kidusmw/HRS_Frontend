@@ -11,6 +11,7 @@
     "test:browser": "vp test run"
   },
   "dependencies": {
+    "@grafana/faro-web-sdk": "2.18.0",
     "@stayfinder/contracts": "workspace:*",
     "@stayfinder/views": "workspace:*",
     "@tanstack/query-core": "5.108.11",
