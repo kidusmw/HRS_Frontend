@@ -288,6 +288,13 @@ jobs:
               bun run check
             )
           done
+      - name: Exercise MSW Node in Vite+ Vitest
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
+          bun run vp test run --config qualification/vitest.node.config.ts
       - name: Scope lint and format checks to new application and packages
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         shell: bash
