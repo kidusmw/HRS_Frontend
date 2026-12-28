@@ -45,3 +45,7 @@ Implementation branches target develop after technical qualification. Independen
 ## HTTP and Query compatibility
 
 Ky 2.3.0, TanStack Svelte Query 6.4.14 and Query Core 5.108.11 passed the bounded combined trial [52199809052](https://github.com/kidusmw/HRS_Frontend/actions/runs/52199809052). The activated lockfile SHA-256 is `3aeaa6143517b1aa02723002f980e5d66c2858d4305a9f90f3f5a533ad66f3ab`. The fixtures demonstrate Ky retry disabled, Query-owned bounded HTTP 5xx read retries, permanent failures, malformed successful payloads, single-attempt direct GET/POST and Svelte Query rendering in actual Kit Browser Mode. These are qualification fixtures, not the production transport or complete retry policy. Cancellation, rate-limit handling, session isolation, financial reconciliation and real Laravel integration remain separate REST gates.
+
+## Portable Form and Table compatibility
+
+TanStack Svelte Form 1.33.6 and Svelte Table 9.3.8 passed the combined trial [52201944329](https://github.com/kidusmw/HRS_Frontend/actions/runs/52201944329). The activated lockfile SHA-256 is `48b6b7a0ce9b368a9441d888398a0c63409b3f4e278a166b48147ee4947c3f4d`. The portable views package exposes representative qualification fixtures exercising invalid submission prevention, a host callback, column filtering, sorting and reactive row updates in Kit Browser Mode. They are not production guest forms or inventory tables, and do not perform HTTP or backend operations.
