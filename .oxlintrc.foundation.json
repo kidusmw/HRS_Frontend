@@ -29,7 +29,10 @@
               "ky",
               "@tanstack/*",
               "$app/*",
-              "$lib/*"
+              "$lib/*",
+              "**/apps/**",
+              "**/views/**",
+              "**/legacy/**"
             ]
           }
         ]
@@ -54,7 +57,10 @@
               "@tanstack/svelte-query",
               "@tanstack/query-core",
               "@stayfinder/contracts/wire",
-              "@stayfinder/contracts/wire/*"
+              "@stayfinder/contracts/wire/*",
+              "**/apps/**",
+              "**/contracts/src/**",
+              "**/legacy/**"
             ]
           }
         ]

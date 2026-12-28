@@ -306,9 +306,51 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           failed=0
-          apps/web/node_modules/.bin/oxlint --deny-warnings -c apps/web/.oxlintrc.json apps/web/src apps/web/vite.config.ts apps/web/qualification packages/contracts/src packages/views/src || failed=1
+          apps/web/node_modules/.bin/oxlint --deny-warnings -c .oxlintrc.foundation.json apps/web/src apps/web/vite.config.ts apps/web/qualification packages/contracts/src packages/views/src || failed=1
           apps/web/node_modules/.bin/oxfmt --check apps/web/src apps/web/vite.config.ts apps/web/qualification apps/web/tsconfig.json apps/web/package.json packages/contracts/src packages/contracts/tsconfig.json packages/contracts/package.json packages/views/src packages/views/tsconfig.json packages/views/package.json || failed=1
           exit "$failed"
+      - name: Verify architecture restrictions with deliberate violations
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          for dir in packages/contracts packages/views; do
+            probe="$dir/src/qualification-boundary-probe.ts"
+            test ! -e "$probe"
+            trap 'rm -f "$probe"' EXIT
+            if [ "$dir" = packages/contracts ]; then
+              printf 'export { default } from "@stayfinder/views/foundation";\n' > "$probe"
+            else
+              printf 'export { goto } from "$app/navigation";\n' > "$probe"
+            fi
+            if apps/web/node_modules/.bin/oxlint --deny-warnings -c .oxlintrc.foundation.json "$probe" > "$RUNNER_TEMP/boundary.log" 2>&1; then
+              cat "$RUNNER_TEMP/boundary.log"
+              echo "Boundary rule did not reject $probe"
+              exit 1
+            fi
+            cat "$RUNNER_TEMP/boundary.log"
+            grep -E 'no-restricted-imports|restricted import' "$RUNNER_TEMP/boundary.log"
+            rm "$probe"
+          done
+      - name: Generate exact formatting corrections for review
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          files=(apps/web/package.json apps/web/qualification/serve.mjs apps/web/qualification/smoke.mjs apps/web/src/foundation.browser.test.ts apps/web/tsconfig.json packages/contracts/tsconfig.json packages/views/package.json packages/views/tsconfig.json)
+          apps/web/node_modules/.bin/oxfmt "${files[@]}"
+          apps/web/node_modules/.bin/oxfmt --check "${files[@]}"
+          node --input-type=module - "${files[@]}" <<'NODE'
+          import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          for (const file of process.argv.slice(2)) {
+            const data = fs.readFileSync(file,'utf8');
+            const sha = createHash('sha256').update(data).digest('hex');
+            console.log('FORMAT_RELAY '+JSON.stringify({file,sha,data}));
+          }
+          NODE
       - name: Upload candidate workspace lock and evidence
         if: always()
         uses: actions/upload-artifact@v4
