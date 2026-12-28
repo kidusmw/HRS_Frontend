@@ -336,23 +336,6 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           node apps/web/qualification/architecture.ts | tee ../evidence/architecture-boundaries.txt
-      - name: Capture exact architecture checker formatting if needed
-        if: ${{ failure() && steps.new_node.outcome == 'success' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          file=apps/web/qualification/architecture.ts
-          apps/web/node_modules/.bin/oxfmt "$file"
-          apps/web/node_modules/.bin/oxfmt --check "$file"
-          node --input-type=module - "$file" <<'NODE'
-          import fs from 'node:fs';
-          import { createHash } from 'node:crypto';
-          const file = process.argv[2];
-          const data = fs.readFileSync(file,'utf8');
-          const git = createHash('sha1').update('blob '+Buffer.byteLength(data)+'\0').update(data).digest('hex');
-          console.log('FORMAT_RELAY '+JSON.stringify({file,git,data}));
-          NODE
       - name: Record committed workspace hashes
         if: ${{ success() }}
         shell: bash

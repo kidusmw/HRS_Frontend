@@ -72,7 +72,10 @@ const manifests = Object.fromEntries(
 
 function within(parent: string, child: string): boolean {
   const relative = path.relative(parent, child);
-  return relative === "" || (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative));
+  return (
+    relative === "" ||
+    (!relative.startsWith(".." + path.sep) && relative !== ".." && !path.isAbsolute(relative))
+  );
 }
 
 function packageName(specifier: string): string {
@@ -87,7 +90,9 @@ function publicExport(scope: SharedScope, specifier: string): boolean {
 }
 
 function serverPath(file: string): boolean {
-  return /(?:^|\/)server(?:\/|$)|(?:^|\/)\+server\.|(?:^|\/)\+[^/]+\.server\.|\.server\.|\.remote\./.test(file);
+  return /(?:^|\/)server(?:\/|$)|(?:^|\/)\+server\.|(?:^|\/)\+[^/]+\.server\.|\.server\.|\.remote\./.test(
+    file,
+  );
 }
 
 function importViolation(scope: Scope, file: string, specifier: string): string | null {
@@ -98,7 +103,11 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
     if (scope === "web" && serverPath(specifier)) return "server module import";
     return null;
   }
-  if (specifier.startsWith("/") || specifier.includes("\\") || specifier.split("/").includes("..")) {
+  if (
+    specifier.startsWith("/") ||
+    specifier.includes("\\") ||
+    specifier.split("/").includes("..")
+  ) {
     return "nonportable or escaping import";
   }
   if (scope === "web") {
@@ -117,13 +126,19 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
   const name = packageName(specifier);
   if (name === "@stayfinder/contracts") {
     if (scope === "contracts") return "use relative imports within contracts";
-    if (scope === "views" && specifier !== "@stayfinder/contracts/view" && !specifier.startsWith("@stayfinder/contracts/view/")) {
+    if (
+      scope === "views" &&
+      specifier !== "@stayfinder/contracts/view" &&
+      !specifier.startsWith("@stayfinder/contracts/view/")
+    ) {
       return "views may consume only public view contracts";
     }
     return publicExport("contracts", specifier) ? null : "nonpublic contract import";
   }
   if (name === "@stayfinder/views") {
-    return scope === "web" && publicExport("views", specifier) ? null : "nonpublic or reverse view dependency";
+    return scope === "web" && publicExport("views", specifier)
+      ? null
+      : "nonpublic or reverse view dependency";
   }
   const manifest = manifests[scope];
   const declared = {
@@ -146,13 +161,18 @@ function literal(value: unknown): string | null {
 function checkSource(scope: Scope, file: string, source: string): string[] {
   const violations: string[] = [];
   const report = (message: string) => violations.push(file + ": " + message);
-  if (scope === "web" && serverPath(file.slice(scopes.web.length + 1))) report("server-side file is prohibited");
-  if (scope === "contracts" && file.endsWith(".svelte")) report("contracts cannot contain Svelte components");
+  if (scope === "web" && serverPath(file.slice(scopes.web.length + 1)))
+    report("server-side file is prohibited");
+  if (scope === "contracts" && file.endsWith(".svelte"))
+    report("contracts cannot contain Svelte components");
   let ast: unknown;
   try {
-    ast = parse(file.endsWith(".svelte") ? source : '<script lang="ts">\n' + source + "\n</script>", {
-      modern: true,
-    });
+    ast = parse(
+      file.endsWith(".svelte") ? source : '<script lang="ts">\n' + source + "\n</script>",
+      {
+        modern: true,
+      },
+    );
   } catch (error) {
     report("cannot parse source: " + (error instanceof Error ? error.message : String(error)));
     return violations;
@@ -171,7 +191,11 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     const node = record(value);
     if (!node || seen.has(node)) return;
     seen.add(node);
-    if (node.type === "ImportDeclaration" || node.type === "ExportNamedDeclaration" || node.type === "ExportAllDeclaration") {
+    if (
+      node.type === "ImportDeclaration" ||
+      node.type === "ExportNamedDeclaration" ||
+      node.type === "ExportAllDeclaration"
+    ) {
       if (node.source) checkImport(node.source);
     }
     if (node.type === "ImportExpression") checkImport(node.source);
@@ -179,13 +203,23 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     if (node.type === "CallExpression" && record(node.callee)?.type === "Import") {
       checkImport(Array.isArray(node.arguments) ? node.arguments[0] : undefined);
     }
-    if (node.type === "Identifier" && node.name === "require") report("CommonJS require is prohibited");
+    if (node.type === "Identifier" && node.name === "require")
+      report("CommonJS require is prohibited");
     if (node.type === "TSImportEqualsDeclaration") report("TypeScript import equals is prohibited");
-    if (node.type === "Identifier" && typeof node.name === "string" && forbiddenGlobals[scope].has(node.name)) {
+    if (
+      node.type === "Identifier" &&
+      typeof node.name === "string" &&
+      forbiddenGlobals[scope].has(node.name)
+    ) {
       report("forbidden shared browser/network identifier: " + node.name);
     }
     const property = literal(node.property);
-    if (node.type === "MemberExpression" && node.computed && property !== null && forbiddenGlobals[scope].has(property)) {
+    if (
+      node.type === "MemberExpression" &&
+      node.computed &&
+      property !== null &&
+      forbiddenGlobals[scope].has(property)
+    ) {
       report("forbidden shared browser/network property: " + property);
     }
     if (
@@ -211,7 +245,8 @@ function scan(scope: Scope): string[] {
   const manifest = manifests[scope];
   if (scope !== "web") {
     for (const name of Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })) {
-      if (!allowedShared[scope].includes(name)) violations.push(scopes[scope] + ": forbidden manifest dependency: " + name);
+      if (!allowedShared[scope].includes(name))
+        violations.push(scopes[scope] + ": forbidden manifest dependency: " + name);
     }
   }
   function walk(dir: string): void {
@@ -234,35 +269,142 @@ function scan(scope: Scope): string[] {
 
 function selfTest() {
   const cases: [Scope, string, string, string][] = [
-    ["contracts", "packages/contracts/src/probe.ts", 'import type { X } from "@stayfinder/views/foundation";', "reverse view dependency"],
-    ["contracts", "packages/contracts/src/probe.ts", 'type X = import("@stayfinder/views/foundation").X;', "reverse view dependency"],
-    ["contracts", "packages/contracts/src/probe.ts", "export const a = window.location;", "forbidden shared browser/network identifier"],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">import { goto } from "$app/navigation";</script>', "undeclared dependency"],
-    ["views", "packages/views/src/Probe.svelte", '<script module lang="ts">export { default } from "ky";</script>', "undeclared dependency"],
-    ["views", "packages/views/src/probe.ts", 'export * from "@stayfinder/contracts/wire";', "only public view contracts"],
-    ["views", "packages/views/src/probe.ts", 'export * from "../../../apps/web/src/routes/+page";', "relative import escapes source scope"],
-    ["views", "packages/views/src/Probe.svelte", '<button onclick={() => window["localStorage"].clear()}>Clear</button>', "forbidden shared browser/network property"],
-    ["views", "packages/views/src/probe.ts", 'const name = "ky"; export const load = () => import(name);', "nonliteral import"],
-    ["views", "packages/views/src/probe.ts", 'export const modules = import.meta.glob("./*.svelte");', "import.meta access"],
-    ["views", "packages/views/src/probe.ts", 'export const sdk = require("@grafana/faro-web-sdk");', "CommonJS require"],
-    ["web", "apps/web/src/routes/test/+server.ts", "export const GET = () => new Response();", "server-side file"],
-    ["web", "apps/web/src/routes/test/+page.server.ts", "export const actions = {};", "server-side file"],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      'import type { X } from "@stayfinder/views/foundation";',
+      "reverse view dependency",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      'type X = import("@stayfinder/views/foundation").X;',
+      "reverse view dependency",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export const a = window.location;",
+      "forbidden shared browser/network identifier",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">import { goto } from "$app/navigation";</script>',
+      "undeclared dependency",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script module lang="ts">export { default } from "ky";</script>',
+      "undeclared dependency",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'export * from "@stayfinder/contracts/wire";',
+      "only public view contracts",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'export * from "../../../apps/web/src/routes/+page";',
+      "relative import escapes source scope",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<button onclick={() => window["localStorage"].clear()}>Clear</button>',
+      "forbidden shared browser/network property",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const name = "ky"; export const load = () => import(name);',
+      "nonliteral import",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'export const modules = import.meta.glob("./*.svelte");',
+      "import.meta access",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'export const sdk = require("@grafana/faro-web-sdk");',
+      "CommonJS require",
+    ],
+    [
+      "web",
+      "apps/web/src/routes/test/+server.ts",
+      "export const GET = () => new Response();",
+      "server-side file",
+    ],
+    [
+      "web",
+      "apps/web/src/routes/test/+page.server.ts",
+      "export const actions = {};",
+      "server-side file",
+    ],
     ["web", "apps/web/src/lib/test.remote.ts", "export const test = 1;", "server-side file"],
-    ["web", "apps/web/src/lib/probe.ts", 'import { env } from "$env/static/private";', "server or private environment import"],
-    ["web", "apps/web/src/lib/probe.ts", 'import x from "$app/server";', "server or private environment import"],
-    ["web", "apps/web/src/lib/probe.ts", 'import x from "$app/server/private";', "server or private environment import"],
-    ["web", "apps/web/src/lib/probe.ts", 'import x from "../../../legacy/src/App";', "relative import escapes source scope"],
+    [
+      "web",
+      "apps/web/src/lib/probe.ts",
+      'import { env } from "$env/static/private";',
+      "server or private environment import",
+    ],
+    [
+      "web",
+      "apps/web/src/lib/probe.ts",
+      'import x from "$app/server";',
+      "server or private environment import",
+    ],
+    [
+      "web",
+      "apps/web/src/lib/probe.ts",
+      'import x from "$app/server/private";',
+      "server or private environment import",
+    ],
+    [
+      "web",
+      "apps/web/src/lib/probe.ts",
+      'import x from "../../../legacy/src/App";',
+      "relative import escapes source scope",
+    ],
   ];
   for (const [scope, file, source, expected] of cases) {
     const violations = checkSource(scope, file, source);
-    assert.ok(violations.some((message) => message.includes(expected)), JSON.stringify({ file, expected, violations }));
-    assert.ok(!violations.some((message) => message.includes("cannot parse source")), JSON.stringify(violations));
+    assert.ok(
+      violations.some((message) => message.includes(expected)),
+      JSON.stringify({ file, expected, violations }),
+    );
+    assert.ok(
+      !violations.some((message) => message.includes("cannot parse source")),
+      JSON.stringify(violations),
+    );
   }
   const positiveCases: [Scope, string, string][] = [
-    ["contracts", "packages/contracts/src/probe.ts", 'import { z } from "zod"; export const s = z.string();'],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">import { onMount } from "svelte"; import type { FoundationView } from "@stayfinder/contracts/view"; onMount(() => { document.title; });</script>'],
-    ["views", "packages/views/src/probe.ts", 'import { createForm } from "@tanstack/svelte-form"; import { createTable } from "@tanstack/svelte-table";'],
-    ["web", "apps/web/src/routes/probe.ts", 'import ky from "ky"; import { goto } from "$app/navigation"; import View from "@stayfinder/views/foundation";'],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      'import { z } from "zod"; export const s = z.string();',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">import { onMount } from "svelte"; import type { FoundationView } from "@stayfinder/contracts/view"; onMount(() => { document.title; });</script>',
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'import { createForm } from "@tanstack/svelte-form"; import { createTable } from "@tanstack/svelte-table";',
+    ],
+    [
+      "web",
+      "apps/web/src/routes/probe.ts",
+      'import ky from "ky"; import { goto } from "$app/navigation"; import View from "@stayfinder/views/foundation";',
+    ],
   ];
   for (const [scope, file, source] of positiveCases) {
     assert.deepEqual(checkSource(scope, file, source), []);
