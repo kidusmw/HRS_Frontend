@@ -35,17 +35,6 @@ jobs:
           # Remove root orchestration only from the scratch npm control.
           rm baseline/package.json baseline/bun.lock baseline/bunfig.toml
           cp candidate/{package.json,bunfig.toml,bun.lock} evidence/
-      - name: Trial only - inject equivalent legacy text change in both scratch trees
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/bun-qualification"
-          for tree in baseline candidate; do
-            file="$tree/apps/legacy/index.html"
-            grep -F '<title>Stay Finder</title>' "$file"
-            sed -i 's/<title>Stay Finder<\/title>/<title>Stay Finder CI change probe<\/title>/' "$file"
-            grep -F '<title>Stay Finder CI change probe</title>' "$file"
-          done
       - name: Capture npm baseline
         shell: bash
         run: |
@@ -162,28 +151,6 @@ jobs:
             }
           }
           NODE
-      - name: Trial only - confirm intentional build change and reject mismatched bytes
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/bun-qualification"
-          for tree in baseline candidate; do
-            grep -F '<title>Stay Finder CI change probe</title>' "$tree/apps/legacy/dist/index.html"
-          done
-          cp candidate/apps/legacy/dist/index.html "$RUNNER_TEMP/parity-index-original.html"
-          trap 'cp "$RUNNER_TEMP/parity-index-original.html" candidate/apps/legacy/dist/index.html' EXIT
-          printf '\n<!-- deliberately mismatched output -->\n' >> candidate/apps/legacy/dist/index.html
-          if node compare.mjs > evidence/deliberate-parity-failure.txt 2>&1; then
-            cat evidence/deliberate-parity-failure.txt
-            echo 'Parity gate accepted unequal build output'
-            exit 1
-          fi
-          cat evidence/deliberate-parity-failure.txt
-          grep -F 'dependencies: MATCH' evidence/deliberate-parity-failure.txt
-          grep -F 'build: DIFFERENT' evidence/deliberate-parity-failure.txt
-          cp "$RUNNER_TEMP/parity-index-original.html" candidate/apps/legacy/dist/index.html
-          node compare.mjs
-          trap - EXIT
       - name: Upload qualification evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -213,14 +180,6 @@ jobs:
           test "$(bun --version)" = "1.5.0"
           mkdir -p "$RUNNER_TEMP/stayfinder-combined"/{candidate,evidence}
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$RUNNER_TEMP/stayfinder-combined/candidate"
-      - name: Trial only - inject legacy text change in scratch combined workspace
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          grep -F '<title>Stay Finder</title>' apps/legacy/index.html
-          sed -i 's/<title>Stay Finder<\/title>/<title>Stay Finder CI change probe<\/title>/' apps/legacy/index.html
-          grep -F '<title>Stay Finder CI change probe</title>' apps/legacy/index.html
       - name: Verify committed combined workspace with frozen install
         id: combined_install
         shell: bash
@@ -246,11 +205,6 @@ jobs:
           npm run test -- --run
           npm run build
           test -s apps/legacy/dist/index.html
-      - name: Trial only - verify changed legacy build is accepted
-        shell: bash
-        run: |
-          set -euo pipefail
-          grep -F '<title>Stay Finder CI change probe</title>' "$RUNNER_TEMP/stayfinder-combined/candidate/apps/legacy/dist/index.html"
       - uses: actions/setup-node@v4
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         id: new_node
