@@ -36,7 +36,7 @@ For optional legacy backend connectivity, create `apps/legacy/.env.local` with t
 
 Vercel uses Bun 1.5.0 with the frozen peer-omission policy, runs legacy tests/build via root scripts, and serves `apps/legacy/dist`. Existing SPA rewrites and deployment protection are unchanged. The new SvelteKit host has not been released publicly.
 
-The historical Dockerfile and .dockerignore remain preserved. The Dockerfile refers to /app/build and an absent ../nginx/default.conf. Render and other external consumers remain unqualified; resolve or explicitly disposition their status before promotion to main. Existing npm audit findings and bundle-size warnings remain separate debt. Authenticated application/API behavior remains deferred.
+The historical Dockerfile and .dockerignore remain preserved. The Dockerfile refers to /app/build and an absent ../nginx/default.conf. Render and other external consumers remain unqualified. See [foundation exit evidence](docs/foundation-exit-evidence.md) for the proposed disposition and required owner confirmation before promotion to main. Existing npm audit findings and bundle-size warnings remain separate debt. Authenticated application/API behavior remains deferred.
 
 ## Integration policy
 

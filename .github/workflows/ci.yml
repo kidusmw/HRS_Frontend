@@ -167,7 +167,7 @@ jobs:
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           cp package.json bun.lock bunfig.toml ../evidence/
           cp -r patches ../evidence/
-          bun install --frozen-lockfile --omit=peer
+          bun run legacy:install
           for name in '@testing-library/dom' lightningcss '@swc/helpers' '@vitest/browser'; do
             test ! -e "node_modules/.bun/node_modules/$name"
           done
