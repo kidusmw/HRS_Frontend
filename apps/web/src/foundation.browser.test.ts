@@ -13,7 +13,9 @@ test("portable view and Bits UI dialog render in the actual Kit browser setup", 
   const screen = await render(FoundationView, {
     model: foundationViewSchema.parse({ title: "Qualification view" }),
   });
-  await expect.poll(() => isVisible(screen.getByRole("heading", { name: "Qualification view" }).query())).toBe(true);
+  await expect
+    .poll(() => isVisible(screen.getByRole("heading", { name: "Qualification view" }).query()))
+    .toBe(true);
   await screen.getByRole("button", { name: "Open details" }).click();
   await expect.poll(() => isVisible(screen.getByRole("dialog").query())).toBe(true);
   await screen.getByRole("button", { name: "Close details" }).click();

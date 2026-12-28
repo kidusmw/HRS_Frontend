@@ -333,22 +333,22 @@ jobs:
             grep -E 'no-restricted-imports|restricted import' "$RUNNER_TEMP/boundary.log"
             rm "$probe"
           done
-      - name: Generate exact formatting corrections for review
-        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+      - name: Export exact qualified workspace configuration
+        if: ${{ success() }}
         shell: bash
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          files=(apps/web/package.json apps/web/qualification/serve.mjs apps/web/qualification/smoke.mjs apps/web/src/foundation.browser.test.ts apps/web/tsconfig.json packages/contracts/tsconfig.json packages/views/package.json packages/views/tsconfig.json)
-          apps/web/node_modules/.bin/oxfmt "${files[@]}"
-          apps/web/node_modules/.bin/oxfmt --check "${files[@]}"
-          node --input-type=module - "${files[@]}" <<'NODE'
+          cd "$RUNNER_TEMP/stayfinder-combined/evidence"
+          node --input-type=module <<'NODE'
           import fs from 'node:fs';
           import { createHash } from 'node:crypto';
-          for (const file of process.argv.slice(2)) {
+          for (const file of ['package.json','bunfig.toml','bun.lock']) {
             const data = fs.readFileSync(file,'utf8');
             const sha = createHash('sha256').update(data).digest('hex');
-            console.log('FORMAT_RELAY '+JSON.stringify({file,sha,data}));
+            const git = createHash('sha1').update('blob '+Buffer.byteLength(data)+'\0').update(data).digest('hex');
+            const count = Math.ceil(data.length / 3000);
+            console.log('WORKSPACE_META '+JSON.stringify({file,sha,git,length:data.length,count}));
+            for (let i=0;i<count;i++) console.log('WORKSPACE_RELAY '+JSON.stringify({file,i,data:data.slice(i*3000,(i+1)*3000)}));
           }
           NODE
       - name: Upload candidate workspace lock and evidence

@@ -4,7 +4,7 @@ try {
   const page = await browser.newPage();
   /** @type {string[]} */
   const errors = [];
-  page.on("pageerror", error => errors.push(error.message));
+  page.on("pageerror", (error) => errors.push(error.message));
   const url = process.argv[2];
   if (!url) throw new Error("Missing server URL");
   await page.goto(url);
