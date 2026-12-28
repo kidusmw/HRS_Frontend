@@ -1,0 +1,29 @@
+{
+  "name": "@stayfinder/views",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./foundation": {
+      "svelte": "./src/FoundationView.svelte",
+      "default": "./src/FoundationView.svelte"
+    }
+  },
+  "scripts": {
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@internationalized/date": "3.12.4",
+    "@stayfinder/contracts": "workspace:*",
+    "bits-ui": "2.24.3"
+  },
+  "devDependencies": {
+    "@sveltejs/ts-content-mapper": "0.2.2",
+    "@types/node": "24.8.1",
+    "svelte": "5.63.0",
+    "svelte-check": "4.8.2",
+    "typescript": "7.1.2"
+  },
+  "peerDependencies": {
+    "svelte": "5.63.0"
+  }
+}

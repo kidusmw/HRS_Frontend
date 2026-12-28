@@ -1,0 +1,17 @@
+{
+  "name": "@stayfinder/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./view": "./src/view.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}

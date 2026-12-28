@@ -1,0 +1,10 @@
+diff --git a/dist/bits/utilities/focus-scope/focus-scope.svelte.d.ts b/dist/bits/utilities/focus-scope/focus-scope.svelte.d.ts
+index 6024efaadb8fc0463c105f08c87a71382eb5513c..76d3342f62009978ee38605d6ba07bb519a54960 100644
+--- a/dist/bits/utilities/focus-scope/focus-scope.svelte.d.ts
++++ b/dist/bits/utilities/focus-scope/focus-scope.svelte.d.ts
+@@ -1,5 +1,4 @@
+ import type { FocusScopeImplProps } from "./types.js";
+-import { FocusScope } from "./focus-scope.svelte.js";
+ declare const FocusScope: import("svelte").Component<FocusScopeImplProps, {}, "">;
+ type FocusScope = ReturnType<typeof FocusScope>;
+ export default FocusScope;

@@ -1,32 +1,42 @@
 # StayFinder frontend
 
-Repository Foundation — legacy relocation and Bun workspace.
+Repository Foundation — combined workspace activation.
 
-The React application remains under `apps/legacy`. Application source, package manifest, tests, assets and historical deployment files are unchanged. The root is now a Bun workspace using the isolated linker and a generated, committed lockfile.
+The legacy React application remains under `apps/legacy`. The new CSR-only SvelteKit qualification host is under `apps/web`, with portable Svelte views in `packages/views` and framework-neutral contracts in `packages/contracts`. Laravel remains the authoritative backend. The qualification fixtures are not a production frontend or Laravel integration.
 
 ## Development
 
-Use Node.js 22.x and Bun 1.5.0. From the repository root:
+Use Bun 1.5.0. The legacy baseline is qualified with Node.js 22.x; the new toolchain is qualified with Node.js 24.22.3. From the repository root:
 
 ```sh
-bun install --frozen-lockfile
+bun install --frozen-lockfile --omit=peer
 npm run test -- --run
 npm run build
 npm run dev
 ```
 
-npm is used only for script execution, not dependency installation. The nested legacy npm lockfile remains unchanged as migration parity evidence. Do not use it to install within the active workspace; the qualification workflow creates a separate npm control outside the active workspace.
+For the new application with Node.js 24.22.3:
 
-The first qualification run (52174915737) generated the committed Bun lockfile and matched resolved dependency edge reports and SHA-256 build output with the npm baseline. The new committed configuration must independently pass the actual frozen install, root script delegation and protected Vercel preview. The dependency-edge comparison does not prove identical peer-instance topology. Blocked dependency lifecycle scripts are reported rather than automatically trusted.
+```sh
+(cd packages/contracts && bun run check)
+(cd packages/views && bun run check)
+(cd apps/web && bun run check && bun run build)
+(cd apps/web && bun run dev)
+(cd apps/web && bun run playwright install chromium && bun run test:browser)
+```
 
-For optional local backend connectivity, create `apps/legacy/.env.local` with the authorized `VITE_API_BASE_URL`. The default remains `http://localhost:8000/api`.
+npm is used for legacy script execution, not dependency installation in the active workspace. The nested legacy npm lockfile remains preserved for the independent npm control. The isolated Bun linker, explicit peer dependencies, legacy fallback allowlist and two compatibility pins preserve the legacy dependency edge graph and build bytes. Do not regenerate the lockfile casually. The Bits UI 2.24.3 patch removes a conflicting declaration import only; remove it when a verified upstream release fixes the declaration.
+
+Candidate CI run [52193870493](https://github.com/kidusmw/HRS_Frontend/actions/runs/52193870493) qualified the exact combined workspace files. The committed lockfile has SHA-256 `8d7f3a3188e3a2b2133fd181474333ebb2a0e36b962d28cad49129d709c6550d` at activation. The committed-workspace workflow independently verifies frozen installation, legacy dependency graph and build parity against `59a86fc23c9792752a20f7d56ecc265e699512e1`, TypeScript 7 checks, deliberate type failures, browser tests, static serving, scoped lint/format and boundary probes. The separate npm parity workflow retains the original independent control. The edge comparison does not prove identical peer-instance topology. Blocked dependency lifecycle scripts are reported rather than automatically trusted.
+
+For optional legacy backend connectivity, create `apps/legacy/.env.local` with the authorized `VITE_API_BASE_URL`. The default remains `http://localhost:8000/api`.
 
 ## Hosting
 
-Vercel uses the root install command with Bun 1.5.0, runs the legacy Node-based tests/build via root scripts and serves `apps/legacy/dist`. Existing SPA rewrite and deployment protection are unchanged. No public release or Laravel integration is authorized.
+Vercel uses Bun 1.5.0 with the frozen peer-omission policy, runs legacy tests/build via root scripts, and serves `apps/legacy/dist`. Existing SPA rewrites and deployment protection are unchanged. The new SvelteKit host has not been released publicly.
 
-The historical Dockerfile and .dockerignore remain preserved. The Dockerfile refers to /app/build and an absent ../nginx/default.conf. Render and other external consumers are unqualified; resolve their status before promotion to main. Existing npm audit findings and bundle-size warnings are separate debt. Authenticated application/API behavior remains deferred.
+The historical Dockerfile and .dockerignore remain preserved. The Dockerfile refers to /app/build and an absent ../nginx/default.conf. Render and other external consumers remain unqualified; resolve or explicitly disposition their status before promotion to main. Existing npm audit findings and bundle-size warnings remain separate debt. Authenticated application/API behavior remains deferred.
 
 ## Integration policy
 
-Implementation branches target develop after technical qualification. Independent review of the complete Repository Foundation and explicit owner approval are required before promotion into main. Real SvelteKit and shared packages will be added in subsequent bounded changes.
+Implementation branches target develop after technical qualification. Independent review of the complete Repository Foundation and explicit owner approval are required before promotion into main. The qualification fixtures establish the core stack, not full application, REST, or release readiness.
