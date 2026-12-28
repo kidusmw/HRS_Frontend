@@ -194,15 +194,52 @@ function propertyName(node: AstRecord): string | null {
   return literal(node.property);
 }
 
-function isIdentifierReference(node: AstRecord, parent: AstRecord | undefined, key: string): boolean {
+function isIdentifierReference(
+  node: AstRecord,
+  parent: AstRecord | undefined,
+  key: string,
+): boolean {
   if (!parent) return true;
   if (parent.type === "MemberExpression" && key === "property" && !parent.computed) return false;
   if (parent.type === "TSQualifiedName" && key === "right") return false;
-  if (["Property", "PropertyDefinition", "MethodDefinition", "TSPropertySignature", "TSMethodSignature", "TSAbstractPropertyDefinition", "TSAbstractMethodDefinition"].includes(String(parent.type)) && key === "key" && !parent.computed)
+  if (
+    [
+      "Property",
+      "PropertyDefinition",
+      "MethodDefinition",
+      "TSPropertySignature",
+      "TSMethodSignature",
+      "TSAbstractPropertyDefinition",
+      "TSAbstractMethodDefinition",
+    ].includes(String(parent.type)) &&
+    key === "key" &&
+    !parent.computed
+  )
     return parent.type === "Property" && parent.shorthand === true && parent.key === parent.value;
-  if (["ImportSpecifier", "ImportDefaultSpecifier", "ImportNamespaceSpecifier", "ExportSpecifier"].includes(String(parent.type))) return false;
-  if (["LabeledStatement", "BreakStatement", "ContinueStatement"].includes(String(parent.type)) && key === "label") return false;
-  if (["TSTypeAliasDeclaration", "TSInterfaceDeclaration", "TSEnumDeclaration", "TSModuleDeclaration"].includes(String(parent.type)) && key === "id") return false;
+  if (
+    [
+      "ImportSpecifier",
+      "ImportDefaultSpecifier",
+      "ImportNamespaceSpecifier",
+      "ExportSpecifier",
+    ].includes(String(parent.type))
+  )
+    return false;
+  if (
+    ["LabeledStatement", "BreakStatement", "ContinueStatement"].includes(String(parent.type)) &&
+    key === "label"
+  )
+    return false;
+  if (
+    [
+      "TSTypeAliasDeclaration",
+      "TSInterfaceDeclaration",
+      "TSEnumDeclaration",
+      "TSModuleDeclaration",
+    ].includes(String(parent.type)) &&
+    key === "id"
+  )
+    return false;
   if (parent.type === "TSTypeParameter" && key === "name") return false;
   if (parent.type === "MetaProperty") return false;
   return true;
@@ -210,23 +247,38 @@ function isIdentifierReference(node: AstRecord, parent: AstRecord | undefined, k
 
 const domRoots = new Set(["window", "document", "navigator"]);
 const forbiddenDomProperties = new Set([
-  ...networkAndStorage, ...domRoots, "globalThis", "self", "top", "parent", "frames", "opener",
-  "location", "history", "navigation", "open", "defaultView", "serviceWorker", "postMessage",
+  ...networkAndStorage,
+  ...domRoots,
+  "globalThis",
+  "self",
+  "top",
+  "parent",
+  "frames",
+  "opener",
+  "location",
+  "history",
+  "navigation",
+  "open",
+  "defaultView",
+  "serviceWorker",
+  "postMessage",
 ]);
 
 function attributeExpression(attribute: AstRecord | undefined): AstRecord | undefined {
   if (!attribute) return undefined;
-  const value = Array.isArray(attribute.value) && attribute.value.length === 1
-    ? record(attribute.value[0])
-    : record(attribute.value);
+  const value =
+    Array.isArray(attribute.value) && attribute.value.length === 1
+      ? record(attribute.value[0])
+      : record(attribute.value);
   return value?.type === "ExpressionTag" ? record(value.expression) : undefined;
 }
 
 function attributeText(attribute: AstRecord | undefined): string | null {
   if (!attribute) return null;
-  const value = Array.isArray(attribute.value) && attribute.value.length === 1
-    ? record(attribute.value[0])
-    : record(attribute.value);
+  const value =
+    Array.isArray(attribute.value) && attribute.value.length === 1
+      ? record(attribute.value[0])
+      : record(attribute.value);
   if (value?.type === "Text" && typeof value.data === "string") return value.data;
   return literal(attributeExpression(attribute));
 }
@@ -235,20 +287,25 @@ function cancelsNativeSubmit(attribute: AstRecord | undefined): boolean {
   if (attribute?.type === "OnDirective" && Array.isArray(attribute.modifiers))
     return attribute.modifiers.includes("preventDefault");
   const handler = attributeExpression(attribute);
-  if (!handler || !["ArrowFunctionExpression", "FunctionExpression"].includes(String(handler.type))) return false;
+  if (!handler || !["ArrowFunctionExpression", "FunctionExpression"].includes(String(handler.type)))
+    return false;
   const parameter = Array.isArray(handler.params) ? record(handler.params[0]) : undefined;
   if (parameter?.type !== "Identifier" || typeof parameter.name !== "string") return false;
   const body = record(handler.body);
-  const first = body?.type === "BlockStatement" && Array.isArray(body.body)
-    ? record(body.body[0])
-    : undefined;
+  const first =
+    body?.type === "BlockStatement" && Array.isArray(body.body) ? record(body.body[0]) : undefined;
   const call = first?.type === "ExpressionStatement" ? record(first.expression) : body;
   const callee = record(call?.callee);
   const receiver = record(callee?.object);
-  return call?.type === "CallExpression" && call.optional !== true &&
-    callee?.type === "MemberExpression" && callee.optional !== true &&
+  return (
+    call?.type === "CallExpression" &&
+    call.optional !== true &&
+    callee?.type === "MemberExpression" &&
+    callee.optional !== true &&
     propertyName(callee) === "preventDefault" &&
-    receiver?.type === "Identifier" && receiver.name === parameter.name;
+    receiver?.type === "Identifier" &&
+    receiver.name === parameter.name
+  );
 }
 
 function checkViewElement(node: AstRecord, report: (message: string) => void): void {
@@ -261,9 +318,13 @@ function checkViewElement(node: AstRecord, report: (message: string) => void): v
   const attributes = Array.isArray(node.attributes)
     ? node.attributes.map(record).filter((item): item is AstRecord => item !== undefined)
     : [];
-  const attr = (key: string) => attributes.find((item) =>
-    item.type === "Attribute" && typeof item.name === "string" && item.name.toLowerCase() === key,
-  );
+  const attr = (key: string) =>
+    attributes.find(
+      (item) =>
+        item.type === "Attribute" &&
+        typeof item.name === "string" &&
+        item.name.toLowerCase() === key,
+    );
   const hasSpread = attributes.some((item) => item.type === "SpreadAttribute");
   if (["form", "button", "input", "a", "area"].includes(name) && hasSpread)
     report("spread attributes on native navigation or submit controls cannot be verified");
@@ -274,7 +335,8 @@ function checkViewElement(node: AstRecord, report: (message: string) => void): v
         report("native link navigation belongs to the host");
     }
     const target = attr("target");
-    if (target && attributeText(target) !== "_self") report("native link target belongs to the host");
+    if (target && attributeText(target) !== "_self")
+      report("native link target belongs to the host");
   }
   if (["base", "iframe"].includes(name) || (name === "meta" && attr("http-equiv")))
     report("native document navigation belongs to the host");
@@ -287,11 +349,13 @@ function checkViewElement(node: AstRecord, report: (message: string) => void): v
     const method = attr("method");
     if (method && attributeText(method)?.toLowerCase() !== "dialog")
       report("native form transport belongs to the host: method");
-    const submit = attr("onsubmit") ?? attributes.find((item) =>
-      item.type === "OnDirective" && item.name === "submit",
-    );
+    const submit =
+      attr("onsubmit") ??
+      attributes.find((item) => item.type === "OnDirective" && item.name === "submit");
     if (attributeText(method)?.toLowerCase() !== "dialog" && !cancelsNativeSubmit(submit))
-      report("native form must synchronously prevent default submission before invoking host callback");
+      report(
+        "native form must synchronously prevent default submission before invoking host callback",
+      );
   }
 }
 
@@ -340,20 +404,36 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     const node = record(value);
     if (!node || collected.has(node)) return;
     collected.add(node);
-    const isFunction = ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"].includes(String(node.type));
-    const isBlock = ["BlockStatement", "CatchClause", "ForStatement", "ForInStatement", "ForOfStatement", "SwitchStatement", "EachBlock", "SnippetBlock"].includes(String(node.type));
+    const isFunction = [
+      "FunctionDeclaration",
+      "FunctionExpression",
+      "ArrowFunctionExpression",
+    ].includes(String(node.type));
+    const isBlock = [
+      "BlockStatement",
+      "CatchClause",
+      "ForStatement",
+      "ForInStatement",
+      "ForOfStatement",
+      "SwitchStatement",
+      "EachBlock",
+      "SnippetBlock",
+    ].includes(String(node.type));
     const frame = isFunction || isBlock ? childScope(inherited, isFunction) : inherited;
     frames.set(node, frame);
     if (isFunction) {
       declare(node.id, node.type === "FunctionDeclaration" ? inherited : frame);
-      if (Array.isArray(node.params)) for (const parameter of node.params) declare(parameter, frame);
+      if (Array.isArray(node.params))
+        for (const parameter of node.params) declare(parameter, frame);
     }
     if (node.type === "VariableDeclarator") {
       let target = frame;
-      if (parent?.kind === "var") while (!target.functionScope && target.parent) target = target.parent;
+      if (parent?.kind === "var")
+        while (!target.functionScope && target.parent) target = target.parent;
       declare(node.id, target);
     }
-    if (node.type === "ClassDeclaration" || node.type === "TSEnumDeclaration") declare(node.id, frame);
+    if (node.type === "ClassDeclaration" || node.type === "TSEnumDeclaration")
+      declare(node.id, frame);
     if (node.type === "ImportDeclaration" && Array.isArray(node.specifiers)) {
       for (const specifier of node.specifiers) {
         const item = record(specifier);
@@ -367,10 +447,12 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     }
     if (node.type === "SnippetBlock") {
       declare(node.expression, inherited);
-      if (Array.isArray(node.parameters)) for (const parameter of node.parameters) declare(parameter, frame);
+      if (Array.isArray(node.parameters))
+        for (const parameter of node.parameters) declare(parameter, frame);
     }
     for (const [key, child] of Object.entries(node)) {
-      const next = node.type === "EachBlock" && ["expression", "fallback"].includes(key) ? inherited : frame;
+      const next =
+        node.type === "EachBlock" && ["expression", "fallback"].includes(key) ? inherited : frame;
       if (Array.isArray(child)) for (const entry of child) collect(entry, next, node);
       else collect(child, next, node);
     }
@@ -404,30 +486,49 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       checkImport(Array.isArray(node.arguments) ? node.arguments[0] : undefined);
     }
     if (node.type === "TSImportEqualsDeclaration") report("TypeScript import equals is prohibited");
-    if (node.type === "Identifier" && typeof node.name === "string" &&
-        !bindingNodes.has(node) && isIdentifierReference(node, parent, key) && !bound(frame, node.name)) {
+    if (
+      node.type === "Identifier" &&
+      typeof node.name === "string" &&
+      !bindingNodes.has(node) &&
+      isIdentifierReference(node, parent, key) &&
+      !bound(frame, node.name)
+    ) {
       if (node.name === "require") report("CommonJS require is prohibited");
       if (forbiddenGlobals[scope].has(node.name))
         report("forbidden shared browser/network identifier: " + node.name);
-      if (scope === "views" && domRoots.has(node.name) &&
-          !(parent?.type === "MemberExpression" && key === "object"))
+      if (
+        scope === "views" &&
+        domRoots.has(node.name) &&
+        !(parent?.type === "MemberExpression" && key === "object")
+      )
         report("shared DOM root may not be aliased or passed through: " + node.name);
     }
     if (node.type === "MemberExpression") {
       const receiver = record(node.object);
       const property = propertyName(node);
-      if (scope === "views" && receiver?.type === "Identifier" &&
-          typeof receiver.name === "string" && domRoots.has(receiver.name) &&
-          !bound(frame, receiver.name)) {
+      if (
+        scope === "views" &&
+        receiver?.type === "Identifier" &&
+        typeof receiver.name === "string" &&
+        domRoots.has(receiver.name) &&
+        !bound(frame, receiver.name)
+      ) {
         if (property === null) report("dynamic shared DOM property cannot be verified");
         else if (forbiddenDomProperties.has(property))
           report("forbidden shared browser/network property: " + property);
       }
-      if (scope === "views" && ["submit", "requestSubmit"].includes(property ?? "") &&
-          parent?.type === "CallExpression" && key === "callee")
+      if (
+        scope === "views" &&
+        ["submit", "requestSubmit"].includes(property ?? "") &&
+        parent?.type === "CallExpression" &&
+        key === "callee"
+      )
         report("native form submission belongs to the host: " + property);
-      if (scope !== "web" && receiver?.type === "MetaProperty" &&
-          record(receiver.meta)?.name === "import")
+      if (
+        scope !== "web" &&
+        receiver?.type === "MetaProperty" &&
+        record(receiver.meta)?.name === "import"
+      )
         report("import.meta access is prohibited in shared source");
     }
     if (scope === "views") checkViewElement(node, report);
@@ -573,22 +674,102 @@ function selfTest() {
       'import x from "../../../legacy/src/App";',
       "relative import escapes source scope",
     ],
-    ["views", "packages/views/src/probe.ts", 'window.location.href = "/console";', "forbidden shared browser/network property"],
-    ["views", "packages/views/src/probe.ts", 'history.pushState({}, "", "/console");', "forbidden shared browser/network identifier"],
-    ["views", "packages/views/src/probe.ts", 'window.open("/console");', "forbidden shared browser/network property"],
-    ["views", "packages/views/src/probe.ts", 'const browser = window; browser.location.assign("/console");', "shared DOM root may not be aliased"],
-    ["views", "packages/views/src/probe.ts", 'const key = "location"; window[key];', "dynamic shared DOM property"],
-    ["views", "packages/views/src/probe.ts", 'document.defaultView?.location.assign("/console");', "forbidden shared browser/network property"],
-    ["views", "packages/views/src/probe.ts", 'const form = document.querySelector("form"); form?.requestSubmit();', "native form submission belongs to the host"],
-    ["views", "packages/views/src/Probe.svelte", '<a href="/console">Console</a>', "native link navigation belongs to the host"],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">const dest = "/console";</script><a href={dest}>Console</a>', "native link navigation belongs to the host"],
-    ["views", "packages/views/src/Probe.svelte", '<form action="/api/bookings" method="post"><button>Save</button></form>', "native form transport belongs to the host"],
-    ["views", "packages/views/src/Probe.svelte", '<form><button>Save</button></form>', "native form must synchronously prevent default"],
-    ["views", "packages/views/src/Probe.svelte", '<form onsubmit={(event) => { alert("save"); event.preventDefault(); }}><button>Save</button></form>', "native form must synchronously prevent default"],
-    ["views", "packages/views/src/Probe.svelte", '<button formaction="/api/bookings">Save</button>', "native form transport belongs to the host"],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">const attrs = { href: "/console" };</script><a {...attrs}>Console</a>', "spread attributes on native navigation"],
-    ["contracts", "packages/contracts/src/probe.ts", 'function sample(location: string) { return location; } export const browser = location.href;', "forbidden shared browser/network identifier"],
-    ["views", "packages/views/src/probe.ts", 'function sample(fetch: string) { return fetch; } export const load = () => fetch("/api");', "forbidden shared browser/network identifier"],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'window.location.href = "/console";',
+      "forbidden shared browser/network property",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'history.pushState({}, "", "/console");',
+      "forbidden shared browser/network identifier",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'window.open("/console");',
+      "forbidden shared browser/network property",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const browser = window; browser.location.assign("/console");',
+      "shared DOM root may not be aliased",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const key = "location"; window[key];',
+      "dynamic shared DOM property",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'document.defaultView?.location.assign("/console");',
+      "forbidden shared browser/network property",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const form = document.querySelector("form"); form?.requestSubmit();',
+      "native form submission belongs to the host",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<a href="/console">Console</a>',
+      "native link navigation belongs to the host",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">const dest = "/console";</script><a href={dest}>Console</a>',
+      "native link navigation belongs to the host",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<form action="/api/bookings" method="post"><button>Save</button></form>',
+      "native form transport belongs to the host",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      "<form><button>Save</button></form>",
+      "native form must synchronously prevent default",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<form onsubmit={(event) => { alert("save"); event.preventDefault(); }}><button>Save</button></form>',
+      "native form must synchronously prevent default",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<button formaction="/api/bookings">Save</button>',
+      "native form transport belongs to the host",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">const attrs = { href: "/console" };</script><a {...attrs}>Console</a>',
+      "spread attributes on native navigation",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "function sample(location: string) { return location; } export const browser = location.href;",
+      "forbidden shared browser/network identifier",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'function sample(fetch: string) { return fetch; } export const load = () => fetch("/api");',
+      "forbidden shared browser/network identifier",
+    ],
   ];
   for (const [scope, file, source, expected] of cases) {
     const violations = checkSource(scope, file, source);
@@ -622,20 +803,62 @@ function selfTest() {
       "apps/web/src/routes/probe.ts",
       'import ky from "ky"; import { goto } from "$app/navigation"; import View from "@stayfinder/views/foundation";',
     ],
-    ["contracts", "packages/contracts/src/probe.ts", 'import { z } from "zod"; export const hotel = z.object({ location: z.string(), cookie: z.string() }); export type Hotel = { location: string; history: string[] };'],
-    ["contracts", "packages/contracts/src/probe.ts", 'export function label(location: string) { return { location }; } export const name = (hotel: { location: string }) => hotel.location;'],
-    ["contracts", "packages/contracts/src/probe.ts", 'export const get = (data: { fetch: string }) => data["fetch"];'],
-    ["views", "packages/views/src/probe.ts", 'export const read = (hotel: { location: string; history: string[] }) => hotel.location + hotel.history.length;'],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">let { location }: { location: string } = $props();</script><p>{location}</p>'],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">import { onMount } from "svelte"; onMount(() => { document.querySelector("button")?.focus(); window.innerWidth; });</script>'],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">let { onSave }: { onSave: () => void } = $props();</script><form onsubmit={(event) => { event.preventDefault(); onSave(); }}><button type="submit">Save</button></form>'],
-    ["views", "packages/views/src/Probe.svelte", '<a href="#details">Details</a><section id="details">Details</section>'],
-    ["views", "packages/views/src/Probe.svelte", '<script lang="ts">const hotels = ["A", "B"];</script>{#each hotels as location}<p>{location}</p>{/each}'],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      'import { z } from "zod"; export const hotel = z.object({ location: z.string(), cookie: z.string() }); export type Hotel = { location: string; history: string[] };',
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export function label(location: string) { return { location }; } export const name = (hotel: { location: string }) => hotel.location;",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      'export const get = (data: { fetch: string }) => data["fetch"];',
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export const read = (hotel: { location: string; history: string[] }) => hotel.location + hotel.history.length;",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { location }: { location: string } = $props();</script><p>{location}</p>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">import { onMount } from "svelte"; onMount(() => { document.querySelector("button")?.focus(); window.innerWidth; });</script>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { onSave }: { onSave: () => void } = $props();</script><form onsubmit={(event) => { event.preventDefault(); onSave(); }}><button type="submit">Save</button></form>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<a href="#details">Details</a><section id="details">Details</section>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">const hotels = ["A", "B"];</script>{#each hotels as location}<p>{location}</p>{/each}',
+    ],
   ];
   for (const [scope, file, source] of positiveCases) {
     assert.deepEqual(checkSource(scope, file, source), []);
   }
-  console.log("Architecture self-test: " + cases.length + " negative and " + positiveCases.length + " positive cases passed");
+  console.log(
+    "Architecture self-test: " +
+      cases.length +
+      " negative and " +
+      positiveCases.length +
+      " positive cases passed",
+  );
 }
 
 selfTest();

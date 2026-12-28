@@ -351,23 +351,6 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
           bun run vp test run --config qualification/vitest.node.config.ts
-      - name: F03 trial only - relay pinned formatter output
-        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          apps/web/node_modules/.bin/oxfmt apps/web/qualification/architecture.ts
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import { createHash } from 'node:crypto';
-          const file = 'apps/web/qualification/architecture.ts';
-          const data = fs.readFileSync(file, 'utf8');
-          const git = createHash('sha1').update('blob ' + Buffer.byteLength(data) + '\0').update(data).digest('hex');
-          const chunks = data.match(/[\s\S]{1,5000}/g) ?? [];
-          console.log('F03_FORMAT_META ' + JSON.stringify({ file, git, count: chunks.length, length: Buffer.byteLength(data) }));
-          chunks.forEach((chunk, i) => console.log('F03_FORMAT_RELAY ' + JSON.stringify({ i, chunk })));
-          NODE
       - name: Scope lint and format checks to new application and packages
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         shell: bash
