@@ -1,0 +1,387 @@
+name: TanStack Form and Table compatibility qualification
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'patches/**'
+      - 'apps/legacy/**'
+      - '.oxlintrc.foundation.json'
+      - 'vercel.json'
+      - 'package.json'
+      - 'bun.lock'
+      - 'bunfig.toml'
+      - '.github/workflows/form-table-qualification.yml'
+      - '.github/qualification/form-table/**'
+permissions:
+  contents: read
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.5.0'
+      - name: Verify exact baseline and prepare combined workspace
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/stayfinder-combined"/{candidate,baseline,evidence}
+          cd "$RUNNER_TEMP/stayfinder-combined"
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
+          git -C "$GITHUB_WORKSPACE" archive 59a86fc23c9792752a20f7d56ecc265e699512e1 | tar -x -C baseline
+          cd baseline
+          bun install --frozen-lockfile
+          npm run test -- --run
+          npm run build
+      - name: Prepare bounded Form and Table trial
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          npm view @tanstack/svelte-form@1.33.6 version engines peerDependencies dependencies --json
+          npm view @tanstack/svelte-table@9.3.8 version engines peerDependencies dependencies --json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file = 'packages/views/package.json';
+          const p = JSON.parse(fs.readFileSync(file,'utf8'));
+          p.dependencies = Object.fromEntries(Object.entries({...p.dependencies, '@tanstack/svelte-form':'1.33.6', '@tanstack/svelte-table':'9.3.8'}).sort(([a],[b])=>a.localeCompare(b)));
+          for (const [key,name] of [['form-probe','FormProbe'],['table-probe','TableProbe']]) {
+            p.exports['./'+key] = {svelte:'./src/'+name+'.svelte', default:'./src/'+name+'.svelte'};
+          }
+          fs.writeFileSync(file, JSON.stringify(p,null,2)+'\n');
+          NODE
+          cp .github/qualification/form-table/FormProbe.svelte packages/views/src/
+          cp .github/qualification/form-table/TableProbe.svelte packages/views/src/
+          cp .github/qualification/form-table/form-table.browser.test.ts apps/web/src/
+          bun install --lockfile-only --omit=peer
+          cp packages/views/package.json ../evidence/views-package.json
+      - name: Verify trial combined workspace with frozen install
+        id: combined_install
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          cp package.json bun.lock bunfig.toml ../evidence/
+          cp -r patches ../evidence/
+          bun install --frozen-lockfile --omit=peer
+          for name in '@testing-library/dom' lightningcss '@swc/helpers' '@vitest/browser'; do
+            test ! -e "node_modules/.bun/node_modules/$name"
+          done
+          cmp bun.lock ../evidence/bun.lock
+          cmp package.json ../evidence/package.json
+          cmp bunfig.toml ../evidence/bunfig.toml
+          bun pm untrusted | tee ../evidence/untrusted-scripts.txt
+      - name: Legacy regression tests and byte-identical build
+        id: legacy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          npm run test -- --run
+          npm run build
+          diff -qr apps/legacy/dist ../baseline/apps/legacy/dist
+      - name: Compare resolved dependency edges and build bytes
+        if: ${{ !cancelled() && steps.legacy.outcome == 'success' }}
+        id: parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined"
+          cat > compare.mjs <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+          const resolve = (from, name) => {
+            let dir = from;
+            while (true) {
+              const p = path.join(dir, 'node_modules', name, 'package.json');
+              if (fs.existsSync(p)) return fs.realpathSync(path.dirname(p));
+              const parent = path.dirname(dir);
+              if (dir === parent) return null;
+              dir = parent;
+            }
+          };
+          function graph(dir) {
+            const visited = new Set(), edges = new Set();
+            function visit(location, root = false) {
+              location = fs.realpathSync(location);
+              if (visited.has(location)) return;
+              visited.add(location);
+              const pkg = read(path.join(location, 'package.json'));
+              const fields = root ? ['dependencies','devDependencies','optionalDependencies','peerDependencies'] : ['dependencies','optionalDependencies','peerDependencies'];
+              for (const field of fields) {
+                for (const name of Object.keys(pkg[field] ?? {})) {
+                  const dest = resolve(location, name);
+                  const target = dest ? read(path.join(dest, 'package.json')) : null;
+                  edges.add(JSON.stringify([pkg.name,pkg.version,field,name,target?.version ?? null]));
+                  if (dest) visit(dest);
+                }
+              }
+            }
+            visit(dir, true);
+            return [...edges].sort();
+          }
+          function output(dir) {
+            const result = {};
+            function walk(current) {
+              for (const e of fs.readdirSync(current, {withFileTypes:true})) {
+                const p = path.join(current,e.name);
+                if (e.isDirectory()) walk(p);
+                else if (e.isFile()) result[path.relative(dir,p)] = createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+                else throw new Error('Unexpected build entry: ' + p);
+              }
+            }
+            walk(dir);
+            return Object.fromEntries(Object.entries(result).sort(([a],[b])=>a.localeCompare(b)));
+          }
+          let failed = false;
+          for (const [label, fn, suffix] of [['dependencies', graph, ''], ['build', output, '/dist']]) {
+            const a = fn(path.resolve('baseline/apps/legacy' + suffix));
+            const b = fn(path.resolve('candidate/apps/legacy' + suffix));
+            fs.writeFileSync('evidence/' + label + '-npm.json', JSON.stringify(a,null,2));
+            fs.writeFileSync('evidence/' + label + '-bun.json', JSON.stringify(b,null,2));
+            const equal = JSON.stringify(a) === JSON.stringify(b);
+            console.log(label + ': ' + (equal ? 'MATCH' : 'DIFFERENT'));
+            if (!equal) {
+              failed = true;
+              if (label === 'dependencies') {
+                const left = new Set(a), right = new Set(b);
+                console.log('Baseline-only edges:', a.filter(edge => !right.has(edge)));
+                console.log('Candidate-only edges:', b.filter(edge => !left.has(edge)));
+              }
+            }
+          }
+          if (failed) process.exitCode = 1;
+          NODE
+          node compare.mjs
+      - name: Inspect optional peer resolution in qualified installation
+        if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined"
+          node --input-type=module <<'NODE' | tee evidence/optional-peer-resolution.txt
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createRequire } from 'node:module';
+          for (const tree of ['baseline','candidate']) {
+            const base = path.resolve(tree,'apps/legacy');
+            const req = createRequire(path.join(base,'package.json'));
+            const swc = createRequire(req.resolve('@vitejs/plugin-react-swc'));
+            for (const [owner, issuer, peer] of [
+              ['vitest',req.resolve('vitest/package.json'),'@vitest/browser'],
+              ['@swc/core',swc.resolve('@swc/core/package.json'),'@swc/helpers']
+            ]) {
+              const manifest = JSON.parse(fs.readFileSync(issuer,'utf8'));
+              console.log(tree, owner, issuer, manifest.peerDependencies?.[peer], manifest.peerDependenciesMeta?.[peer]);
+              const r = createRequire(issuer);
+              for (const dir of r.resolve.paths(peer) ?? []) {
+                const target = path.join(dir,peer,'package.json');
+                if (fs.existsSync(target)) console.log('visible',peer,target,fs.realpathSync(target));
+              }
+            }
+          }
+          NODE
+      - uses: actions/setup-node@v4
+        if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
+        id: new_node
+        with:
+          node-version: '24.22.3'
+      - name: Inspect Vitest and provider instance resolution
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
+          node --input-type=module <<'NODE' | tee "$RUNNER_TEMP/stayfinder-combined/evidence/vitest-resolution.txt"
+          import { createRequire } from 'node:module';
+          const req = createRequire(import.meta.url);
+          for (const owner of ['vite-plus','@vitest/browser-playwright','@vitest/browser','vitest-browser-svelte']) {
+            const issuer = req.resolve(owner + '/package.json');
+            const r = createRequire(issuer);
+            console.log(owner, issuer);
+            for (const peer of ['vitest','vite','@vitest/browser','@vitest/browser-playwright','@types/node']) {
+              try { console.log(peer, r.resolve(peer + '/package.json')); }
+              catch (error) { console.log(peer, error.code); }
+            }
+          }
+          NODE
+      - name: Independent type checks and real SvelteKit build
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        id: new_build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          failed=0
+          (cd packages/contracts && bun run check) || failed=1
+          (cd packages/views && bun run check) || failed=1
+          (cd apps/web && bun run check) || failed=1
+          (cd apps/web && bun run build) || failed=1
+          test -s apps/web/build/200.html || failed=1
+          test -e apps/web/node_modules/\$app/tsconfig || failed=1
+          test -e apps/web/node_modules/\$app/types || failed=1
+          (cd apps/web && bun run vp --version) || failed=1
+          exit "$failed"
+      - name: Inspect Bits UI declaration and mapper resolution
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/packages/views"
+          node --input-type=module <<'NODE' | tee "$RUNNER_TEMP/stayfinder-combined/evidence/bits-ui-declaration.txt"
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const root = fs.realpathSync('node_modules/bits-ui');
+          const dir = path.join(root,'dist/bits/utilities/focus-scope');
+          console.log('Directory entries:',fs.readdirSync(dir));
+          for (const name of fs.readdirSync(dir)) {
+            if (name.includes('focus-scope') && !name.endsWith('.map')) {
+              console.log('---',name);
+              console.log(fs.readFileSync(path.join(dir,name),'utf8').slice(0,14000));
+            }
+          }
+          NODE
+      - name: Deliberate contract type failure probe
+        if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/packages/contracts"
+          printf 'const probe: string = 42;\nexport { probe };\n' > src/qualification-probe.ts
+          if bun run check > /tmp/contract-failure.log 2>&1; then
+            cat /tmp/contract-failure.log
+            exit 1
+          fi
+          cat /tmp/contract-failure.log
+          grep -F 'qualification-probe.ts' /tmp/contract-failure.log
+          rm src/qualification-probe.ts
+          bun run check
+      - name: Browser Mode and production-like CSR serving
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
+          test -s build/200.html
+          bun run playwright install --with-deps chromium
+          bun run test:browser
+          bun run dev -- --host 127.0.0.1 --port 4174 --strictPort > /tmp/stayfinder-dev.log 2>&1 &
+          devpid=$!
+          trap 'kill "$devpid" 2>/dev/null || true' EXIT
+          for i in {1..60}; do curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          node qualification/smoke.mjs http://127.0.0.1:4174
+          node qualification/serve.mjs &
+          staticpid=$!
+          trap 'kill "$devpid" "$staticpid" 2>/dev/null || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node qualification/smoke.mjs http://127.0.0.1:4173
+      - name: Deliberate Svelte type failure probes
+        if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          for dir in packages/views apps/web; do
+            (
+              cd "$dir"
+              probe=src/QualificationTypeProbe.svelte
+              test ! -e "$probe"
+              trap 'rm -f "$probe"' EXIT
+              printf '<script lang="ts">\n  const probe: string = 42;\n</script>\n<p>{probe}</p>\n' > "$probe"
+              if bun run check > "$RUNNER_TEMP/svelte-type-probe.log" 2>&1; then
+                cat "$RUNNER_TEMP/svelte-type-probe.log"
+                exit 1
+              fi
+              cat "$RUNNER_TEMP/svelte-type-probe.log"
+              grep -F 'QualificationTypeProbe.svelte' "$RUNNER_TEMP/svelte-type-probe.log"
+              grep -F "not assignable to type 'string'" "$RUNNER_TEMP/svelte-type-probe.log"
+              rm "$probe"
+              bun run check
+            )
+          done
+      - name: Exercise MSW Node in Vite+ Vitest
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
+          bun run vp test run --config qualification/vitest.node.config.ts
+      - name: Scope lint and format checks to new application and packages
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          failed=0
+          apps/web/node_modules/.bin/oxlint --deny-warnings -c .oxlintrc.foundation.json apps/web/src apps/web/vite.config.ts apps/web/qualification packages/contracts/src packages/views/src || failed=1
+          apps/web/node_modules/.bin/oxfmt --check apps/web/src apps/web/vite.config.ts apps/web/qualification apps/web/tsconfig.json apps/web/package.json packages/contracts/src packages/contracts/tsconfig.json packages/contracts/package.json packages/views/src packages/views/tsconfig.json packages/views/package.json || failed=1
+          exit "$failed"
+      - name: Verify architecture restrictions with deliberate violations
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          for dir in packages/contracts packages/views; do
+            probe="$dir/src/qualification-boundary-probe.ts"
+            test ! -e "$probe"
+            trap 'rm -f "$probe"' EXIT
+            if [ "$dir" = packages/contracts ]; then
+              printf 'export { default } from "@stayfinder/views/foundation";\n' > "$probe"
+            else
+              printf 'export { goto } from "$app/navigation";\n' > "$probe"
+            fi
+            if apps/web/node_modules/.bin/oxlint --deny-warnings -c .oxlintrc.foundation.json "$probe" > "$RUNNER_TEMP/boundary.log" 2>&1; then
+              cat "$RUNNER_TEMP/boundary.log"
+              echo "Boundary rule did not reject $probe"
+              exit 1
+            fi
+            cat "$RUNNER_TEMP/boundary.log"
+            grep -E 'no-restricted-imports|restricted import' "$RUNNER_TEMP/boundary.log"
+            rm "$probe"
+          done
+      - name: Export qualified trial lock and manifest
+        if: ${{ success() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/evidence"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import { createHash } from 'node:crypto';
+          for (const file of ['views-package.json','bun.lock']) {
+            const data = fs.readFileSync(file,'utf8');
+            const sha = createHash('sha256').update(data).digest('hex');
+            const git = createHash('sha1').update('blob '+Buffer.byteLength(data)+'\0').update(data).digest('hex');
+            const count = Math.ceil(data.length / 3000);
+            console.log('WORKSPACE_META '+JSON.stringify({file,sha,git,length:data.length,count}));
+            for (let i=0;i<count;i++) console.log('WORKSPACE_RELAY '+JSON.stringify({file,i,data:data.slice(i*3000,(i+1)*3000)}));
+          }
+          NODE
+      - name: Record trial workspace hashes
+        if: ${{ success() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/evidence"
+          sha256sum package.json bunfig.toml bun.lock | tee workspace-sha256.txt
+      - name: Upload committed workspace verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: form-table-candidate
+          path: ${{ runner.temp }}/stayfinder-combined/evidence/
+          if-no-files-found: warn
+          retention-days: 14
