@@ -329,6 +329,13 @@ jobs:
             grep -E 'no-restricted-imports|restricted import' "$RUNNER_TEMP/boundary.log"
             rm "$probe"
           done
+      - name: Verify source architecture and injected negative cases
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          node apps/web/qualification/architecture.mjs | tee ../evidence/architecture-boundaries.txt
       - name: Record committed workspace hashes
         if: ${{ success() }}
         shell: bash
