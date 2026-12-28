@@ -49,3 +49,7 @@ Ky 2.3.0, TanStack Svelte Query 6.4.14 and Query Core 5.108.11 passed the bounde
 ## Portable Form and Table compatibility
 
 TanStack Svelte Form 1.33.6 and Svelte Table 9.3.8 passed the combined trial [52201944329](https://github.com/kidusmw/HRS_Frontend/actions/runs/52201944329). The activated lockfile SHA-256 is `48b6b7a0ce9b368a9441d888398a0c63409b3f4e278a166b48147ee4947c3f4d`. The portable views package exposes representative qualification fixtures exercising invalid submission prevention, a host callback, column filtering, sorting and reactive row updates in Kit Browser Mode. They are not production guest forms or inventory tables, and do not perform HTTP or backend operations.
+
+## Browser observability compatibility
+
+Grafana Faro Web SDK 2.18.0 passed the combined trial [52203199284](https://github.com/kidusmw/HRS_Frontend/actions/runs/52203199284). The activated lockfile SHA-256 is `31845b131312552003f10add539faba2596192e471d7c5430037ec2dd6407af3`. The Browser Mode fixture uses an isolated SDK instance, no automatic instrumentation, a memory transport and synthetic input to verify allowlisted event and app metadata, rejection of raw errors/logs/unapproved events and pausing capture. No application initialization, receiver or production collection is enabled. Actual wire-payload privacy, unavailable receiver behavior, error deduplication, vitals, sampling, retention, source-map access and trusted trace destinations remain operational readiness gates.
