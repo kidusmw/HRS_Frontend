@@ -6,6 +6,9 @@ on:
       - 'apps/web/**'
       - 'packages/**'
       - 'patches/**'
+      - 'apps/legacy/**'
+      - '.oxlintrc.foundation.json'
+      - 'vercel.json'
       - 'package.json'
       - 'bun.lock'
       - 'bunfig.toml'
@@ -20,6 +23,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -33,35 +37,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/stayfinder-combined"/{candidate,baseline,evidence}
           cd "$RUNNER_TEMP/stayfinder-combined"
           git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C candidate
-          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C baseline
+          git -C "$GITHUB_WORKSPACE" archive 59a86fc23c9792752a20f7d56ecc265e699512e1 | tar -x -C baseline
           cd baseline
           bun install --frozen-lockfile
           npm run test -- --run
           npm run build
-          cd ../candidate
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const root = JSON.parse(fs.readFileSync('package.json','utf8'));
-          root.workspaces = ['apps/legacy','apps/web','packages/views','packages/contracts'];
-          // Preserve the established legacy fallback namespace, but do not expose
-          // new optional peers or ambiguous shared packages via that fallback.
-          const fallback = '../baseline/node_modules/.bun/node_modules';
-          const names = fs.readdirSync(fallback).flatMap(n => n.startsWith('@')
-            ? fs.readdirSync(fallback + '/' + n).map(p => n + '/' + p) : [n]);
-          const excluded = new Set(['@testing-library/dom','lightningcss','@swc/helpers','@vitest/browser']);
-          const allowed = names.filter(n => !excluded.has(n) && !n.startsWith('lightningcss-')).sort();
-          root.devDependencies = {...root.devDependencies, '@testing-library/dom':'10.4.1', lightningcss:'1.30.1'};
-          root.patchedDependencies = {...root.patchedDependencies, 'bits-ui@2.24.3':'patches/bits-ui@2.24.3.patch'};
-          fs.writeFileSync('package.json',JSON.stringify(root,null,2)+'\n');
-          fs.writeFileSync('bunfig.toml','[install]\nlinker = "isolated"\npeer = false\nhoistPattern = '+JSON.stringify(allowed)+'\n');
-          NODE
-      - name: Generate candidate lock and verify isolated frozen install
+      - name: Verify committed combined workspace with frozen install
         id: combined_install
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          bun install --lockfile-only --omit=peer
           cp package.json bun.lock bunfig.toml ../evidence/
           cp -r patches ../evidence/
           bun install --frozen-lockfile --omit=peer
@@ -69,6 +55,9 @@ jobs:
             test ! -e "node_modules/.bun/node_modules/$name"
           done
           cmp bun.lock ../evidence/bun.lock
+          cmp package.json ../evidence/package.json
+          cmp bunfig.toml ../evidence/bunfig.toml
+          bun pm untrusted | tee ../evidence/untrusted-scripts.txt
       - name: Legacy regression tests and byte-identical build
         id: legacy
         shell: bash
@@ -333,25 +322,14 @@ jobs:
             grep -E 'no-restricted-imports|restricted import' "$RUNNER_TEMP/boundary.log"
             rm "$probe"
           done
-      - name: Export exact qualified workspace configuration
+      - name: Record committed workspace hashes
         if: ${{ success() }}
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/evidence"
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import { createHash } from 'node:crypto';
-          for (const file of ['package.json','bunfig.toml','bun.lock']) {
-            const data = fs.readFileSync(file,'utf8');
-            const sha = createHash('sha256').update(data).digest('hex');
-            const git = createHash('sha1').update('blob '+Buffer.byteLength(data)+'\0').update(data).digest('hex');
-            const count = Math.ceil(data.length / 3000);
-            console.log('WORKSPACE_META '+JSON.stringify({file,sha,git,length:data.length,count}));
-            for (let i=0;i<count;i++) console.log('WORKSPACE_RELAY '+JSON.stringify({file,i,data:data.slice(i*3000,(i+1)*3000)}));
-          }
-          NODE
-      - name: Upload candidate workspace lock and evidence
+          sha256sum package.json bunfig.toml bun.lock | tee workspace-sha256.txt
+      - name: Upload committed workspace verification evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:

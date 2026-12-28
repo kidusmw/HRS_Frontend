@@ -9,7 +9,17 @@
     "preview": "npm --prefix apps/legacy run preview --"
   },
   "workspaces": [
-    "apps/legacy"
+    "apps/legacy",
+    "apps/web",
+    "packages/views",
+    "packages/contracts"
   ],
-  "packageManager": "bun@1.5.0"
+  "packageManager": "bun@1.5.0",
+  "devDependencies": {
+    "@testing-library/dom": "10.4.1",
+    "lightningcss": "1.30.1"
+  },
+  "patchedDependencies": {
+    "bits-ui@2.24.3": "patches/bits-ui@2.24.3.patch"
+  }
 }

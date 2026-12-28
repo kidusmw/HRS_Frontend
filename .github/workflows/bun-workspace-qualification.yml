@@ -54,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/bun-qualification/candidate"
-          bun install --frozen-lockfile
+          bun install --frozen-lockfile --omit=peer
           cmp bun.lock "$RUNNER_TEMP/bun-qualification/evidence/bun.lock"
           bun pm untrusted | tee "$RUNNER_TEMP/bun-qualification/evidence/untrusted-scripts.txt"
       - name: Verify legacy tests and build through root delegation
