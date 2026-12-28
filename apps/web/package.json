@@ -13,6 +13,9 @@
   "dependencies": {
     "@stayfinder/contracts": "workspace:*",
     "@stayfinder/views": "workspace:*",
+    "@tanstack/query-core": "5.108.11",
+    "@tanstack/svelte-query": "6.4.14",
+    "ky": "2.3.0",
     "svelte": "5.63.0"
   },
   "devDependencies": {
