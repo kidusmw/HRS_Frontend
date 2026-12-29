@@ -4,21 +4,21 @@ React + TypeScript + Vite frontend for the **Hotel Reservation System (StayFinde
 
 ## Requirements
 
-- Node.js **20+**
-- npm **9+** (or compatible)
+- Node.js **22.x** (qualified legacy tooling)
+- Bun **1.5.0** (sole package manager)
 
 ## Setup
 
-Install dependencies:
+From the repository root, install the frozen workspace:
 
 ```bash
-npm install
+bun install --frozen-lockfile --omit=peer
 ```
 
-Create an env file (recommended):
+Create an env file (recommended, from the repository root):
 
 ```bash
-cp .env.example .env.local
+cp apps/legacy/.env.example apps/legacy/.env.local
 ```
 
 ## Environment variables
@@ -32,16 +32,16 @@ Example `.env.local`:
 VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
-## Run (development)
+## Run (development, from repository root)
 
 ```bash
-npm run dev
+bun run dev
 ```
 
-## Build (production)
+## Build (production, from repository root)
 
 ```bash
-npm run build
+bun run build
 ```
 
 ## Notes
