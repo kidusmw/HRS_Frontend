@@ -615,8 +615,7 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       )
     )
       return formType(node.typeAnnotation) || nativeDom(node.expression, nextFrame, visiting);
-    if (node.type === "MemberExpression")
-      return nativeDom(node.object, nextFrame, visiting);
+    if (node.type === "MemberExpression") return nativeDom(node.object, nextFrame, visiting);
     if (node.type === "CallExpression") {
       const callee = record(node.callee);
       return (
@@ -1036,7 +1035,7 @@ function selfTest() {
     [
       "views",
       "packages/views/src/probe.ts",
-      'export function send(form: HTMLFormElement) { form.requestSubmit(); }',
+      "export function send(form: HTMLFormElement) { form.requestSubmit(); }",
       "native form submission belongs to the host: requestSubmit",
     ],
     [
