@@ -14,15 +14,29 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '22'
-      - uses: oven-sh/setup-bun@v2
+          node-version: '22.23.5'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: '1.5.0'
+      - name: Verify generated output and environment ignore policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v22.23.5"
+          for p in apps/web/build/index.html apps/web/.svelte-kit/generated.js .env apps/web/.env.production apps/legacy/.env.local packages/views/.env; do
+            git check-ignore --no-index -q "$p"
+          done
+          for p in .env.example apps/web/.env.example apps/legacy/.env.example; do
+            if git check-ignore --no-index -q "$p"; then
+              echo "Example environment file ignored: $p"
+              exit 1
+            fi
+          done
       - name: Prepare current combined workspace
         shell: bash
         run: |
@@ -118,7 +132,7 @@ jobs:
             }
           }
           NODE
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: ${{ !cancelled() && steps.combined_install.outcome == 'success' }}
         id: new_node
         with:
@@ -317,7 +331,7 @@ jobs:
           sha256sum package.json bunfig.toml bun.lock | tee workspace-sha256.txt
       - name: Upload committed workspace verification evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: sveltekit-foundation-candidate
           path: ${{ runner.temp }}/stayfinder-combined/evidence/
