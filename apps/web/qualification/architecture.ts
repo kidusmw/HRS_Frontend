@@ -67,6 +67,22 @@ const forbiddenGlobals: Record<Scope, Set<string>> = {
     "parent",
     "frames",
     "opener",
+    // Browser-only constructors and facilities are not portable contract values.
+    "Image",
+    "Audio",
+    "DOMParser",
+    "MutationObserver",
+    "IntersectionObserver",
+    "ResizeObserver",
+    "FileReader",
+    "Worker",
+    "SharedWorker",
+    "ServiceWorker",
+    "BroadcastChannel",
+    "Notification",
+    "screen",
+    "requestAnimationFrame",
+    "cancelAnimationFrame",
   ]),
   views: new Set([
     ...networkAndStorage,
@@ -355,10 +371,17 @@ function checkStyle(scope: Scope, file: string, source: string): string[] {
   if (scope === "web") return [];
   const violations: string[] = [];
   const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s;)]+))/gi)) {
+  // A quoted import need not have whitespace after the at-keyword.
+  for (const match of css.matchAll(
+    /@import(?=[\s"'])\s*(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s;)]+))/gi,
+  )) {
     const specifier = match[1] ?? match[2] ?? match[3] ?? "";
     const destination = path.resolve(root, path.dirname(file), specifier);
-    if (!specifier.startsWith(".") || !within(path.join(root, scopes[scope], "src"), destination))
+    if (
+      !specifier.startsWith(".") ||
+      specifier.includes("\\") ||
+      !within(path.join(root, scopes[scope], "src"), destination)
+    )
       violations.push(file + ": shared CSS import escapes source scope: " + specifier);
   }
   return violations;
@@ -424,6 +447,9 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       "ForInStatement",
       "ForOfStatement",
       "SwitchStatement",
+      // Template fragments have independent lexical bindings, including snippets
+      // and const tags. A branch's declarations must never shadow a sibling.
+      "Fragment",
       "EachBlock",
       "SnippetBlock",
     ].includes(String(node.type));
@@ -491,7 +517,17 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       else collect(child, next, node);
     }
   }
-  collect(ast, rootScope);
+  const component = record(ast);
+  if (component) {
+    // The module can supply bindings to the instance, not the reverse.
+    // Markup sees the instance and module, with its own nested fragment scopes.
+    const instanceScope = childScope(rootScope, true);
+    for (const [key, child] of Object.entries(component)) {
+      const frame = key === "instance" || key === "fragment" ? instanceScope : rootScope;
+      if (Array.isArray(child)) for (const entry of child) collect(entry, frame, component);
+      else collect(child, frame, component);
+    }
+  }
   const seen = new WeakSet<object>();
   function checkImport(node: unknown) {
     const specifier = literal(node);
@@ -1012,6 +1048,48 @@ function selfTest() {
       "forbidden shared browser/network identifier",
     ],
     [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script module lang="ts">const result = fetch("/api");</script><script lang="ts">const fetch = (value: string) => value;</script><p>{fetch("label")}</p>',
+      "forbidden shared browser/network identifier: fetch",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let show = true;</script>{#if show}{#snippet fetch()}<p>local</p>{/snippet}{@render fetch()}{/if}<button onclick={() => fetch("/api")}>Load</button>',
+      "forbidden shared browser/network identifier: fetch",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '{#if true}{#snippet open()}<p>local</p>{/snippet}{@render open()}{:else}<button onclick={() => open("/console")}>Open</button>{/if}',
+      "forbidden shared browser/network identifier: open",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export const image = new Image();",
+      "forbidden shared browser/network identifier: Image",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export const observer = new MutationObserver(() => {});",
+      "forbidden shared browser/network identifier: MutationObserver",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.css",
+      '@import"../../../apps/legacy/src/index.css";',
+      "shared CSS import escapes",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<style>@import/**/"../../../apps/legacy/src/index.css";</style>',
+      "shared CSS import escapes",
+    ],
+    [
       "contracts",
       "packages/contracts/src/probe.ts",
       'import { test } from "vitest";',
@@ -1147,6 +1225,22 @@ function selfTest() {
       '<script lang="ts">const p = Promise.resolve("x");</script>{#await p then history}<p>{history}</p>{:catch location}<p>{location}</p>{/await}',
     ],
     ["web", "apps/web/src/lib/probe.ts", 'import x from "#lib/format";'],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script module lang="ts">const fetch = (value: string) => value;</script><script lang="ts">const label = fetch("label");</script><p>{fetch(label)}</p>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let show = true;</script>{#if show}{#snippet fetch()}<p>local</p>{/snippet}{@render fetch()}{/if}',
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export function image(Image: string) { return { Image }; }",
+    ],
+    ["views", "packages/views/src/probe.css", '@import"./tokens.css";'],
     ["views", "packages/views/src/probe.css", '@import "./tokens.css";'],
     ["views", "packages/views/src/Probe.svelte", '<style>@import "./tokens.css";</style>'],
     [
