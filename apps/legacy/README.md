@@ -4,7 +4,7 @@ React + TypeScript + Vite frontend for the **Hotel Reservation System (StayFinde
 
 ## Requirements
 
-- Node.js **22.x** (qualified legacy tooling)
+- Node.js **22.23.5** (qualified legacy tooling)
 - Bun **1.5.0** (sole package manager)
 
 ## Setup
