@@ -37,6 +37,22 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
+      - name: Produce exact pinned Oxfmt patch in disposable checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r04-baseline"
+          file=apps/web/qualification/architecture.ts
+          cp "$file" "$RUNNER_TEMP/r04-format-original.ts"
+          apps/web/node_modules/.bin/oxfmt --version
+          apps/web/node_modules/.bin/oxfmt "$file"
+          apps/web/node_modules/.bin/oxfmt --check "$file"
+          diff -u --label before --label after "$RUNNER_TEMP/r04-format-original.ts" "$file" > "$RUNNER_TEMP/r04-format.patch" || test "$?" = 1
+          echo "R04_FORMAT_PATCH_BEGIN"
+          cat "$RUNNER_TEMP/r04-format.patch"
+          echo "R04_FORMAT_PATCH_END"
+          cp "$RUNNER_TEMP/r04-format-original.ts" "$file"
+          cmp "$file" "$GITHUB_WORKSPACE/$file"
       - name: Qualify R04-A/B/C reconstructed cases
         shell: bash
         run: |
