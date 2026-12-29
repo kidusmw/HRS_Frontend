@@ -1,0 +1,125 @@
+name: R04 reconstructed defect reproduction (temporary)
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/r04-reproduction.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reconstruct:
+    name: R04 baseline reproduction (not remediation)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - name: Install frozen dependencies in disposable checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/r04-baseline"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/r04-baseline"
+          cd "$RUNNER_TEMP/r04-baseline"
+          test "$(bun --version)" = "1.5.0"
+          bun run legacy:install
+          cmp bun.lock "$GITHUB_WORKSPACE/bun.lock"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Independently reconstructed probes against unchanged checker
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r04-baseline"
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+
+          checker = ["node", "apps/web/qualification/architecture.ts"]
+          outcomes = []
+
+          def check(label, expected, needle=None):
+              result = subprocess.run(checker, capture_output=True, text=True)
+              output = result.stdout + result.stderr
+              print(f"\n{label}: exit={result.returncode}\n{output}", flush=True)
+              matched = ((result.returncode == 0) == expected and
+                         "cannot parse source" not in output and
+                         (needle is None or needle in output))
+              outcomes.append((label, matched))
+              return matched
+
+          if not check("CONTROL: unchanged checker", True):
+              raise SystemExit("Baseline failed; probes are inconclusive")
+
+          def probe(label, relative, source, expected, needle=None):
+              file = pathlib.Path(relative)
+              if file.exists():
+                  raise RuntimeError(f"Refusing to replace {file}")
+              file.write_text(source, encoding="utf-8")
+              try:
+                  check(label, expected, needle)
+              finally:
+                  file.unlink()
+
+          # These are reconstructed hypotheses from the supplied R03 summary
+          # and current source, NOT the reviewer's original reproduction files.
+          probe("R03-01 module reference incorrectly shadowed by instance binding",
+                "packages/views/src/R04ModuleProbe.svelte",
+                '<script module lang="ts">const result = fetch("/api");</script>'
+                '<script lang="ts">const fetch = (value: string) => value;</script>'
+                '<p>{fetch("label")}</p>', True)
+          probe("R03-01 nested snippet binding leaks to sibling scope",
+                "packages/views/src/R04SnippetProbe.svelte",
+                '<script lang="ts">let show = true;</script>'
+                '{#if show}{#snippet fetch()}<p>local</p>{/snippet}'
+                '{@render fetch()}{/if}<button onclick={() => fetch("/api")}>Load</button>',
+                True)
+          probe("R03-01 contract browser Image constructor",
+                "packages/contracts/src/r04-image-probe.ts",
+                'export const image = new Image();', True)
+          probe("R03-01 compact escaping CSS import",
+                "packages/views/src/r04-css-probe.css",
+                '@import"../../../apps/legacy/src/index.css";', True)
+
+          for path, name in [
+              ("packages/views/package.json", "@stayfinder/contracts"),
+              ("apps/web/package.json", "@stayfinder/contracts"),
+              ("apps/web/package.json", "@stayfinder/views"),
+          ]:
+              file = pathlib.Path(path)
+              original = file.read_bytes()
+              manifest = json.loads(original)
+              try:
+                  del manifest["dependencies"][name]
+                  file.write_text(json.dumps(manifest), encoding="utf-8")
+                  check(f"R03-02 missing direct declaration: {path} -> {name}", True)
+              finally:
+                  file.write_bytes(original)
+
+          probe("R03-03 valid host submit callback incorrectly rejected",
+                "packages/views/src/r04-submit-probe.ts",
+                'export function save(actions: { submit: () => void }) { actions.submit(); }',
+                False, "native form submission belongs to the host: submit")
+          probe("CONTROL: genuine DOM form transport rejected",
+                "packages/views/src/r04-native-probe.ts",
+                'const form = document.querySelector("form"); form?.requestSubmit();',
+                False, "native form submission belongs to the host: requestSubmit")
+          check("CONTROL: restored baseline", True)
+          for label, matched in outcomes:
+              print(f"{'REPRODUCED' if matched else 'UNCONFIRMED'}: {label}")
+          print("A green diagnostic means baseline defects were reproduced, NOT fixed.")
+          if not all(matched for _, matched in outcomes):
+              raise SystemExit("At least one reconstructed hypothesis was not confirmed")
+          PY
