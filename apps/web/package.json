@@ -8,7 +8,8 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "test:browser": "vp test run"
+    "test:browser": "vp test run",
+    "test:node": "vp test run --config qualification/vitest.node.config.ts"
   },
   "dependencies": {
     "@grafana/faro-web-sdk": "2.18.0",

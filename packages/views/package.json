@@ -31,7 +31,9 @@
     "@types/node": "24.8.1",
     "svelte": "5.63.0",
     "svelte-check": "4.8.2",
-    "typescript": "7.1.2"
+    "typescript": "7.1.2",
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "svelte": "5.63.0"

@@ -112,7 +112,10 @@
         "zod": "4.1.12",
       },
       "devDependencies": {
+        "@types/node": "24.8.1",
         "typescript": "7.1.2",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+        "vitest": "5.1.2",
       },
     },
     "packages/views": {
@@ -130,6 +133,8 @@
         "svelte": "5.63.0",
         "svelte-check": "4.8.2",
         "typescript": "7.1.2",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.5000",
+        "vitest": "5.1.2",
       },
       "peerDependencies": {
         "svelte": "5.63.0",

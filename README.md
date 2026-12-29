@@ -23,7 +23,7 @@ For the new application with Node.js 24.22.3:
 (cd apps/web && bun run check && bun run build)
 (cd apps/web && bun run dev)
 (cd apps/web && bun run playwright install chromium && bun run test:browser)
-(cd apps/web && bun run vp test run --config qualification/vitest.node.config.ts)
+(cd apps/web && bun run test:node)
 ```
 
 Bun 1.5.0 is the required package manager and script launcher for both React and SvelteKit. Use root Bun scripts for legacy development, tests, build and preview. Preserve Node.js 22.x for legacy Node-shebang tooling; this is not a Bun runtime migration. The nested npm lockfile is preserved solely for the independent scratch compatibility reference, not as an alternative development or deployment installation path. The isolated Bun linker, explicit peer dependencies, legacy fallback allowlist and two compatibility pins preserve the legacy dependency edge graph and build bytes. Do not regenerate the lockfile casually. The Bits UI 2.24.3 patch removes a conflicting declaration import only; remove it when a verified upstream release fixes the declaration.
@@ -61,3 +61,5 @@ Run `node apps/web/qualification/architecture.ts` after the frozen installation 
 ## Continuous integration
 
 `.github/workflows/ci.yml` consolidates the two previously independent workflows into parallel `Legacy npm parity` and `Combined foundation` jobs. The jobs preserve independent installations, runner versions and evidence artifacts; historical relocation comparisons are evidence, while permanent parity uses equivalent current source. Every pull request into develop or main runs both jobs, without path filtering, and manual dispatch remains available on eligible workflow refs. The renamed check contexts are `Legacy npm parity` and `Combined foundation`; Vercel remains a separate check. This deliberately prioritizes complete coverage over skipping documentation-only changes. Branch protection changes are outside this increment.
+
+Ordinary colocated `*.test.ts` / `*.spec.ts` (and JS equivalents) under the new web, contracts and views source trees run in Node through the explicit Node config; `*.browser.test.ts` remains in Kit Browser Mode. Legacy test discovery remains independent. Shared packages declare the pinned Vitest tool as a development dependency; its import is permitted by the architecture lint only in test files. Keep contracts production type-checking framework-neutral; its test-only TypeScript config checks test runner types separately. Use the browser suite for actual Svelte DOM component tests. CI injects failing tests in each source scope and requires each sentinel assertion to fail, then restores the source tree and reruns the green suite.
