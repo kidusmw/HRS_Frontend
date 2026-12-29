@@ -4,6 +4,8 @@ Repository Foundation — combined workspace activation.
 
 The legacy React application remains under `apps/legacy`. The new CSR-only SvelteKit qualification host is under `apps/web`, with portable Svelte views in `packages/views` and framework-neutral contracts in `packages/contracts`. Laravel remains the authoritative backend. The qualification fixtures are not a production frontend or Laravel integration.
 
+Architecture reference: [V1.1](docs/architecture-v1.1.md) and [later owner decisions and qualifications](docs/architecture-decisions.md). Agent workflow: [AGENTS.md](AGENTS.md).
+
 ## Development
 
 Use Bun 1.5.0. The legacy baseline is qualified with Node.js 22.23.5; the new toolchain is qualified with Node.js 24.22.3. From the repository root:

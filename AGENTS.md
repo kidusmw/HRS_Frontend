@@ -1,0 +1,9 @@
+# StayFinder frontend — agent guidance
+
+Read [Architecture V1.1](docs/architecture-v1.1.md), [later decisions and qualifications](docs/architecture-decisions.md) and [foundation evidence](docs/foundation-exit-evidence.md) before editing. The later decisions govern conflicts with the original document.
+
+- Work from current develop on a bounded descriptive branch; PR to develop after successful checks. Main is stable and frozen pending independent milestone approval, required promotion gates and explicit owner authorization. Never weaken CI or bypass failing tests. Do not modify backend, hosting or security settings as part of frontend changes without explicit scope.
+- Bun 1.5.0 only; root frozen install `bun install --frozen-lockfile --omit=peer`. Do not recreate npm lockfiles. Node 22.23.5 for legacy tooling, 24.22.3 for new tooling. Preserve dependency ownership, pinned versions and qualified lockfile; no unapproved dependency upgrades.
+- Legacy React is independent. New SvelteKit host is client-only, with Laravel authoritative. Views own presentation, portable DOM behavior and local UI state; host owns routes, remote data, authentication, transport and telemetry. Contracts are framework-neutral. Respect public package exports and explicit dependencies.
+- Run scoped tests plus the permanent Combined foundation gates, including legacy tests/build/dev/preview, new type checks/build, ordinary unit and Browser Mode tests, lint/format, architecture and deliberate failure probes. Static lint cannot prove runtime effects or authorization. Mock success is not real backend evidence.
+- Never expose secrets or commit local .env files. Use synthetic test data. Record exact revisions, evidence, changed scope, limitations and remaining gates. No production promotion or deployment without explicit authorization.
