@@ -1,4 +1,4 @@
-name: R04-A/B reconstructed boundary qualification (temporary)
+name: R04-A/B/C reconstructed boundary qualification (temporary)
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   reconstruct:
-    name: R04-A/B positive and negative qualification
+    name: R04-A/B/C positive and negative qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - name: Qualify R04-A/B and preserve R04-C baseline evidence
+      - name: Qualify R04-A/B/C reconstructed cases
         shell: bash
         run: |
           set -euo pipefail
@@ -138,9 +138,26 @@ jobs:
           finally:
               checker_file.write_bytes(checker_original)
 
-          probe("R03-03 valid host submit callback incorrectly rejected",
+          probe("R03-03 valid host submit callback accepted",
                 "packages/views/src/r04-submit-probe.ts",
                 'export function save(actions: { submit: () => void }) { actions.submit(); }',
+                True)
+          probe("R04-C valid shadowed DOM binding accepted",
+                "packages/views/src/r04-shadow-probe.ts",
+                'const form = document.querySelector("form"); export function save(form: { submit: () => void }) { form.submit(); }',
+                True)
+          probe("R04-C native DOM alias rejected",
+                "packages/views/src/r04-alias-probe.ts",
+                'const form = document.querySelector("form"); const alias = form; alias?.["submit"]();',
+                False, "native form submission belongs to the host: submit")
+          probe("R04-C native typed form rejected",
+                "packages/views/src/r04-typed-probe.ts",
+                'export function send(form: HTMLFormElement) { form.requestSubmit(); }',
+                False, "native form submission belongs to the host: requestSubmit")
+          probe("R04-C native Svelte bound form rejected",
+                "packages/views/src/R04NativeBound.svelte",
+                '<script lang="ts">let form; function send() { form?.submit(); }</script>'
+                '<form bind:this={form} onsubmit={(event) => event.preventDefault()}></form>',
                 False, "native form submission belongs to the host: submit")
           probe("CONTROL: genuine DOM form transport rejected",
                 "packages/views/src/r04-native-probe.ts",
@@ -149,7 +166,7 @@ jobs:
           check("CONTROL: restored candidate", True)
           for label, matched in outcomes:
               print(f"{'EXPECTED' if matched else 'UNEXPECTED'}: {label}")
-          print("A green diagnostic qualifies reconstructed R04-A/B cases only; R04-C remains intentionally unrepaired.")
+          print("A green diagnostic qualifies reconstructed R04-A/B/C cases only; independent acceptance remains required.")
           if not all(matched for _, matched in outcomes):
               raise SystemExit("At least one reconstructed case did not match its expected disposition")
           PY

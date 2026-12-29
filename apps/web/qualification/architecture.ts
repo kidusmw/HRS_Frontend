@@ -425,12 +425,32 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
   const frames = new WeakMap<object, BindingScope>();
   const bindingNodes = new WeakSet<object>();
   const collected = new WeakSet<object>();
+  // Track only locally evident DOM provenance. This is a lint, not type inference
+  // or a runtime proof of arbitrary object identity.
+  const declarations = new WeakMap<BindingScope, Map<string, AstRecord>>();
+  const initializers = new WeakMap<AstRecord, AstRecord>();
+  const boundForms = new WeakSet<AstRecord>();
+  const formBindings: { expression: AstRecord; frame: BindingScope }[] = [];
+  function declaration(frame: BindingScope | undefined, name: string): AstRecord | undefined {
+    for (let current = frame; current; current = current.parent) {
+      if (current.bindings.has(name)) return declarations.get(current)?.get(name);
+    }
+    return undefined;
+  }
   function declare(value: unknown, frame: BindingScope, runtime = true): void {
     const node = record(value);
     if (!node) return;
     if (node.type === "Identifier" && typeof node.name === "string") {
       bindingNodes.add(node);
-      if (runtime) frame.bindings.add(node.name);
+      if (runtime) {
+        frame.bindings.add(node.name);
+        let entries = declarations.get(frame);
+        if (!entries) {
+          entries = new Map<string, AstRecord>();
+          declarations.set(frame, entries);
+        }
+        entries.set(node.name, node);
+      }
     } else if (node.type === "ObjectPattern" && Array.isArray(node.properties)) {
       for (const property of node.properties) {
         const item = record(property);
@@ -490,6 +510,19 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (parent?.kind === "var")
         while (!target.functionScope && target.parent) target = target.parent;
       declare(node.id, target);
+      const identifier = record(node.id);
+      const initializer = record(node.init);
+      if (identifier?.type === "Identifier" && initializer)
+        initializers.set(identifier, initializer);
+    }
+    if (
+      node.type === "BindDirective" &&
+      node.name === "this" &&
+      parent?.type === "RegularElement" &&
+      parent.name === "form"
+    ) {
+      const expression = record(node.expression);
+      if (expression) formBindings.push({ expression, frame });
     }
     if (node.type === "ClassDeclaration" || node.type === "TSEnumDeclaration")
       declare(node.id, frame);
@@ -538,6 +571,63 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (Array.isArray(child)) for (const entry of child) collect(entry, frame, component);
       else collect(child, frame, component);
     }
+  }
+  for (const { expression, frame } of formBindings) {
+    if (expression.type === "Identifier" && typeof expression.name === "string") {
+      const binding = declaration(frame, expression.name);
+      if (binding) boundForms.add(binding);
+    }
+  }
+  function formType(value: unknown): boolean {
+    const node = record(value);
+    if (!node) return false;
+    if (node.type === "TSTypeAnnotation") return formType(node.typeAnnotation);
+    if (node.type === "TSTypeReference") return record(node.typeName)?.name === "HTMLFormElement";
+    return (
+      ["TSUnionType", "TSIntersectionType"].includes(String(node.type)) &&
+      Array.isArray(node.types) &&
+      node.types.some(formType)
+    );
+  }
+  function nativeDom(
+    value: unknown,
+    frame: BindingScope,
+    visiting = new Set<AstRecord>(),
+  ): boolean {
+    const node = record(value);
+    if (!node || visiting.has(node)) return false;
+    visiting.add(node);
+    const nextFrame = frames.get(node) ?? frame;
+    if (node.type === "Identifier" && typeof node.name === "string") {
+      if (!bound(nextFrame, node.name))
+        return domRoots.has(node.name) || node.name === "HTMLFormElement";
+      const binding = declaration(nextFrame, node.name);
+      return (
+        !!binding &&
+        (boundForms.has(binding) ||
+          formType(binding.typeAnnotation) ||
+          nativeDom(initializers.get(binding), nextFrame, visiting))
+      );
+    }
+    if (
+      ["TSAsExpression", "TSTypeAssertion", "TSNonNullExpression", "ChainExpression"].includes(
+        String(node.type),
+      )
+    )
+      return formType(node.typeAnnotation) || nativeDom(node.expression, nextFrame, visiting);
+    if (node.type === "MemberExpression")
+      return nativeDom(node.object, nextFrame, visiting);
+    if (node.type === "CallExpression") {
+      const callee = record(node.callee);
+      return (
+        callee?.type === "MemberExpression" &&
+        ["querySelector", "querySelectorAll", "getElementById", "getElementsByTagName", "createElement", "closest", "item"].includes(
+          propertyName(callee) ?? "",
+        ) &&
+        nativeDom(callee.object, nextFrame, visiting)
+      );
+    }
+    return false;
   }
   const seen = new WeakSet<object>();
   function checkImport(node: unknown) {
@@ -601,8 +691,7 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (
         scope === "views" &&
         ["submit", "requestSubmit"].includes(property ?? "") &&
-        parent?.type === "CallExpression" &&
-        key === "callee"
+        nativeDom(receiver, frame)
       )
         report("native form submission belongs to the host: " + property);
       if (
@@ -925,6 +1014,42 @@ function selfTest() {
       "packages/views/src/probe.ts",
       'const form = document.querySelector("form"); form?.requestSubmit();',
       "native form submission belongs to the host",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'document.querySelector("form")?.submit();',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const form = document.querySelector("form"); const alias = form; alias?.["submit"]();',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'export function send(form: HTMLFormElement) { form.requestSubmit(); }',
+      "native form submission belongs to the host: requestSubmit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const send = (document.getElementById("booking") as HTMLFormElement).submit;',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'HTMLFormElement.prototype.submit.call(document.querySelector("form"));',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let form; function send() { form?.submit(); }</script><form bind:this={form} onsubmit={(event) => event.preventDefault()}></form>',
+      "native form submission belongs to the host: submit",
     ],
     [
       "views",
@@ -1317,6 +1442,31 @@ function selfTest() {
     ["views", "packages/views/src/probe.css", '@import"./tokens.css";'],
     ["views", "packages/views/src/probe.css", '@import "./tokens.css";'],
     ["views", "packages/views/src/Probe.svelte", '<style>@import "./tokens.css";</style>'],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export function save(actions: { submit: () => void }) { actions.submit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'export function save(actions: { submit: () => void }) { actions["submit"](); }',
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const form = document.querySelector("form"); export function save(form: { submit: () => void }) { form.submit(); }',
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export function save(actions: { requestSubmit: () => void }) { actions.requestSubmit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { actions }: { actions: { submit: () => void } } = $props();</script><form onsubmit={(event) => { event.preventDefault(); actions.submit(); }}><button>Save</button></form>',
+    ],
     [
       "views",
       "packages/views/src/probe.ts",
