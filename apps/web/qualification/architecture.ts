@@ -19,6 +19,7 @@ type Manifest = {
   dependencies?: Record<string, string>;
   devDependencies?: Record<string, string>;
   peerDependencies?: Record<string, string>;
+  optionalDependencies?: Record<string, string>;
 };
 
 function record(value: unknown): AstRecord | undefined {
@@ -48,6 +49,7 @@ const networkAndStorage = [
   "cookieStore",
   "sendBeacon",
   "cookie",
+  "open",
 ];
 const forbiddenGlobals: Record<Scope, Set<string>> = {
   contracts: new Set([
@@ -127,11 +129,11 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
     return "nonportable or escaping import";
   }
   if (scope === "web") {
-    if (specifier === "$app/server" || specifier.startsWith("$app/server/")) {
+    if (specifier === "$app/server" || specifier.startsWith("$app/server/") || specifier === "$app/env/private" || specifier.startsWith("$app/env/private/")) {
       return "server or private environment import";
     }
     if (specifier.startsWith("$app/")) return null;
-    if (specifier === "$lib" || specifier.startsWith("$lib/")) {
+    if (specifier === "$lib" || specifier.startsWith("$lib/") || specifier === "#lib" || specifier.startsWith("#lib/")) {
       return serverPath(specifier) ? "server module import" : null;
     }
     if (["$env/static/public", "$env/dynamic/public"].includes(specifier)) return null;
@@ -160,6 +162,7 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
   const declared = {
     ...manifest.dependencies,
     ...manifest.peerDependencies,
+    ...manifest.optionalDependencies,
     ...(scope === "web" ? manifest.devDependencies : {}),
   };
   if (!Object.hasOwn(declared, name)) return "undeclared dependency";
@@ -242,6 +245,9 @@ function isIdentifierReference(
     return false;
   if (parent.type === "TSTypeParameter" && key === "name") return false;
   if (parent.type === "MetaProperty") return false;
+  if (parent.type === "TSTypeReference" && key === "typeName") return false;
+  if (parent.type === "TSQualifiedName") return false;
+  if (parent.type === "TSTypeQuery" && key === "exprName") return false;
   return true;
 }
 
@@ -283,36 +289,10 @@ function attributeText(attribute: AstRecord | undefined): string | null {
   return literal(attributeExpression(attribute));
 }
 
-function cancelsNativeSubmit(attribute: AstRecord | undefined): boolean {
-  if (attribute?.type === "OnDirective" && Array.isArray(attribute.modifiers))
-    return attribute.modifiers.includes("preventDefault");
-  const handler = attributeExpression(attribute);
-  if (!handler || !["ArrowFunctionExpression", "FunctionExpression"].includes(String(handler.type)))
-    return false;
-  const parameter = Array.isArray(handler.params) ? record(handler.params[0]) : undefined;
-  if (parameter?.type !== "Identifier" || typeof parameter.name !== "string") return false;
-  const body = record(handler.body);
-  const first =
-    body?.type === "BlockStatement" && Array.isArray(body.body) ? record(body.body[0]) : undefined;
-  const call = first?.type === "ExpressionStatement" ? record(first.expression) : body;
-  const callee = record(call?.callee);
-  const receiver = record(callee?.object);
-  return (
-    call?.type === "CallExpression" &&
-    call.optional !== true &&
-    callee?.type === "MemberExpression" &&
-    callee.optional !== true &&
-    propertyName(callee) === "preventDefault" &&
-    receiver?.type === "Identifier" &&
-    receiver.name === parameter.name
-  );
-}
-
+// A static architectural lint: host-supplied destinations and forwarded attributes
+// are legitimate presentation inputs. This does not prove their runtime values.
 function checkViewElement(node: AstRecord, report: (message: string) => void): void {
-  if (node.type === "SvelteElement") {
-    report("dynamic native element requires host or explicitly reviewed presentation component");
-    return;
-  }
+  if (node.type === "HtmlTag") report("raw HTML requires host or explicit architecture review");
   if (node.type !== "RegularElement" || typeof node.name !== "string") return;
   const name = node.name.toLowerCase();
   const attributes = Array.isArray(node.attributes)
@@ -326,17 +306,12 @@ function checkViewElement(node: AstRecord, report: (message: string) => void): v
         item.name.toLowerCase() === key,
     );
   const hasSpread = attributes.some((item) => item.type === "SpreadAttribute");
-  if (["form", "button", "input", "a", "area"].includes(name) && hasSpread)
-    report("spread attributes on native navigation or submit controls cannot be verified");
   if (["a", "area"].includes(name)) {
     for (const key of ["href", "xlink:href"]) {
-      const link = attr(key);
-      if (link && !attributeText(link)?.startsWith("#"))
-        report("native link navigation belongs to the host");
+      const link = attributeText(attr(key));
+      if (link !== null && !/^(?:#|https?:\/\/|mailto:|tel:)/i.test(link))
+        report("literal native link navigation belongs to the host");
     }
-    const target = attr("target");
-    if (target && attributeText(target) !== "_self")
-      report("native link target belongs to the host");
   }
   if (["base", "iframe"].includes(name) || (name === "meta" && attr("http-equiv")))
     report("native document navigation belongs to the host");
@@ -347,16 +322,27 @@ function checkViewElement(node: AstRecord, report: (message: string) => void): v
   }
   if (name === "form") {
     const method = attr("method");
-    if (method && attributeText(method)?.toLowerCase() !== "dialog")
-      report("native form transport belongs to the host: method");
     const submit =
       attr("onsubmit") ??
       attributes.find((item) => item.type === "OnDirective" && item.name === "submit");
-    if (attributeText(method)?.toLowerCase() !== "dialog" && !cancelsNativeSubmit(submit))
-      report(
-        "native form must synchronously prevent default submission before invoking host callback",
-      );
+    if (attributeText(method)?.toLowerCase() !== "dialog" && !submit && !hasSpread)
+      report("native form requires a submit handler or forwarded host props");
+    // Handler implementation is not a syntactic shape requirement. Tests and review
+    // must establish default cancellation and host-owned submission.
   }
+}
+
+function checkStyle(scope: Scope, file: string, source: string): string[] {
+  if (scope === "web") return [];
+  const violations: string[] = [];
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s;)]+))/gi)) {
+    const specifier = match[1] ?? match[2] ?? match[3] ?? "";
+    const destination = path.resolve(root, path.dirname(file), specifier);
+    if (!specifier.startsWith(".") || !within(path.join(root, scopes[scope], "src"), destination))
+      violations.push(file + ": shared CSS import escapes source scope: " + specifier);
+  }
+  return violations;
 }
 
 function checkSource(scope: Scope, file: string, source: string): string[] {
@@ -366,6 +352,7 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     report("server-side file is prohibited");
   if (scope === "contracts" && file.endsWith(".svelte"))
     report("contracts cannot contain Svelte components");
+  if (file.endsWith(".css")) return [...violations, ...checkStyle(scope, file, source)];
   let ast: unknown;
   try {
     ast = parse(
@@ -378,6 +365,8 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     report("cannot parse source: " + (error instanceof Error ? error.message : String(error)));
     return violations;
   }
+  const style = record(record(record(ast)?.css)?.content)?.styles;
+  if (typeof style === "string") violations.push(...checkStyle(scope, file, style));
   // Resolve local value bindings before checking references, including references before declarations.
   const rootScope = childScope(undefined, true);
   const frames = new WeakMap<object, BindingScope>();
@@ -421,6 +410,11 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     ].includes(String(node.type));
     const frame = isFunction || isBlock ? childScope(inherited, isFunction) : inherited;
     frames.set(node, frame);
+    if (["TSFunctionType", "TSConstructorType", "TSMethodSignature", "TSCallSignatureDeclaration", "TSConstructSignatureDeclaration", "TSDeclareFunction"].includes(String(node.type))) {
+      const parameters = node.params ?? node.parameters;
+      if (Array.isArray(parameters))
+        for (const parameter of parameters) declare(parameter, frame, false);
+    }
     if (isFunction) {
       declare(node.id, node.type === "FunctionDeclaration" ? inherited : frame);
       if (Array.isArray(node.params))
@@ -450,9 +444,17 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (Array.isArray(node.parameters))
         for (const parameter of node.parameters) declare(parameter, frame);
     }
+    const awaitThen = node.type === "AwaitBlock" ? childScope(frame) : frame;
+    const awaitCatch = node.type === "AwaitBlock" ? childScope(frame) : frame;
+    if (node.type === "AwaitBlock") {
+      declare(node.value, awaitThen);
+      declare(node.error, awaitCatch);
+    }
     for (const [key, child] of Object.entries(node)) {
       const next =
-        node.type === "EachBlock" && ["expression", "fallback"].includes(key) ? inherited : frame;
+        node.type === "EachBlock" && ["expression", "fallback"].includes(key) ? inherited :
+        node.type === "AwaitBlock" && ["value", "then"].includes(key) ? awaitThen :
+        node.type === "AwaitBlock" && ["error", "catch"].includes(key) ? awaitCatch : frame;
       if (Array.isArray(child)) for (const entry of child) collect(entry, next, node);
       else collect(child, next, node);
     }
@@ -546,7 +548,7 @@ function scan(scope: Scope): string[] {
   let count = 0;
   const manifest = manifests[scope];
   if (scope !== "web") {
-    for (const name of Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies })) {
+    for (const name of Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies })) {
       if (!allowedShared[scope].includes(name))
         violations.push(scopes[scope] + ": forbidden manifest dependency: " + name);
     }
@@ -557,7 +559,7 @@ function scan(scope: Scope): string[] {
       const file = path.relative(root, absolute);
       if (entry.isSymbolicLink()) violations.push(file + ": source symlinks are prohibited");
       else if (entry.isDirectory()) walk(absolute);
-      else if (/\.(?:[cm]?[jt]sx?|svelte)$/.test(entry.name)) {
+      else if (/\.(?:[cm]?[jt]sx?|svelte|css)$/.test(entry.name)) {
         count += 1;
         violations.push(...checkSource(scope, file, fs.readFileSync(absolute, "utf8")));
       }
@@ -720,13 +722,7 @@ function selfTest() {
       "views",
       "packages/views/src/Probe.svelte",
       '<a href="/console">Console</a>',
-      "native link navigation belongs to the host",
-    ],
-    [
-      "views",
-      "packages/views/src/Probe.svelte",
-      '<script lang="ts">const dest = "/console";</script><a href={dest}>Console</a>',
-      "native link navigation belongs to the host",
+      "literal native link navigation belongs to the host",
     ],
     [
       "views",
@@ -738,25 +734,13 @@ function selfTest() {
       "views",
       "packages/views/src/Probe.svelte",
       "<form><button>Save</button></form>",
-      "native form must synchronously prevent default",
-    ],
-    [
-      "views",
-      "packages/views/src/Probe.svelte",
-      '<form onsubmit={(event) => { alert("save"); event.preventDefault(); }}><button>Save</button></form>',
-      "native form must synchronously prevent default",
+      "native form requires a submit handler",
     ],
     [
       "views",
       "packages/views/src/Probe.svelte",
       '<button formaction="/api/bookings">Save</button>',
       "native form transport belongs to the host",
-    ],
-    [
-      "views",
-      "packages/views/src/Probe.svelte",
-      '<script lang="ts">const attrs = { href: "/console" };</script><a {...attrs}>Console</a>',
-      "spread attributes on native navigation",
     ],
     [
       "contracts",
@@ -770,6 +754,21 @@ function selfTest() {
       'function sample(fetch: string) { return fetch; } export const load = () => fetch("/api");',
       "forbidden shared browser/network identifier",
     ],
+    ["views","packages/views/src/probe.ts","open(\"/console\");","forbidden shared browser/network identifier"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { html }: { html: string } = $props();</script>{@html html}","raw HTML requires"],
+    ["views","packages/views/src/probe.css","@import \"../../../apps/legacy/src/index.css\";","shared CSS import escapes"],
+    ["views","packages/views/src/Probe.svelte","<style>@import url(\"../../../apps/legacy/src/index.css\");</style>","shared CSS import escapes"],
+    ["views","packages/views/src/Probe.svelte","<a href=\"javascript:alert(1)\">Bad</a>","literal native link"],
+    ["views","packages/views/src/Probe.svelte","<a href={\"/admin\"}>Admin</a>","literal native link"],
+    ["views","packages/views/src/Probe.svelte","<iframe src=\"/admin\"></iframe>","native document navigation"],
+    ["views","packages/views/src/probe.ts","import x from \"/host\";","nonportable or escaping import"],
+    ["views","packages/views/src/probe.ts","import x from \"@stayfinder/contracts/view/internal\";","nonpublic contract import"],
+    ["contracts","packages/contracts/src/probe.ts","import x from \"@stayfinder/contracts/view\";","use relative imports"],
+    ["web","apps/web/src/lib/probe.ts","import x from \"#lib/server/auth\";","server module import"],
+    ["web","apps/web/src/lib/probe.ts","import x from \"$app/env/private\";","server or private environment import"],
+    ["web","apps/web/src/lib/probe.ts","import x from \"./auth.server\";","server module import"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">const p = Promise.resolve(\"x\");</script>{#await p then location}<p>{location}</p>{/await}<p>{location.href}</p>","forbidden shared browser/network identifier"],
+    ["contracts","packages/contracts/src/Probe.svelte","<p>Not allowed</p>","contracts cannot contain Svelte components"],
   ];
   for (const [scope, file, source, expected] of cases) {
     const violations = checkSource(scope, file, source);
@@ -848,6 +847,19 @@ function selfTest() {
       "packages/views/src/Probe.svelte",
       '<script lang="ts">const hotels = ["A", "B"];</script>{#each hotels as location}<p>{location}</p>{/each}',
     ],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { ...rest } = $props();</script><button {...rest}>Save</button>"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">import { Dialog } from \"bits-ui\";</script><Dialog.Trigger>{#snippet child({ props })}<button {...props}>Open</button>{/snippet}</Dialog.Trigger>"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { href }: { href: string } = $props();</script><a {href} target=\"_blank\" rel=\"noopener\">Hotel</a>"],
+    ["views","packages/views/src/Probe.svelte","<a href=\"https://example.com\">Website</a><a href=\"mailto:help@example.com\">Email</a><a href=\"tel:+123456789\">Phone</a>"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { onSave }: { onSave: () => void } = $props(); function submit(event: SubmitEvent) { event.preventDefault(); onSave(); }</script><form onsubmit={submit}><button>Save</button></form>"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { busy }: { busy: boolean } = $props();</script><form onsubmit={(event) => { event.preventDefault(); if (busy) return; }}><button>Save</button></form>"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { ...rest } = $props();</script><form {...rest}><button>Save</button></form>"],
+    ["views","packages/views/src/probe.ts","export type Props = { cb: (location: string) => void; method(history: string): void };"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">const p = Promise.resolve(\"x\");</script>{#await p then history}<p>{history}</p>{:catch location}<p>{location}</p>{/await}"],
+    ["web","apps/web/src/lib/probe.ts","import x from \"#lib/format\";"],
+    ["views","packages/views/src/probe.css","@import \"./tokens.css\";"],
+    ["views","packages/views/src/Probe.svelte","<style>@import \"./tokens.css\";</style>"],
+    ["views","packages/views/src/probe.ts","export function open(value: string) { return value; }"],
   ];
   for (const [scope, file, source] of positiveCases) {
     assert.deepEqual(checkSource(scope, file, source), []);

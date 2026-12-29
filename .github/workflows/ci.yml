@@ -250,6 +250,22 @@ jobs:
             }
           }
           NODE
+      - name: R02-A scratch formatter and fixture diagnostics
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          apps/web/node_modules/.bin/oxfmt apps/web/qualification/architecture.ts
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const data=fs.readFileSync('apps/web/qualification/architecture.ts');
+          console.log('R02_FORMAT_SHA '+createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex'));
+          const b64=data.toString('base64');
+          for(let i=0;i<b64.length;i+=6000) console.log('R02_FORMAT_CHUNK '+b64.slice(i,i+6000));
+          NODE
+          node apps/web/qualification/architecture.ts
       - name: Independent type checks and real SvelteKit build
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         id: new_build
