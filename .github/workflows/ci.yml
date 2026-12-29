@@ -344,13 +344,37 @@ jobs:
               bun run check
             )
           done
-      - name: Exercise MSW Node in Vite+ Vitest
+      - name: Run ordinary unit and qualification tests in Vite+ Vitest
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/stayfinder-combined/candidate/apps/web"
-          bun run vp test run --config qualification/vitest.node.config.ts
+          bun run test:node
+      - name: Verify Node discovery and failure propagation across workspaces
+        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
+          for dir in apps/web/src packages/contracts/src packages/views/src; do
+            probe="$dir/qualification-discovery-probe.test.ts"
+            test ! -e "$probe"
+            trap 'rm -f "$probe"' EXIT
+            printf 'import { expect, test } from "vitest";\ntest("R02-B discovery sentinel", () => expect(1).toBe(2));\n' > "$probe"
+            if (cd apps/web && bun run test:node) > "$RUNNER_TEMP/node-discovery.log" 2>&1; then
+              cat "$RUNNER_TEMP/node-discovery.log"
+              echo "Node test discovery missed $probe"
+              exit 1
+            fi
+            cat "$RUNNER_TEMP/node-discovery.log"
+            grep -F "$probe" "$RUNNER_TEMP/node-discovery.log"
+            grep -F 'R02-B discovery sentinel' "$RUNNER_TEMP/node-discovery.log"
+            grep -F 'AssertionError' "$RUNNER_TEMP/node-discovery.log"
+            rm "$probe"
+            trap - EXIT
+          done
+          (cd apps/web && bun run test:node)
       - name: Scope lint and format checks to new application and packages
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         shell: bash
@@ -359,7 +383,7 @@ jobs:
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           failed=0
           apps/web/node_modules/.bin/oxlint --deny-warnings -c .oxlintrc.foundation.json apps/web/src apps/web/vite.config.ts apps/web/qualification packages/contracts/src packages/views/src || failed=1
-          apps/web/node_modules/.bin/oxfmt --check apps/web/src apps/web/vite.config.ts apps/web/qualification apps/web/tsconfig.json apps/web/package.json packages/contracts/src packages/contracts/tsconfig.json packages/contracts/package.json packages/views/src packages/views/tsconfig.json packages/views/package.json || failed=1
+          apps/web/node_modules/.bin/oxfmt --check apps/web/src apps/web/vite.config.ts apps/web/qualification apps/web/tsconfig.json apps/web/package.json packages/contracts/src packages/contracts/tsconfig.json packages/contracts/tsconfig.test.json packages/contracts/package.json packages/views/src packages/views/tsconfig.json packages/views/package.json || failed=1
           exit "$failed"
       - name: Verify architecture restrictions with deliberate violations
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
