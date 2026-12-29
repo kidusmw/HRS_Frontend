@@ -370,7 +370,7 @@ function checkViewElement(node: AstRecord, report: (message: string) => void): v
 function checkStyle(scope: Scope, file: string, source: string): string[] {
   if (scope === "web") return [];
   const violations: string[] = [];
-  const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, " ");
   // A quoted import need not have whitespace after the at-keyword.
   for (const match of css.matchAll(
     /@import(?=[\s"'])\s*(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s;)]+))/gi,
@@ -1087,6 +1087,12 @@ function selfTest() {
       "views",
       "packages/views/src/Probe.svelte",
       '<style>@import/**/"../../../apps/legacy/src/index.css";</style>',
+      "shared CSS import escapes",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.css",
+      '@import/**/url("../../../apps/legacy/src/index.css");',
       "shared CSS import escapes",
     ],
     [
