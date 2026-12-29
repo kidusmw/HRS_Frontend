@@ -119,6 +119,16 @@ function packageName(specifier: string): string {
   return first.startsWith("@") ? parts.slice(0, 2).join("/") : first;
 }
 
+// Public exports establish visibility, not dependency ownership.
+// Workspace source imports require a direct runtime declaration in the consumer.
+function workspaceDeclared(scope: Scope, name: string): boolean {
+  const manifest = manifests[scope];
+  return Object.hasOwn(
+    { ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies },
+    name,
+  );
+}
+
 function publicExport(scope: SharedScope, specifier: string): boolean {
   const name = manifests[scope].name;
   return Object.hasOwn(manifests[scope].exports ?? {}, "." + specifier.slice(name.length));
@@ -178,12 +188,13 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
     ) {
       return "views may consume only public view contracts";
     }
-    return publicExport("contracts", specifier) ? null : "nonpublic contract import";
+    if (!publicExport("contracts", specifier)) return "nonpublic contract import";
+    return workspaceDeclared(scope, name) ? null : "undeclared dependency";
   }
   if (name === "@stayfinder/views") {
-    return scope === "web" && publicExport("views", specifier)
-      ? null
-      : "nonpublic or reverse view dependency";
+    if (scope !== "web" || !publicExport("views", specifier))
+      return "nonpublic or reverse view dependency";
+    return workspaceDeclared(scope, name) ? null : "undeclared dependency";
   }
   const manifest = manifests[scope];
   // Test-runner imports are permitted only in ordinary colocated test files.
@@ -709,6 +720,63 @@ function selfTestWalker(): void {
     fs.rmSync(directory, { recursive: true, force: true });
   }
   console.log("Architecture walker, manifest and parse-failure self-tests passed");
+}
+
+function selfTestWorkspaceDeclarations(): void {
+  const edges: [Scope, string, string][] = [
+    ["views", "@stayfinder/contracts", "@stayfinder/contracts/view"],
+    ["web", "@stayfinder/contracts", "@stayfinder/contracts/view"],
+    ["web", "@stayfinder/views", "@stayfinder/views/foundation"],
+  ];
+  let count = 0;
+  for (const [scope, name, specifier] of edges) {
+    const original = manifests[scope];
+    const file = scopes[scope] + "/src/dependency-probe.ts";
+    const samples = [
+      'import value from "' + specifier + '";',
+      'import type { Value } from "' + specifier + '";',
+      'export * from "' + specifier + '";',
+      'export const load = () => import("' + specifier + '");',
+      'type Value = import("' + specifier + '").Value;',
+    ];
+    const without = (entries: Record<string, string> | undefined) =>
+      Object.fromEntries(Object.entries(entries ?? {}).filter(([key]) => key !== name));
+    try {
+      for (const source of samples) assert.deepEqual(checkSource(scope, file, source), []);
+      manifests[scope] = {
+        ...original,
+        dependencies: without(original.dependencies),
+        peerDependencies: without(original.peerDependencies),
+        optionalDependencies: without(original.optionalDependencies),
+        devDependencies: without(original.devDependencies),
+      };
+      for (const source of samples) {
+        assert.deepEqual(checkSource(scope, file, source), [
+          file + ": undeclared dependency: " + specifier,
+        ]);
+        count++;
+      }
+      // A development-only declaration is not sufficient for application source.
+      manifests[scope].devDependencies = { ...original.devDependencies, [name]: "workspace:*" };
+      for (const source of samples) {
+        assert.deepEqual(checkSource(scope, file, source), [
+          file + ": undeclared dependency: " + specifier,
+        ]);
+        count++;
+      }
+      for (const field of ["dependencies", "peerDependencies", "optionalDependencies"] as const) {
+        manifests[scope][field] = { [name]: "workspace:*" };
+        for (const source of samples) {
+          assert.deepEqual(checkSource(scope, file, source), []);
+          count++;
+        }
+        manifests[scope][field] = {};
+      }
+    } finally {
+      manifests[scope] = original;
+    }
+  }
+  console.log("Workspace dependency declaration self-tests: " + count + " cases passed");
 }
 
 function selfTest() {
@@ -1271,6 +1339,7 @@ function selfTest() {
 
 selfTest();
 selfTestWalker();
+selfTestWorkspaceDeclarations();
 const violations = (Object.keys(scopes) as Scope[]).flatMap((scope) => scan(scope));
 if (violations.length) {
   console.error(violations.join("\n"));

@@ -1,4 +1,4 @@
-name: R04-A reconstructed scope and boundary qualification (temporary)
+name: R04-A/B reconstructed boundary qualification (temporary)
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   reconstruct:
-    name: R04-A positive and negative qualification
+    name: R04-A/B positive and negative qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - name: Qualify R04-A and preserve R04-B/C baseline evidence
+      - name: Qualify R04-A/B and preserve R04-C baseline evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -107,20 +107,36 @@ jobs:
                 "packages/views/src/r04-css-positive.css",
                 '@import"./tokens.css";', True)
 
-          for path, name in [
-              ("packages/views/package.json", "@stayfinder/contracts"),
-              ("apps/web/package.json", "@stayfinder/contracts"),
-              ("apps/web/package.json", "@stayfinder/views"),
-          ]:
-              file = pathlib.Path(path)
-              original = file.read_bytes()
-              manifest = json.loads(original)
-              try:
-                  del manifest["dependencies"][name]
-                  file.write_text(json.dumps(manifest), encoding="utf-8")
-                  check(f"R03-02 missing direct declaration: {path} -> {name}", True)
-              finally:
-                  file.write_bytes(original)
+          # Isolate the production source scan from its built-in self-tests during
+          # manifest mutation; otherwise a positive fixture could fail before the scan.
+          checker_file = pathlib.Path(checker[1])
+          checker_original = checker_file.read_bytes()
+          source = checker_original.decode()
+          anchor = "selfTest();\nselfTestWalker();\nselfTestWorkspaceDeclarations();"
+          assert source.count(anchor) == 1
+          try:
+              checker_file.write_text(source.replace(anchor, ""), encoding="utf-8")
+              for path, name, specifier in [
+                  ("packages/views/package.json", "@stayfinder/contracts", "@stayfinder/contracts/view"),
+                  ("apps/web/package.json", "@stayfinder/contracts", "@stayfinder/contracts/view"),
+                  ("apps/web/package.json", "@stayfinder/views", "@stayfinder/views/foundation"),
+              ]:
+                  file = pathlib.Path(path)
+                  original = file.read_bytes()
+                  manifest = json.loads(original)
+                  try:
+                      del manifest["dependencies"][name]
+                      file.write_text(json.dumps(manifest), encoding="utf-8")
+                      check(f"R03-02 missing direct declaration: {path} -> {name}",
+                            False, "undeclared dependency: " + specifier)
+                      manifest.setdefault("devDependencies", {})[name] = "workspace:*"
+                      file.write_text(json.dumps(manifest), encoding="utf-8")
+                      check(f"R04-B development-only declaration: {path} -> {name}",
+                            False, "undeclared dependency: " + specifier)
+                  finally:
+                      file.write_bytes(original)
+          finally:
+              checker_file.write_bytes(checker_original)
 
           probe("R03-03 valid host submit callback incorrectly rejected",
                 "packages/views/src/r04-submit-probe.ts",
@@ -133,7 +149,7 @@ jobs:
           check("CONTROL: restored candidate", True)
           for label, matched in outcomes:
               print(f"{'EXPECTED' if matched else 'UNEXPECTED'}: {label}")
-          print("A green diagnostic qualifies reconstructed R04-A cases only; R04-B/C remain intentionally unrepaired.")
+          print("A green diagnostic qualifies reconstructed R04-A/B cases only; R04-C remains intentionally unrepaired.")
           if not all(matched for _, matched in outcomes):
               raise SystemExit("At least one reconstructed case did not match its expected disposition")
           PY
