@@ -621,9 +621,15 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       const callee = record(node.callee);
       return (
         callee?.type === "MemberExpression" &&
-        ["querySelector", "querySelectorAll", "getElementById", "getElementsByTagName", "createElement", "closest", "item"].includes(
-          propertyName(callee) ?? "",
-        ) &&
+        [
+          "querySelector",
+          "querySelectorAll",
+          "getElementById",
+          "getElementsByTagName",
+          "createElement",
+          "closest",
+          "item",
+        ].includes(propertyName(callee) ?? "") &&
         nativeDom(callee.object, nextFrame, visiting)
       );
     }
