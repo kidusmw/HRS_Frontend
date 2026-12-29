@@ -186,3 +186,43 @@ jobs:
           if not all(matched for _, matched in outcomes):
               raise SystemExit("At least one reconstructed case did not match its expected disposition")
           PY
+      - name: Targeted R04 mutation checks and restoration
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r04-baseline"
+          python3 - <<'PY'
+          import pathlib
+          import subprocess
+
+          file = pathlib.Path("apps/web/qualification/architecture.ts")
+          original = file.read_bytes()
+          source = original.decode()
+          command = ["node", str(file)]
+          mutations = [["A-module-instance","const instanceScope = childScope(rootScope, true);","const instanceScope = rootScope;"],["A-fragment","      \"Fragment\",\n",""],["A-contract-Image","    \"Image\",\n",""],["A-compact-css","@import(?=[\\s\"'])\\s*","@import\\s+"],["A-comment-css","source.replace(/\\/\\*[\\s\\S]*?\\*\\//g, \" \")","source.replace(/\\/\\*[\\s\\S]*?\\*\\//g, \"\")"],["B-contract-edge","if (!publicExport(\"contracts\", specifier)) return \"nonpublic contract import\";\n    return workspaceDeclared(scope, name) ? null : \"undeclared dependency\";","if (!publicExport(\"contracts\", specifier)) return \"nonpublic contract import\";\n    return null;"],["B-views-edge","return \"nonpublic or reverse view dependency\";\n    return workspaceDeclared(scope, name) ? null : \"undeclared dependency\";","return \"nonpublic or reverse view dependency\";\n    return null;"],["B-dev-only","{ ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies },","{ ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies, ...manifest.devDependencies },"],["C-native-detection","        nativeDom(receiver, frame)\n","        false\n"],["C-host-callback","        nativeDom(receiver, frame)\n","        true\n"],["C-bind-this","boundForms.has(binding) ||","false ||"],["C-typed-form","formType(binding.typeAnnotation) ||","false ||"],["C-local-alias","nativeDom(initializers.get(binding), nextFrame, visiting)","false"]]
+          baseline = subprocess.run(command, capture_output=True, text=True)
+          assert baseline.returncode == 0, baseline.stdout + baseline.stderr
+          assert "75 negative and 37 positive cases passed" in baseline.stdout
+          assert "Workspace dependency declaration self-tests: 75 cases passed" in baseline.stdout
+          results = []
+          try:
+              for name, old, new in mutations:
+                  assert source.count(old) == 1, name
+                  file.write_text(source.replace(old, new), encoding="utf-8")
+                  result = subprocess.run(command, capture_output=True, text=True)
+                  output = result.stdout + result.stderr
+                  detected = (result.returncode != 0 and "AssertionError" in output
+                              and "SyntaxError" not in output and "cannot parse source" not in output)
+                  print(f"MUTATION {name}: {'DETECTED' if detected else 'MISSED'} (exit={result.returncode})", flush=True)
+                  print(output, flush=True)
+                  results.append(detected)
+          finally:
+              file.write_bytes(original)
+          restored = subprocess.run(command, capture_output=True, text=True)
+          print(restored.stdout + restored.stderr, flush=True)
+          assert restored.returncode == 0, "restored candidate failed"
+          assert file.read_bytes() == original
+          print(f"R04_MUTATION_RESULT {sum(results)}/{len(results)} detected; restored checker PASS", flush=True)
+          assert all(results), "at least one selected mutation survived"
+          PY
+          cmp apps/web/qualification/architecture.ts "$GITHUB_WORKSPACE/apps/web/qualification/architecture.ts"
