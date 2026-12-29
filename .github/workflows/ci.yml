@@ -250,20 +250,6 @@ jobs:
             }
           }
           NODE
-      - name: R02-B scratch formatting diagnostics
-        if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/stayfinder-combined/candidate"
-          apps/web/node_modules/.bin/oxfmt apps/web/qualification/vitest.node.config.ts apps/web/package.json packages/contracts/package.json packages/views/package.json packages/contracts/tsconfig.json packages/contracts/tsconfig.test.json apps/web/qualification/architecture.ts packages/contracts/src/view.test.ts apps/web/src/routes/page-load.test.ts
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          import {createHash} from 'node:crypto';
-          for (const p of ["apps/web/qualification/vitest.node.config.ts","apps/web/package.json","packages/contracts/package.json","packages/views/package.json","packages/contracts/tsconfig.json","packages/contracts/tsconfig.test.json","apps/web/qualification/architecture.ts","packages/contracts/src/view.test.ts","apps/web/src/routes/page-load.test.ts"]) {
-           const d=fs.readFileSync(p); console.log('R02B_FORMAT '+p+' '+createHash('sha1').update('blob '+d.length+'\0').update(d).digest('hex')); const b=d.toString('base64'); for(let i=0;i<b.length;i+=6000) console.log('R02B_CHUNK '+p+' '+b.slice(i,i+6000));
-          }
-          NODE
       - name: Independent type checks and real SvelteKit build
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}
         id: new_build

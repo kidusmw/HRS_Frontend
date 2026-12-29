@@ -7,7 +7,7 @@ const lib = fileURLToPath(new URL("../src/lib", import.meta.url));
 export default defineConfig({
   root,
   resolve: {
-    alias: { "#lib": lib, "$lib": lib },
+    alias: { "#lib": lib, $lib: lib },
   },
   test: {
     include: [

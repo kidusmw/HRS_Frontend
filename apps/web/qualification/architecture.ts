@@ -171,7 +171,13 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
   }
   const manifest = manifests[scope];
   // Test-runner imports are permitted only in ordinary colocated test files.
-  if (scope !== "web" && name === "vitest" && /\.(?:test|spec)\.[jt]s$/.test(file) && Object.hasOwn(manifest.devDependencies ?? {}, name)) return null;
+  if (
+    scope !== "web" &&
+    name === "vitest" &&
+    /\.(?:test|spec)\.[jt]s$/.test(file) &&
+    Object.hasOwn(manifest.devDependencies ?? {}, name)
+  )
+    return null;
   const declared = {
     ...manifest.dependencies,
     ...manifest.peerDependencies,
@@ -1005,8 +1011,18 @@ function selfTest() {
       '<script lang="ts">const p = Promise.resolve("x");</script>{#await p then location}<p>{location}</p>{:catch error}<p>{location.href}</p>{/await}',
       "forbidden shared browser/network identifier",
     ],
-    ["contracts", "packages/contracts/src/probe.ts", 'import { test } from "vitest";', "undeclared dependency"],
-    ["views", "packages/views/src/probe.ts", 'import { test } from "vitest";', "undeclared dependency"],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      'import { test } from "vitest";',
+      "undeclared dependency",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'import { test } from "vitest";',
+      "undeclared dependency",
+    ],
   ];
   for (const [scope, file, source, expected] of cases) {
     const violations = checkSource(scope, file, source);
