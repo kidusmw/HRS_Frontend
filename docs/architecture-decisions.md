@@ -22,10 +22,26 @@ This document accompanies the original [Architecture V1.1](architecture-v1.1.md)
 | L4 | Open low-severity isolation debt: bunfig hoists legacy-compatible dependencies including vite, vitest and @vitest/ui. Legacy Vitest 2 and Vite 5 may be transitively visible despite isolated linker. Direct source imports must obey package declarations and architecture lint. Keep qualified install topology until a separate isolated hoist-reduction trial verifies both applications, provider instances and legacy regressions. No claim of full transitive isolation. |
 | L7 | Open low-severity peer debt: lock resolves @opentelemetry/api 1.10.0 while core 2.12.2 and several SDK peers require <1.10.0. Faro 2.18.0 is only exercised by a bounded memory-transport fixture, not production instrumentation. Before operational telemetry activation, qualify a compatible peer set, actual receiver/wire privacy, correlation and failure behavior. No silent override or claim of compatibility. |
 | M7 | Route/role inventory remains the first Application Foundation task, before route ownership or coexistence implementation. |
-| F04 | Governance blocker: require pull requests, Combined foundation and Vercel, up-to-date branches, block force-push/deletion on main and develop. Verify settings rather than assuming protection. |
+| F04 | Historical governance finding; superseded by the explicit owner waiver below. PR/CI discipline remains required. |
 
 The independent re-review must explicitly accept or reject remaining technical debt and distinguish it from later-phase work. Required deployment gates include verified hosted API origin/CORS and connectivity, preview deep links, authentication and actual deployment settings; no live hosting change is authorized by this record. No financial, inventory, identity or backend readiness is inferred from frontend fixtures.
 
 ## Review and promotion
 
-Review the actual cumulative diff from main and the exact qualified candidate, not only this closure matrix. See [foundation exit evidence](foundation-exit-evidence.md). Green CI is necessary, not independent approval. Main stays frozen until independent approval, branch protection, required deployment verification and explicit owner authorization.
+Review the actual cumulative diff from main and the exact qualified candidate, not only this closure matrix. See [foundation exit evidence](foundation-exit-evidence.md). Green CI is necessary, not independent approval. Main stays frozen until independent approval, required deployment verification and explicit owner authorization. F04 is owner-waived, not implemented.
+
+## Third independent review and R04 disposition (29 December 2026)
+
+R03 returned REQUEST CHANGES for three Medium architecture checker defects; the combined toolchain independently passed. The supplied R03 summary is the authority for this cycle; original detailed report and reproduction scripts were unavailable. All R04 cases were independently reconstructed, not claimed to be the original reviewer scripts.
+
+| Finding | Current disposition |
+| --- | --- |
+| R03-01 | R04-A: separate Svelte module/instance and template-fragment lexical scopes, restrict browser-only contract constructors, catch compact and comment-separated escaping CSS imports. Implementation qualification passed; independent closure pending. |
+| R03-02 | R04-B: public workspace exports do not bypass direct dependency declarations. Runtime source needs a direct dependency, peer or optional declaration; development-only declarations are insufficient for these workspace edges. Implementation qualification passed; independent closure pending. |
+| R03-03 | R04-C: permit ordinary host callbacks named submit/requestSubmit, reject locally evident DOM form methods (including typed bindings, initializer aliases and Svelte form bind:this). Implementation qualification passed; independent closure pending. |
+| F04 | Owner explicitly waived branch protection for this solo-developer project on 29 December; R03 accepted the waiver. Neither branch protection nor repository rulesets were configured by this work. PR/CI workflow and independent review remain required. |
+| L4 | R03 accepted deferral, not closure. Complete isolated hoist reduction before substantial application development. |
+| L7 | R03 accepted deferral, not closure. Resolve peer incompatibility and qualify real telemetry before operational activation. |
+| Hosted API | High promotion blocker from R03: deployed legacy bundle configured Axios for http://localhost:8000/api. Vercel build success does not establish hosted Laravel connectivity. R04-D deferred; backend, environment and hosting configuration unchanged. |
+
+Static checks are bounded lint, not a sandbox, full CSS parser, whole-program type/data-flow analyzer or proof of runtime transport ownership. The independent reviewer must challenge the actual corrected candidate and determine whether any remaining gaps block approval. Route/role inventory may be preparatory; substantive Application Foundation implementation requires independent foundation acceptance. No main promotion is authorized.
