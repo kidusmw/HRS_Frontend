@@ -108,7 +108,7 @@ function publicExport(scope: SharedScope, specifier: string): boolean {
 }
 
 function serverPath(file: string): boolean {
-  return /(?:^|\/)server(?:\/|$)|(?:^|\/)\+server\.|(?:^|\/)\+[^/]+\.server\.|\.server\.|\.remote\./.test(
+  return /(?:^|\/)server(?:\/|$)|(?:^|\/)\+server(?:\.|$)|\.server(?:\.|$)|\.remote(?:\.|$)/.test(
     file,
   );
 }
@@ -129,11 +129,21 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
     return "nonportable or escaping import";
   }
   if (scope === "web") {
-    if (specifier === "$app/server" || specifier.startsWith("$app/server/") || specifier === "$app/env/private" || specifier.startsWith("$app/env/private/")) {
+    if (
+      specifier === "$app/server" ||
+      specifier.startsWith("$app/server/") ||
+      specifier === "$app/env/private" ||
+      specifier.startsWith("$app/env/private/")
+    ) {
       return "server or private environment import";
     }
     if (specifier.startsWith("$app/")) return null;
-    if (specifier === "$lib" || specifier.startsWith("$lib/") || specifier === "#lib" || specifier.startsWith("#lib/")) {
+    if (
+      specifier === "$lib" ||
+      specifier.startsWith("$lib/") ||
+      specifier === "#lib" ||
+      specifier.startsWith("#lib/")
+    ) {
       return serverPath(specifier) ? "server module import" : null;
     }
     if (["$env/static/public", "$env/dynamic/public"].includes(specifier)) return null;
@@ -410,7 +420,16 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     ].includes(String(node.type));
     const frame = isFunction || isBlock ? childScope(inherited, isFunction) : inherited;
     frames.set(node, frame);
-    if (["TSFunctionType", "TSConstructorType", "TSMethodSignature", "TSCallSignatureDeclaration", "TSConstructSignatureDeclaration", "TSDeclareFunction"].includes(String(node.type))) {
+    if (
+      [
+        "TSFunctionType",
+        "TSConstructorType",
+        "TSMethodSignature",
+        "TSCallSignatureDeclaration",
+        "TSConstructSignatureDeclaration",
+        "TSDeclareFunction",
+      ].includes(String(node.type))
+    ) {
       const parameters = node.params ?? node.parameters;
       if (Array.isArray(parameters))
         for (const parameter of parameters) declare(parameter, frame, false);
@@ -452,9 +471,13 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     }
     for (const [key, child] of Object.entries(node)) {
       const next =
-        node.type === "EachBlock" && ["expression", "fallback"].includes(key) ? inherited :
-        node.type === "AwaitBlock" && ["value", "then"].includes(key) ? awaitThen :
-        node.type === "AwaitBlock" && ["error", "catch"].includes(key) ? awaitCatch : frame;
+        node.type === "EachBlock" && ["expression", "fallback"].includes(key)
+          ? inherited
+          : node.type === "AwaitBlock" && ["value", "then"].includes(key)
+            ? awaitThen
+            : node.type === "AwaitBlock" && ["error", "catch"].includes(key)
+              ? awaitCatch
+              : frame;
       if (Array.isArray(child)) for (const entry of child) collect(entry, next, node);
       else collect(child, next, node);
     }
@@ -548,7 +571,11 @@ function scan(scope: Scope): string[] {
   let count = 0;
   const manifest = manifests[scope];
   if (scope !== "web") {
-    for (const name of Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies })) {
+    for (const name of Object.keys({
+      ...manifest.dependencies,
+      ...manifest.peerDependencies,
+      ...manifest.optionalDependencies,
+    })) {
       if (!allowedShared[scope].includes(name))
         violations.push(scopes[scope] + ": forbidden manifest dependency: " + name);
     }
@@ -754,21 +781,93 @@ function selfTest() {
       'function sample(fetch: string) { return fetch; } export const load = () => fetch("/api");',
       "forbidden shared browser/network identifier",
     ],
-    ["views","packages/views/src/probe.ts","open(\"/console\");","forbidden shared browser/network identifier"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { html }: { html: string } = $props();</script>{@html html}","raw HTML requires"],
-    ["views","packages/views/src/probe.css","@import \"../../../apps/legacy/src/index.css\";","shared CSS import escapes"],
-    ["views","packages/views/src/Probe.svelte","<style>@import url(\"../../../apps/legacy/src/index.css\");</style>","shared CSS import escapes"],
-    ["views","packages/views/src/Probe.svelte","<a href=\"javascript:alert(1)\">Bad</a>","literal native link"],
-    ["views","packages/views/src/Probe.svelte","<a href={\"/admin\"}>Admin</a>","literal native link"],
-    ["views","packages/views/src/Probe.svelte","<iframe src=\"/admin\"></iframe>","native document navigation"],
-    ["views","packages/views/src/probe.ts","import x from \"/host\";","nonportable or escaping import"],
-    ["views","packages/views/src/probe.ts","import x from \"@stayfinder/contracts/view/internal\";","nonpublic contract import"],
-    ["contracts","packages/contracts/src/probe.ts","import x from \"@stayfinder/contracts/view\";","use relative imports"],
-    ["web","apps/web/src/lib/probe.ts","import x from \"#lib/server/auth\";","server module import"],
-    ["web","apps/web/src/lib/probe.ts","import x from \"$app/env/private\";","server or private environment import"],
-    ["web","apps/web/src/lib/probe.ts","import x from \"./auth.server\";","server module import"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">const p = Promise.resolve(\"x\");</script>{#await p then location}<p>{location}</p>{/await}<p>{location.href}</p>","forbidden shared browser/network identifier"],
-    ["contracts","packages/contracts/src/Probe.svelte","<p>Not allowed</p>","contracts cannot contain Svelte components"],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'open("/console");',
+      "forbidden shared browser/network identifier",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { html }: { html: string } = $props();</script>{@html html}',
+      "raw HTML requires",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.css",
+      '@import "../../../apps/legacy/src/index.css";',
+      "shared CSS import escapes",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<style>@import url("../../../apps/legacy/src/index.css");</style>',
+      "shared CSS import escapes",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<a href="javascript:alert(1)">Bad</a>',
+      "literal native link",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<a href={"/admin"}>Admin</a>',
+      "literal native link",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<iframe src="/admin"></iframe>',
+      "native document navigation",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'import x from "/host";',
+      "nonportable or escaping import",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'import x from "@stayfinder/contracts/view/internal";',
+      "nonpublic contract import",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      'import x from "@stayfinder/contracts/view";',
+      "use relative imports",
+    ],
+    [
+      "web",
+      "apps/web/src/lib/probe.ts",
+      'import x from "#lib/server/auth";',
+      "server module import",
+    ],
+    [
+      "web",
+      "apps/web/src/lib/probe.ts",
+      'import x from "$app/env/private";',
+      "server or private environment import",
+    ],
+    ["web", "apps/web/src/lib/probe.ts", 'import x from "./auth.server";', "server module import"],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">const p = Promise.resolve("x");</script>{#await p then location}<p>{location}</p>{/await}<p>{location.href}</p>',
+      "forbidden shared browser/network identifier",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/Probe.svelte",
+      "<p>Not allowed</p>",
+      "contracts cannot contain Svelte components",
+    ],
+    ["web", "apps/web/src/lib/probe.ts", 'import x from "./auth.remote";', "server module import"],
+    ["web", "apps/web/src/routes/probe.ts", 'import x from "./+server";', "server module import"],
   ];
   for (const [scope, file, source, expected] of cases) {
     const violations = checkSource(scope, file, source);
@@ -847,19 +946,59 @@ function selfTest() {
       "packages/views/src/Probe.svelte",
       '<script lang="ts">const hotels = ["A", "B"];</script>{#each hotels as location}<p>{location}</p>{/each}',
     ],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { ...rest } = $props();</script><button {...rest}>Save</button>"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">import { Dialog } from \"bits-ui\";</script><Dialog.Trigger>{#snippet child({ props })}<button {...props}>Open</button>{/snippet}</Dialog.Trigger>"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { href }: { href: string } = $props();</script><a {href} target=\"_blank\" rel=\"noopener\">Hotel</a>"],
-    ["views","packages/views/src/Probe.svelte","<a href=\"https://example.com\">Website</a><a href=\"mailto:help@example.com\">Email</a><a href=\"tel:+123456789\">Phone</a>"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { onSave }: { onSave: () => void } = $props(); function submit(event: SubmitEvent) { event.preventDefault(); onSave(); }</script><form onsubmit={submit}><button>Save</button></form>"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { busy }: { busy: boolean } = $props();</script><form onsubmit={(event) => { event.preventDefault(); if (busy) return; }}><button>Save</button></form>"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">let { ...rest } = $props();</script><form {...rest}><button>Save</button></form>"],
-    ["views","packages/views/src/probe.ts","export type Props = { cb: (location: string) => void; method(history: string): void };"],
-    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">const p = Promise.resolve(\"x\");</script>{#await p then history}<p>{history}</p>{:catch location}<p>{location}</p>{/await}"],
-    ["web","apps/web/src/lib/probe.ts","import x from \"#lib/format\";"],
-    ["views","packages/views/src/probe.css","@import \"./tokens.css\";"],
-    ["views","packages/views/src/Probe.svelte","<style>@import \"./tokens.css\";</style>"],
-    ["views","packages/views/src/probe.ts","export function open(value: string) { return value; }"],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { ...rest } = $props();</script><button {...rest}>Save</button>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">import { Dialog } from "bits-ui";</script><Dialog.Trigger>{#snippet child({ props })}<button {...props}>Open</button>{/snippet}</Dialog.Trigger>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { href }: { href: string } = $props();</script><a {href} target="_blank" rel="noopener">Hotel</a>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<a href="https://example.com">Website</a><a href="mailto:help@example.com">Email</a><a href="tel:+123456789">Phone</a>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { onSave }: { onSave: () => void } = $props(); function submit(event: SubmitEvent) { event.preventDefault(); onSave(); }</script><form onsubmit={submit}><button>Save</button></form>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { busy }: { busy: boolean } = $props();</script><form onsubmit={(event) => { event.preventDefault(); if (busy) return; }}><button>Save</button></form>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { ...rest } = $props();</script><form {...rest}><button>Save</button></form>',
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export type Props = { cb: (location: string) => void; method(history: string): void };",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">const p = Promise.resolve("x");</script>{#await p then history}<p>{history}</p>{:catch location}<p>{location}</p>{/await}',
+    ],
+    ["web", "apps/web/src/lib/probe.ts", 'import x from "#lib/format";'],
+    ["views", "packages/views/src/probe.css", '@import "./tokens.css";'],
+    ["views", "packages/views/src/Probe.svelte", '<style>@import "./tokens.css";</style>'],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export function open(value: string) { return value; }",
+    ],
   ];
   for (const [scope, file, source] of positiveCases) {
     assert.deepEqual(checkSource(scope, file, source), []);
