@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "svelte/compiler";
@@ -566,10 +567,9 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
   return [...new Set(violations)];
 }
 
-function scan(scope: Scope): string[] {
+function scan(scope: Scope, sourceDir = path.join(root, scopes[scope], "src"), manifest = manifests[scope], quiet = false): string[] {
   const violations: string[] = [];
   let count = 0;
-  const manifest = manifests[scope];
   if (scope !== "web") {
     for (const name of Object.keys({
       ...manifest.dependencies,
@@ -583,7 +583,7 @@ function scan(scope: Scope): string[] {
   function walk(dir: string): void {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const absolute = path.join(dir, entry.name);
-      const file = path.relative(root, absolute);
+      const file = [scopes[scope], "src", ...path.relative(sourceDir, absolute).split(path.sep)].join("/");
       if (entry.isSymbolicLink()) violations.push(file + ": source symlinks are prohibited");
       else if (entry.isDirectory()) walk(absolute);
       else if (/\.(?:[cm]?[jt]sx?|svelte|css)$/.test(entry.name)) {
@@ -592,10 +592,47 @@ function scan(scope: Scope): string[] {
       }
     }
   }
-  walk(path.join(root, scopes[scope], "src"));
+  walk(sourceDir);
   assert.ok(count > 0, scope + " must contain scanned source");
-  console.log(scope + ": scanned " + count + " source files");
+  if (!quiet) console.log(scope + ": scanned " + count + " source files");
   return violations;
+}
+
+function selfTestWalker(): void {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "stayfinder-architecture-"));
+  const manifest = manifests.views;
+  try {
+    assert.throws(() => scan("views", directory, manifest, true), /must contain scanned source/);
+    const nested = path.join(directory, "nested");
+    fs.mkdirSync(nested);
+    fs.writeFileSync(path.join(nested, "ok.ts"), "export const ok = true;");
+    assert.deepEqual(scan("views", directory, manifest, true), []);
+    fs.writeFileSync(path.join(nested, "bad.ts"), 'fetch("/api");');
+    fs.writeFileSync(path.join(nested, "bad.css"), '@import "../../../../apps/legacy/src/index.css";');
+    fs.symlinkSync(path.join(nested, "ok.ts"), path.join(directory, "alias.ts"), "file");
+    const invalid = scan("views", directory, {
+      ...manifest,
+      dependencies: { ...manifest.dependencies, "forbidden-dep": "1.0.0" },
+      optionalDependencies: { "forbidden-optional": "1.0.0" },
+      peerDependencies: { ...manifest.peerDependencies, "forbidden-peer": "1.0.0" },
+    }, true);
+    for (const expected of [
+      "nested/bad.ts: forbidden shared browser/network identifier",
+      "nested/bad.css: shared CSS import escapes",
+      "alias.ts: source symlinks are prohibited",
+      "forbidden manifest dependency: forbidden-dep",
+      "forbidden manifest dependency: forbidden-optional",
+      "forbidden manifest dependency: forbidden-peer",
+    ]) assert.ok(invalid.some((message) => message.includes(expected)), JSON.stringify({ expected, invalid }));
+    // Declared dependencies still need to satisfy the shared-library allowlist.
+    manifests.views = { ...manifest, dependencies: { ...manifest.dependencies, "forbidden-dep": "1.0.0" } };
+    assert.ok(checkSource("views", "packages/views/src/probe.ts", 'import x from "forbidden-dep";').some((message) => message.includes("forbidden shared dependency")));
+    assert.ok(checkSource("views", "packages/views/src/probe.ts", "const =").some((message) => message.includes("cannot parse source")));
+  } finally {
+    manifests.views = manifest;
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+  console.log("Architecture walker, manifest and parse-failure self-tests passed");
 }
 
 function selfTest() {
@@ -868,6 +905,17 @@ function selfTest() {
     ],
     ["web", "apps/web/src/lib/probe.ts", 'import x from "./auth.remote";', "server module import"],
     ["web", "apps/web/src/routes/probe.ts", 'import x from "./+server";', "server module import"],
+    ["views","packages/views/src/probe.ts","export const load = () => import(\"ky\");","undeclared dependency"],
+    ["views","packages/views/src/probe.ts","import sdk = require(\"ky\");","TypeScript import equals"],
+    ["web","apps/web/src/lib/probe.ts","import x from \"@stayfinder/views/private\";","nonpublic or reverse view dependency"],
+    ["web","apps/web/src/lib/probe.ts","import x from \"undeclared-test-package\";","undeclared dependency"],
+    ["web","apps/web/src/lib/probe.ts","import x from \"$lib/server/auth\";","server module import"],
+    ["views","packages/views/src/probe.ts","import x from \"bits-ui/../host\";","nonportable or escaping import"],
+    ["views","packages/views/src/Probe.svelte","<meta http-equiv=\"refresh\" content=\"0; url=/admin\">","native document navigation"],
+    ["views","packages/views/src/Probe.svelte","<input formaction=\"/api\" type=\"submit\">","native form transport"],
+    ["views","packages/views/src/Probe.svelte","<form method=\"post\" action=\"/api\" onsubmit={() => {}}></form>","native form transport"],
+    ["views","packages/views/src/probe.ts","type Props = { callback: (fetch: string) => void }; fetch(\"/api\");","forbidden shared browser/network identifier"],
+    ["views","packages/views/src/Probe.svelte","<script lang=\"ts\">const p = Promise.resolve(\"x\");</script>{#await p then location}<p>{location}</p>{:catch error}<p>{location.href}</p>{/await}","forbidden shared browser/network identifier"],
   ];
   for (const [scope, file, source, expected] of cases) {
     const violations = checkSource(scope, file, source);
@@ -1013,7 +1061,8 @@ function selfTest() {
 }
 
 selfTest();
-const violations = (Object.keys(scopes) as Scope[]).flatMap(scan);
+selfTestWalker();
+const violations = (Object.keys(scopes) as Scope[]).flatMap((scope) => scan(scope));
 if (violations.length) {
   console.error(violations.join("\n"));
   process.exitCode = 1;
