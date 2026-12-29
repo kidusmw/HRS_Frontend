@@ -1,4 +1,4 @@
-name: R04 reconstructed defect reproduction (temporary)
+name: R04-A reconstructed scope and boundary qualification (temporary)
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   reconstruct:
-    name: R04 baseline reproduction (not remediation)
+    name: R04-A positive and negative qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
-      - name: Independently reconstructed probes against unchanged checker
+      - name: Qualify R04-A and preserve R04-B/C baseline evidence
         shell: bash
         run: |
           set -euo pipefail
@@ -60,8 +60,8 @@ jobs:
               outcomes.append((label, matched))
               return matched
 
-          if not check("CONTROL: unchanged checker", True):
-              raise SystemExit("Baseline failed; probes are inconclusive")
+          if not check("CONTROL: candidate checker", True):
+              raise SystemExit("Candidate self-tests failed; probes are inconclusive")
 
           def probe(label, relative, source, expected, needle=None):
               file = pathlib.Path(relative)
@@ -79,19 +79,33 @@ jobs:
                 "packages/views/src/R04ModuleProbe.svelte",
                 '<script module lang="ts">const result = fetch("/api");</script>'
                 '<script lang="ts">const fetch = (value: string) => value;</script>'
-                '<p>{fetch("label")}</p>', True)
+                '<p>{fetch("label")}</p>', False, "forbidden shared browser/network identifier: fetch")
           probe("R03-01 nested snippet binding leaks to sibling scope",
                 "packages/views/src/R04SnippetProbe.svelte",
                 '<script lang="ts">let show = true;</script>'
                 '{#if show}{#snippet fetch()}<p>local</p>{/snippet}'
                 '{@render fetch()}{/if}<button onclick={() => fetch("/api")}>Load</button>',
-                True)
+                False, "forbidden shared browser/network identifier: fetch")
           probe("R03-01 contract browser Image constructor",
                 "packages/contracts/src/r04-image-probe.ts",
-                'export const image = new Image();', True)
+                'export const image = new Image();', False, "forbidden shared browser/network identifier: Image")
           probe("R03-01 compact escaping CSS import",
                 "packages/views/src/r04-css-probe.css",
-                '@import"../../../apps/legacy/src/index.css";', True)
+                '@import"../../../apps/legacy/src/index.css";', False, "shared CSS import escapes")
+
+          probe("R04-A positive module binding visible in instance and markup",
+                "packages/views/src/R04ModulePositive.svelte",
+                '<script module lang="ts">const fetch = (value: string) => value;</script>'
+                '<script lang="ts">const label = fetch("label");</script><p>{fetch(label)}</p>', True)
+          probe("R04-A positive nested snippet local use",
+                "packages/views/src/R04SnippetPositive.svelte",
+                '{#if true}{#snippet fetch()}<p>local</p>{/snippet}{@render fetch()}{/if}', True)
+          probe("R04-A positive contract local Image binding",
+                "packages/contracts/src/r04-image-positive.ts",
+                'export function label(Image: string) { return { Image }; }', True)
+          probe("R04-A positive compact local CSS import",
+                "packages/views/src/r04-css-positive.css",
+                '@import"./tokens.css";', True)
 
           for path, name in [
               ("packages/views/package.json", "@stayfinder/contracts"),
@@ -116,10 +130,10 @@ jobs:
                 "packages/views/src/r04-native-probe.ts",
                 'const form = document.querySelector("form"); form?.requestSubmit();',
                 False, "native form submission belongs to the host: requestSubmit")
-          check("CONTROL: restored baseline", True)
+          check("CONTROL: restored candidate", True)
           for label, matched in outcomes:
-              print(f"{'REPRODUCED' if matched else 'UNCONFIRMED'}: {label}")
-          print("A green diagnostic means baseline defects were reproduced, NOT fixed.")
+              print(f"{'EXPECTED' if matched else 'UNEXPECTED'}: {label}")
+          print("A green diagnostic qualifies reconstructed R04-A cases only; R04-B/C remain intentionally unrepaired.")
           if not all(matched for _, matched in outcomes):
-              raise SystemExit("At least one reconstructed hypothesis was not confirmed")
+              raise SystemExit("At least one reconstructed case did not match its expected disposition")
           PY
