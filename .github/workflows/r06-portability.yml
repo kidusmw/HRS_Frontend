@@ -1,4 +1,4 @@
-name: R06-A shared runtime portability (temporary)
+name: R06-A/B portability and native form qualification (temporary)
 
 on:
   pull_request:
@@ -155,3 +155,54 @@ jobs:
           node apps/web/qualification/architecture.ts
           cmp "$contract" "$GITHUB_WORKSPACE/$contract"
           cmp "$page" "$GITHUB_WORKSPACE/$page"
+      - name: Compare indirect form submissions against R06-A baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r06"
+          git -C "$GITHUB_WORKSPACE" show 4347674f4e5d1a9614dc290c305040e59244a86e:apps/web/qualification/architecture.ts > "$RUNNER_TEMP/r06-form-baseline.ts"
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+          import subprocess
+
+          checker = pathlib.Path("apps/web/qualification/architecture.ts")
+          candidate = checker.read_bytes()
+          baseline = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "r06-form-baseline.ts").read_bytes()
+          command = ["node", str(checker)]
+          probes = json.loads("[[\"button-form\",\"export function send(b: HTMLButtonElement) { b.form?.requestSubmit(); }\",\"requestSubmit\"],[\"typed-root\",\"export function send(root: HTMLDivElement) { root.querySelector(\\\"form\\\")?.submit(); }\",\"submit\"],[\"forms-loop\",\"for (const f of document.forms) f.submit();\",\"submit\"],[\"forms-named\",\"document.forms.namedItem(\\\"pay\\\")?.submit();\",\"submit\"],[\"forms-index\",\"document.forms[0]?.requestSubmit();\",\"requestSubmit\"],[\"reassignment\",\"let form; form = document.querySelector(\\\"form\\\"); form?.submit();\",\"submit\"],[\"reassigned-alias\",\"let f; const form = document.forms[0]; f = form; f.requestSubmit();\",\"requestSubmit\"],[\"untyped-owner\",\"export function send(button: { form: { submit: () => void } }) { button.form.submit(); }\",\"submit\"],[\"action-function\",\"<script lang=\\\"ts\\\">function send(node) { node.submit(); }</script><form use:send onsubmit={(event) => event.preventDefault()}></form>\",\"submit\"],[\"action-arrow\",\"<script lang=\\\"ts\\\">const send = (node) => node.requestSubmit();</script><form use:send onsubmit={(event) => event.preventDefault()}></form>\",\"requestSubmit\"],[\"bound-root\",\"<script lang=\\\"ts\\\">let root; function send() { root.querySelector(\\\"form\\\")?.submit(); }</script><div bind:this={root}></div>\",\"submit\"],[\"cast-owner\",\"export function send(node: unknown) { (node as HTMLInputElement).form?.submit(); }\",\"submit\"],[\"host-form-name\",\"export function save(form: { submit: () => void }) { form.submit(); }\",null],[\"factory\",\"function factory() { return { submit() {} }; } export function save() { factory().submit(); }\",null],[\"reassigned-host\",\"let actions; actions = { submit() {} }; actions.submit();\",null],[\"local-shadow\",\"let form; form = document.forms[0]; export function save(form: { submit: () => void }) { form.submit(); }\",null],[\"host-loop\",\"export function save(actions: { submit: () => void }[]) { for (const item of actions) item.submit(); }\",null],[\"host-action\",\"<script lang=\\\"ts\\\">let { actions }: { actions: { submit: () => void } } = $props(); function action(node: HTMLFormElement) { actions.submit(); }</script><form use:action onsubmit={(event) => event.preventDefault()}></form>\",null]]")
+          negatives = positives = reproduced = 0
+          for name, source, method in probes:
+              suffix = "R06FormProbe.svelte" if source.startswith("<") else "r06-form-probe.ts"
+              file = pathlib.Path("packages/views/src") / suffix
+              assert not file.exists()
+              try:
+                  file.write_text(source, encoding="utf-8")
+                  checker.write_bytes(baseline)
+                  red = subprocess.run(command, capture_output=True, text=True)
+                  checker.write_bytes(candidate)
+                  green = subprocess.run(command, capture_output=True, text=True)
+                  output = green.stdout + green.stderr
+                  assert "cannot parse source" not in output, output
+                  if method is None:
+                      assert red.returncode == 0 and green.returncode == 0, red.stdout + red.stderr + output
+                      positives += 1
+                      print(f"R06-B {name}: baseline ACCEPTED, candidate ACCEPTED", flush=True)
+                  else:
+                      expected = f"{file}: native form submission belongs to the host: {method}"
+                      assert green.returncode != 0 and expected in green.stderr, output
+                      negatives += 1
+                      if red.returncode == 0:
+                          reproduced += 1
+                      print(f"R06-B {name}: baseline exit={red.returncode}, candidate REJECTED", flush=True)
+              finally:
+                  checker.write_bytes(candidate)
+                  file.unlink(missing_ok=True)
+          restored = subprocess.run(command, capture_output=True, text=True)
+          print(restored.stdout + restored.stderr, flush=True)
+          assert restored.returncode == 0
+          print(f"R06-B {negatives}/12 negative, {positives}/6 positive; {reproduced} baseline gaps reproduced")
+          assert negatives == 12 and positives == 6
+          PY
+          cmp apps/web/qualification/architecture.ts "$GITHUB_WORKSPACE/apps/web/qualification/architecture.ts"
