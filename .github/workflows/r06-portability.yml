@@ -239,3 +239,40 @@ jobs:
           assert negatives == 12 and positives == 6
           PY
           cmp apps/web/qualification/architecture.ts "$GITHUB_WORKSPACE/apps/web/qualification/architecture.ts"
+      - name: R06-C targeted mutation qualification
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r06"
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+
+          checker = pathlib.Path("apps/web/qualification/architecture.ts")
+          original = checker.read_bytes()
+          source = original.decode("utf-8")
+          command = ["node", str(checker)]
+          mutations = json.loads("[[\"node-process\",\"  \\\"process\\\",\\n\",\"\"],[\"node-Buffer\",\"  \\\"Buffer\\\",\\n\",\"\"],[\"node-global\",\"  \\\"global\\\",\\n\",\"\"],[\"node-__dirname\",\"  \\\"__dirname\\\",\\n\",\"\"],[\"node-__filename\",\"  \\\"__filename\\\",\\n\",\"\"],[\"node-setImmediate\",\"  \\\"setImmediate\\\",\\n\",\"\"],[\"dom-type\",\"/^HTML.*Element$/.test(name)\",\"name === \\\"HTMLFormElement\\\"\"],[\"form-member\",\"propertyName(node) === \\\"form\\\" || nativeDom(node.object, nextFrame, visiting)\",\"nativeDom(node.object, nextFrame, visiting)\"],[\"form-iteration\",\"if (node.type === \\\"ForOfStatement\\\") {\",\"if (false && node.type === \\\"ForOfStatement\\\") {\"],[\"named-item\",\"          \\\"namedItem\\\",\\n\",\"\"],[\"reassignment\",\"if (node.type === \\\"AssignmentExpression\\\" && node.operator === \\\"=\\\") {\",\"if (false && node.type === \\\"AssignmentExpression\\\" && node.operator === \\\"=\\\") {\"],[\"action-parameter\",\"if (parameter?.type === \\\"Identifier\\\") nativeBindings.add(parameter);\",\"if (false && parameter?.type === \\\"Identifier\\\") nativeBindings.add(parameter);\"],[\"bound-element\",\"if (node.type === \\\"BindDirective\\\" && node.name === \\\"this\\\") {\",\"if (node.type === \\\"BindDirective\\\" && node.name === \\\"this\\\" && parent.name === \\\"form\\\") {\"],[\"host-callback-overrestriction\",\"[\\\"submit\\\", \\\"requestSubmit\\\"].includes(property ?? \\\"\\\") &&\\n        nativeDom(receiver, frame)\",\"[\\\"submit\\\", \\\"requestSubmit\\\"].includes(property ?? \\\"\\\")\"]]")
+          caught = 0
+          try:
+              for name, old, new in mutations:
+                  assert source.count(old) == 1, name
+                  checker.write_text(source.replace(old, new, 1), encoding="utf-8")
+                  run = subprocess.run(command, capture_output=True, text=True)
+                  output = run.stdout + run.stderr
+                  if run.returncode == 0 or "AssertionError" not in output or "SyntaxError" in output or "cannot parse source" in output:
+                      print(output, flush=True)
+                      raise AssertionError(f"R06-C {name}: mutation not detected by intended assertion")
+                  print(f"R06-C {name}: DETECTED by assertion", flush=True)
+                  caught += 1
+          finally:
+              checker.write_bytes(original)
+          restored = subprocess.run(command, capture_output=True, text=True)
+          print(restored.stdout + restored.stderr, flush=True)
+          assert restored.returncode == 0
+          assert checker.read_bytes() == original
+          assert caught == len(mutations)
+          print(f"R06-C mutations {caught}/{len(mutations)} detected; exact checker restored")
+          PY
+          cmp apps/web/qualification/architecture.ts "$GITHUB_WORKSPACE/apps/web/qualification/architecture.ts"
