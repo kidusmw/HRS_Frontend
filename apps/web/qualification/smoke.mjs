@@ -1,5 +1,5 @@
-import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { chromium } from "playwright";
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -24,9 +24,10 @@ try {
     console: { light: "#6553a5", dark: "#c2b1ff" },
   };
   for (const [experience, themes] of Object.entries(expected)) {
-    await page.getByLabel("Experience preview").selectOption(experience);
+    const experienceSelect = page.getByRole("combobox", { name: "Experience preview", exact: true });
+    await experienceSelect.selectOption(experience);
     for (const [theme, brand] of Object.entries(themes)) {
-      await page.getByLabel("Theme", { exact: true }).selectOption(theme);
+      await page.getByRole("combobox", { name: "Theme", exact: true }).selectOption(theme);
       await page.waitForFunction(
         ([experience, theme]) =>
           document.documentElement.dataset.experience === experience &&
@@ -36,7 +37,10 @@ try {
       await page.getByRole("button", { name: "Open details" }).click();
       const dialog = page.getByRole("dialog");
       await dialog.waitFor();
-      assert.equal(await dialog.evaluate((el) => getComputedStyle(el).getPropertyValue("--sf-brand").trim()), brand);
+      const actualBrand = await dialog.evaluate((el) =>
+        getComputedStyle(el).getPropertyValue("--sf-brand").trim(),
+      );
+      assert.equal(actualBrand, brand);
       await page.getByRole("button", { name: "Close details" }).click();
       await dialog.waitFor({ state: "hidden" });
     }

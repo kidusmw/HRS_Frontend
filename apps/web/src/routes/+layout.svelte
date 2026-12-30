@@ -37,21 +37,21 @@
     <a href="/foundation">Gallery</a>
   </nav>
   <div class="preferences">
-    <label>
-      Experience preview
-      <select bind:value={experience}>
+    <div class="preference">
+      <label for="foundation-experience">Experience preview</label>
+      <select id="foundation-experience" bind:value={experience}>
         <option value="marketplace">Marketplace</option>
         <option value="partner">Partner</option>
         <option value="console">Console</option>
       </select>
-    </label>
-    <label>
-      Theme
-      <select bind:value={theme}>
+    </div>
+    <div class="preference">
+      <label for="foundation-theme">Theme</label>
+      <select id="foundation-theme" bind:value={theme}>
         <option value="light">Light</option>
         <option value="dark">Dark</option>
       </select>
-    </label>
+    </div>
   </div>
 </header>
 <main id="main-content">
@@ -93,7 +93,7 @@
   nav a:first-child {
     font-weight: 700;
   }
-  label {
+  .preference {
     display: grid;
     gap: 0.25rem;
     font-size: 0.875rem;

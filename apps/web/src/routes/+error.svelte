@@ -1,13 +1,20 @@
 <script lang="ts">
   import { page } from "$app/state";
+
+  let notFound = $derived(page.status === 404);
+  let title = $derived(notFound ? "Page not found" : "Something went wrong");
 </script>
 
 <svelte:head>
-  <title>{page.status === 404 ? "Page not found" : "Something went wrong"} | StayFinder</title>
+  <title>{title} | StayFinder</title>
 </svelte:head>
 
 <section>
-  <h1>{page.status === 404 ? "Page not found" : "Something went wrong"}</h1>
-  <p>{page.status === 404 ? "This address does not match an available page." : "The application could not load this page."}</p>
+  <h1>{title}</h1>
+  {#if notFound}
+    <p>This address does not match an available page.</p>
+  {:else}
+    <p>The application could not load this page.</p>
+  {/if}
   <a href="/">Return to foundation home</a>
 </section>
