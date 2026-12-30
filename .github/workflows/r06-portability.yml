@@ -38,6 +38,21 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.22.3'
+      - name: Inspect pinned formatter output without altering the candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r06"
+          file=apps/web/qualification/architecture.ts
+          cp "$file" "$RUNNER_TEMP/r06-format-original.ts"
+          apps/web/node_modules/.bin/oxfmt --version
+          apps/web/node_modules/.bin/oxfmt "$file"
+          apps/web/node_modules/.bin/oxfmt --check "$file"
+          echo "R06_FORMAT_PATCH_BEGIN"
+          diff -u --label before --label after "$RUNNER_TEMP/r06-format-original.ts" "$file" || test "$?" = 1
+          echo "R06_FORMAT_PATCH_END"
+          cp "$RUNNER_TEMP/r06-format-original.ts" "$file"
+          cmp "$file" "$GITHUB_WORKSPACE/$file"
       - name: Reproduce R05 and qualify source gate
         shell: bash
         run: |
