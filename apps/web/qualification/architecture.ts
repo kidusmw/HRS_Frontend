@@ -67,6 +67,22 @@ const forbiddenGlobals: Record<Scope, Set<string>> = {
     "parent",
     "frames",
     "opener",
+    // Browser-only constructors and facilities are not portable contract values.
+    "Image",
+    "Audio",
+    "DOMParser",
+    "MutationObserver",
+    "IntersectionObserver",
+    "ResizeObserver",
+    "FileReader",
+    "Worker",
+    "SharedWorker",
+    "ServiceWorker",
+    "BroadcastChannel",
+    "Notification",
+    "screen",
+    "requestAnimationFrame",
+    "cancelAnimationFrame",
   ]),
   views: new Set([
     ...networkAndStorage,
@@ -101,6 +117,16 @@ function packageName(specifier: string): string {
   const parts = specifier.split("/");
   const first = parts[0] ?? "";
   return first.startsWith("@") ? parts.slice(0, 2).join("/") : first;
+}
+
+// Public exports establish visibility, not dependency ownership.
+// Workspace source imports require a direct runtime declaration in the consumer.
+function workspaceDeclared(scope: Scope, name: string): boolean {
+  const manifest = manifests[scope];
+  return Object.hasOwn(
+    { ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies },
+    name,
+  );
 }
 
 function publicExport(scope: SharedScope, specifier: string): boolean {
@@ -162,12 +188,13 @@ function importViolation(scope: Scope, file: string, specifier: string): string 
     ) {
       return "views may consume only public view contracts";
     }
-    return publicExport("contracts", specifier) ? null : "nonpublic contract import";
+    if (!publicExport("contracts", specifier)) return "nonpublic contract import";
+    return workspaceDeclared(scope, name) ? null : "undeclared dependency";
   }
   if (name === "@stayfinder/views") {
-    return scope === "web" && publicExport("views", specifier)
-      ? null
-      : "nonpublic or reverse view dependency";
+    if (scope !== "web" || !publicExport("views", specifier))
+      return "nonpublic or reverse view dependency";
+    return workspaceDeclared(scope, name) ? null : "undeclared dependency";
   }
   const manifest = manifests[scope];
   // Test-runner imports are permitted only in ordinary colocated test files.
@@ -354,11 +381,18 @@ function checkViewElement(node: AstRecord, report: (message: string) => void): v
 function checkStyle(scope: Scope, file: string, source: string): string[] {
   if (scope === "web") return [];
   const violations: string[] = [];
-  const css = source.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const match of css.matchAll(/@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s;)]+))/gi)) {
+  const css = source.replace(/\/\*[\s\S]*?\*\//g, " ");
+  // A quoted import need not have whitespace after the at-keyword.
+  for (const match of css.matchAll(
+    /@import(?=[\s"'])\s*(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s;)]+))/gi,
+  )) {
     const specifier = match[1] ?? match[2] ?? match[3] ?? "";
     const destination = path.resolve(root, path.dirname(file), specifier);
-    if (!specifier.startsWith(".") || !within(path.join(root, scopes[scope], "src"), destination))
+    if (
+      !specifier.startsWith(".") ||
+      specifier.includes("\\") ||
+      !within(path.join(root, scopes[scope], "src"), destination)
+    )
       violations.push(file + ": shared CSS import escapes source scope: " + specifier);
   }
   return violations;
@@ -391,12 +425,32 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
   const frames = new WeakMap<object, BindingScope>();
   const bindingNodes = new WeakSet<object>();
   const collected = new WeakSet<object>();
+  // Track only locally evident DOM provenance. This is a lint, not type inference
+  // or a runtime proof of arbitrary object identity.
+  const declarations = new WeakMap<BindingScope, Map<string, AstRecord>>();
+  const initializers = new WeakMap<AstRecord, AstRecord>();
+  const boundForms = new WeakSet<AstRecord>();
+  const formBindings: { expression: AstRecord; frame: BindingScope }[] = [];
+  function declaration(frame: BindingScope | undefined, name: string): AstRecord | undefined {
+    for (let current = frame; current; current = current.parent) {
+      if (current.bindings.has(name)) return declarations.get(current)?.get(name);
+    }
+    return undefined;
+  }
   function declare(value: unknown, frame: BindingScope, runtime = true): void {
     const node = record(value);
     if (!node) return;
     if (node.type === "Identifier" && typeof node.name === "string") {
       bindingNodes.add(node);
-      if (runtime) frame.bindings.add(node.name);
+      if (runtime) {
+        frame.bindings.add(node.name);
+        let entries = declarations.get(frame);
+        if (!entries) {
+          entries = new Map<string, AstRecord>();
+          declarations.set(frame, entries);
+        }
+        entries.set(node.name, node);
+      }
     } else if (node.type === "ObjectPattern" && Array.isArray(node.properties)) {
       for (const property of node.properties) {
         const item = record(property);
@@ -424,6 +478,9 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       "ForInStatement",
       "ForOfStatement",
       "SwitchStatement",
+      // Template fragments have independent lexical bindings, including snippets
+      // and const tags. A branch's declarations must never shadow a sibling.
+      "Fragment",
       "EachBlock",
       "SnippetBlock",
     ].includes(String(node.type));
@@ -453,6 +510,19 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (parent?.kind === "var")
         while (!target.functionScope && target.parent) target = target.parent;
       declare(node.id, target);
+      const identifier = record(node.id);
+      const initializer = record(node.init);
+      if (identifier?.type === "Identifier" && initializer)
+        initializers.set(identifier, initializer);
+    }
+    if (
+      node.type === "BindDirective" &&
+      node.name === "this" &&
+      parent?.type === "RegularElement" &&
+      parent.name === "form"
+    ) {
+      const expression = record(node.expression);
+      if (expression) formBindings.push({ expression, frame });
     }
     if (node.type === "ClassDeclaration" || node.type === "TSEnumDeclaration")
       declare(node.id, frame);
@@ -491,7 +561,79 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       else collect(child, next, node);
     }
   }
-  collect(ast, rootScope);
+  const component = record(ast);
+  if (component) {
+    // The module can supply bindings to the instance, not the reverse.
+    // Markup sees the instance and module, with its own nested fragment scopes.
+    const instanceScope = childScope(rootScope, true);
+    for (const [key, child] of Object.entries(component)) {
+      const frame = key === "instance" || key === "fragment" ? instanceScope : rootScope;
+      if (Array.isArray(child)) for (const entry of child) collect(entry, frame, component);
+      else collect(child, frame, component);
+    }
+  }
+  for (const { expression, frame } of formBindings) {
+    if (expression.type === "Identifier" && typeof expression.name === "string") {
+      const binding = declaration(frame, expression.name);
+      if (binding) boundForms.add(binding);
+    }
+  }
+  function formType(value: unknown): boolean {
+    const node = record(value);
+    if (!node) return false;
+    if (node.type === "TSTypeAnnotation") return formType(node.typeAnnotation);
+    if (node.type === "TSTypeReference") return record(node.typeName)?.name === "HTMLFormElement";
+    return (
+      ["TSUnionType", "TSIntersectionType"].includes(String(node.type)) &&
+      Array.isArray(node.types) &&
+      node.types.some(formType)
+    );
+  }
+  function nativeDom(
+    value: unknown,
+    frame: BindingScope,
+    visiting = new Set<AstRecord>(),
+  ): boolean {
+    const node = record(value);
+    if (!node || visiting.has(node)) return false;
+    visiting.add(node);
+    const nextFrame = frames.get(node) ?? frame;
+    if (node.type === "Identifier" && typeof node.name === "string") {
+      if (!bound(nextFrame, node.name))
+        return domRoots.has(node.name) || node.name === "HTMLFormElement";
+      const binding = declaration(nextFrame, node.name);
+      return (
+        !!binding &&
+        (boundForms.has(binding) ||
+          formType(binding.typeAnnotation) ||
+          nativeDom(initializers.get(binding), nextFrame, visiting))
+      );
+    }
+    if (
+      ["TSAsExpression", "TSTypeAssertion", "TSNonNullExpression", "ChainExpression"].includes(
+        String(node.type),
+      )
+    )
+      return formType(node.typeAnnotation) || nativeDom(node.expression, nextFrame, visiting);
+    if (node.type === "MemberExpression") return nativeDom(node.object, nextFrame, visiting);
+    if (node.type === "CallExpression") {
+      const callee = record(node.callee);
+      return (
+        callee?.type === "MemberExpression" &&
+        [
+          "querySelector",
+          "querySelectorAll",
+          "getElementById",
+          "getElementsByTagName",
+          "createElement",
+          "closest",
+          "item",
+        ].includes(propertyName(callee) ?? "") &&
+        nativeDom(callee.object, nextFrame, visiting)
+      );
+    }
+    return false;
+  }
   const seen = new WeakSet<object>();
   function checkImport(node: unknown) {
     const specifier = literal(node);
@@ -554,8 +696,7 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (
         scope === "views" &&
         ["submit", "requestSubmit"].includes(property ?? "") &&
-        parent?.type === "CallExpression" &&
-        key === "callee"
+        nativeDom(receiver, frame)
       )
         report("native form submission belongs to the host: " + property);
       if (
@@ -673,6 +814,63 @@ function selfTestWalker(): void {
     fs.rmSync(directory, { recursive: true, force: true });
   }
   console.log("Architecture walker, manifest and parse-failure self-tests passed");
+}
+
+function selfTestWorkspaceDeclarations(): void {
+  const edges: [Scope, string, string][] = [
+    ["views", "@stayfinder/contracts", "@stayfinder/contracts/view"],
+    ["web", "@stayfinder/contracts", "@stayfinder/contracts/view"],
+    ["web", "@stayfinder/views", "@stayfinder/views/foundation"],
+  ];
+  let count = 0;
+  for (const [scope, name, specifier] of edges) {
+    const original = manifests[scope];
+    const file = scopes[scope] + "/src/dependency-probe.ts";
+    const samples = [
+      'import value from "' + specifier + '";',
+      'import type { Value } from "' + specifier + '";',
+      'export * from "' + specifier + '";',
+      'export const load = () => import("' + specifier + '");',
+      'type Value = import("' + specifier + '").Value;',
+    ];
+    const without = (entries: Record<string, string> | undefined) =>
+      Object.fromEntries(Object.entries(entries ?? {}).filter(([key]) => key !== name));
+    try {
+      for (const source of samples) assert.deepEqual(checkSource(scope, file, source), []);
+      manifests[scope] = {
+        ...original,
+        dependencies: without(original.dependencies),
+        peerDependencies: without(original.peerDependencies),
+        optionalDependencies: without(original.optionalDependencies),
+        devDependencies: without(original.devDependencies),
+      };
+      for (const source of samples) {
+        assert.deepEqual(checkSource(scope, file, source), [
+          file + ": undeclared dependency: " + specifier,
+        ]);
+        count++;
+      }
+      // A development-only declaration is not sufficient for application source.
+      manifests[scope].devDependencies = { ...original.devDependencies, [name]: "workspace:*" };
+      for (const source of samples) {
+        assert.deepEqual(checkSource(scope, file, source), [
+          file + ": undeclared dependency: " + specifier,
+        ]);
+        count++;
+      }
+      for (const field of ["dependencies", "peerDependencies", "optionalDependencies"] as const) {
+        manifests[scope][field] = { [name]: "workspace:*" };
+        for (const source of samples) {
+          assert.deepEqual(checkSource(scope, file, source), []);
+          count++;
+        }
+        manifests[scope][field] = {};
+      }
+    } finally {
+      manifests[scope] = original;
+    }
+  }
+  console.log("Workspace dependency declaration self-tests: " + count + " cases passed");
 }
 
 function selfTest() {
@@ -821,6 +1019,42 @@ function selfTest() {
       "packages/views/src/probe.ts",
       'const form = document.querySelector("form"); form?.requestSubmit();',
       "native form submission belongs to the host",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'document.querySelector("form")?.submit();',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const form = document.querySelector("form"); const alias = form; alias?.["submit"]();',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export function send(form: HTMLFormElement) { form.requestSubmit(); }",
+      "native form submission belongs to the host: requestSubmit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const send = (document.getElementById("booking") as HTMLFormElement).submit;',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'HTMLFormElement.prototype.submit.call(document.querySelector("form"));',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let form; function send() { form?.submit(); }</script><form bind:this={form} onsubmit={(event) => event.preventDefault()}></form>',
+      "native form submission belongs to the host: submit",
     ],
     [
       "views",
@@ -1012,6 +1246,54 @@ function selfTest() {
       "forbidden shared browser/network identifier",
     ],
     [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script module lang="ts">const result = fetch("/api");</script><script lang="ts">const fetch = (value: string) => value;</script><p>{fetch("label")}</p>',
+      "forbidden shared browser/network identifier: fetch",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let show = true;</script>{#if show}{#snippet fetch()}<p>local</p>{/snippet}{@render fetch()}{/if}<button onclick={() => fetch("/api")}>Load</button>',
+      "forbidden shared browser/network identifier: fetch",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '{#if true}{#snippet open()}<p>local</p>{/snippet}{@render open()}{:else}<button onclick={() => open("/console")}>Open</button>{/if}',
+      "forbidden shared browser/network identifier: open",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export const image = new Image();",
+      "forbidden shared browser/network identifier: Image",
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export const observer = new MutationObserver(() => {});",
+      "forbidden shared browser/network identifier: MutationObserver",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.css",
+      '@import"../../../apps/legacy/src/index.css";',
+      "shared CSS import escapes",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<style>@import/**/"../../../apps/legacy/src/index.css";</style>',
+      "shared CSS import escapes",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.css",
+      '@import/**/url("../../../apps/legacy/src/index.css");',
+      "shared CSS import escapes",
+    ],
+    [
       "contracts",
       "packages/contracts/src/probe.ts",
       'import { test } from "vitest";',
@@ -1147,8 +1429,49 @@ function selfTest() {
       '<script lang="ts">const p = Promise.resolve("x");</script>{#await p then history}<p>{history}</p>{:catch location}<p>{location}</p>{/await}',
     ],
     ["web", "apps/web/src/lib/probe.ts", 'import x from "#lib/format";'],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script module lang="ts">const fetch = (value: string) => value;</script><script lang="ts">const label = fetch("label");</script><p>{fetch(label)}</p>',
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let show = true;</script>{#if show}{#snippet fetch()}<p>local</p>{/snippet}{@render fetch()}{/if}',
+    ],
+    [
+      "contracts",
+      "packages/contracts/src/probe.ts",
+      "export function image(Image: string) { return { Image }; }",
+    ],
+    ["views", "packages/views/src/probe.css", '@import"./tokens.css";'],
     ["views", "packages/views/src/probe.css", '@import "./tokens.css";'],
     ["views", "packages/views/src/Probe.svelte", '<style>@import "./tokens.css";</style>'],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export function save(actions: { submit: () => void }) { actions.submit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'export function save(actions: { submit: () => void }) { actions["submit"](); }',
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      'const form = document.querySelector("form"); export function save(form: { submit: () => void }) { form.submit(); }',
+    ],
+    [
+      "views",
+      "packages/views/src/probe.ts",
+      "export function save(actions: { requestSubmit: () => void }) { actions.requestSubmit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/Probe.svelte",
+      '<script lang="ts">let { actions }: { actions: { submit: () => void } } = $props();</script><form onsubmit={(event) => { event.preventDefault(); actions.submit(); }}><button>Save</button></form>',
+    ],
     [
       "views",
       "packages/views/src/probe.ts",
@@ -1171,6 +1494,7 @@ function selfTest() {
 
 selfTest();
 selfTestWalker();
+selfTestWorkspaceDeclarations();
 const violations = (Object.keys(scopes) as Scope[]).flatMap((scope) => scan(scope));
 if (violations.length) {
   console.error(violations.join("\n"));
