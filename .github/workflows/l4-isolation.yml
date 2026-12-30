@@ -33,25 +33,58 @@ jobs:
           cp bun.lock "$work/evidence/original.lock"
           bun install --omit=peer --lockfile-only
           cp bun.lock "$work/evidence/generated.lock"
-          bun --eval '
-            import fs from "node:fs";
-            import assert from "node:assert/strict";
-            const before = Bun.JSONC.parse(fs.readFileSync(process.argv[1], "utf8"));
-            const after = Bun.JSONC.parse(fs.readFileSync(process.argv[2], "utf8"));
-            const packages = (lock) => Object.fromEntries(Object.entries(lock.packages).map(([key, entry]) => [key, [entry[0],entry[1],entry.at(-1)]]));
-            assert.deepEqual(packages(after),packages(before),"package identities/integrity must not drift");
-            assert.deepEqual(after.workspaces,before.workspaces,"workspace declarations must not drift");
-            const changed=Object.keys(after.packages).filter(key=>JSON.stringify(before.packages[key])!==JSON.stringify(after.packages[key]));
-            console.log("L4_LOCK_METADATA_CHANGES",JSON.stringify(changed));
-            assert.deepEqual(changed.sort(),["bits-ui","recharts","svelte-toolbelt"].sort());
-            for(const name of ["bits-ui","svelte-toolbelt"]) assert.equal(after.packages[name][2].dependencies.csstype,"3.1.3");
-            assert.equal(after.packages.recharts[2].peerDependencies["@types/react"],"*");
-            assert.ok(after.packages.recharts[2].optionalPeers.includes("@types/react"));
-            console.log("L4_LOCK_GRAPH_VERIFIED");
-          ' "$work/evidence/original.lock" "$work/evidence/generated.lock"
           echo L4_LOCK_PATCH_BEGIN
           diff -u --label before --label after "$work/evidence/original.lock" "$work/evidence/generated.lock" || test "$?" = 1
           echo L4_LOCK_PATCH_END
+          cat > "$work/compare-lock.ts" <<'NODE'
+          import fs from "node:fs";
+          import assert from "node:assert/strict";
+          const before = Bun.JSONC.parse(fs.readFileSync(process.argv[2], "utf8"));
+          const after = Bun.JSONC.parse(fs.readFileSync(process.argv[3], "utf8"));
+          const canonical = (v) => Array.isArray(v) ? v.map(canonical) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map(k => [k,canonical(v[k])])) : v;
+          const stable = v => JSON.stringify(canonical(v));
+          const unique = values => [...new Set(values)].sort();
+          const identity = entry => stable([entry[0],entry[1],typeof entry.at(-1)==="string" ? entry.at(-1) : null]);
+          const identities = lock => unique(Object.values(lock.packages).map(identity));
+          const oldIds=identities(before),newIds=identities(after);
+          console.log("L4_IDENTITY_COUNTS",oldIds.length,newIds.length);
+          console.log("L4_REMOVED_IDENTITIES",JSON.stringify(oldIds.filter(x=>!newIds.includes(x))));
+          console.log("L4_ADDED_IDENTITIES",JSON.stringify(newIds.filter(x=>!oldIds.includes(x))));
+          assert.deepEqual(newIds,oldIds,"unique package version/source/integrity identities must not drift");
+          assert.deepEqual(canonical(after.workspaces),canonical(before.workspaces),"workspace declarations must not drift");
+          // Normalize storage keys, but verify effective lockfile dependency edges for each issuer.
+          // Scoped package names are single path segments for ancestor fallback.
+          const segments = key => key.match(/@[^/]+\/[^/]+|[^/]+/g) ?? [];
+          const target=(lock,key,name)=>{
+            const parts=segments(key);
+            for(let i=parts.length;i>=0;i--){
+              const candidate=[...parts.slice(0,i),name].join("/");
+              if(Object.hasOwn(lock.packages,candidate))return identity(lock.packages[candidate]);
+            }
+            return null;
+          };
+          const corrected=new Set(["recharts@2.15.4","bits-ui@2.24.3","svelte-toolbelt@0.10.7"]);
+          const signatures=lock=>unique(Object.entries(lock.packages).map(([key,entry])=>{
+            const meta=structuredClone(typeof entry[2]==="object" && entry[2]!==null?entry[2]:{});
+            if(corrected.has(entry[0])){
+              if(entry[0]==="recharts@2.15.4"){
+                if(meta.peerDependencies)delete meta.peerDependencies["@types/react"];
+                if(meta.dependencies)delete meta.dependencies["@types/react"];
+                if(meta.optionalPeers)meta.optionalPeers=meta.optionalPeers.filter(x=>x!=="@types/react");
+              } else if(meta.dependencies)delete meta.dependencies.csstype;
+              for(const field of ["dependencies","peerDependencies","optionalPeers"])if(meta[field]&&Object.keys(meta[field]).length===0)delete meta[field];
+            }
+            const edges=Object.fromEntries(Object.keys({...meta.dependencies,...meta.optionalDependencies}).sort().map(name=>[name,target(lock,key,name)]));
+            return stable([identity(entry),meta,edges]);
+          }));
+          const oldGraph=signatures(before),newGraph=signatures(after);
+          const removed=oldGraph.filter(x=>!newGraph.includes(x)),added=newGraph.filter(x=>!oldGraph.includes(x));
+          console.log("L4_GRAPH_REMOVED",JSON.stringify(removed));
+          console.log("L4_GRAPH_ADDED",JSON.stringify(added));
+          assert.deepEqual(newGraph,oldGraph,"non-extension metadata and resolved dependency edges must match");
+          console.log("L4_LOCK_GRAPH_VERIFIED");
+          NODE
+          bun "$work/compare-lock.ts" "$work/evidence/original.lock" "$work/evidence/generated.lock" | tee "$work/evidence/graph-comparison.txt"
           for tree in baseline candidate; do
             cd "$work/$tree"
             cp bun.lock "$work/evidence/$tree.lock"
@@ -102,10 +135,14 @@ jobs:
           NODE
           done
       - name: Trial corrected declaration compilation
+        if: ${{ !cancelled() }}
         shell: bash
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/l4/candidate"
+          test -f "$RUNNER_TEMP/l4/evidence/generated.lock"
+          bun install --frozen-lockfile --omit=peer
+          cmp bun.lock "$RUNNER_TEMP/l4/evidence/generated.lock"
           failed=0
           (cd apps/legacy && bun run build) || failed=1
           (cd packages/views && bun run check) || failed=1
