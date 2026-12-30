@@ -53,6 +53,39 @@ jobs:
           echo "R06_FORMAT_PATCH_END"
           cp "$RUNNER_TEMP/r06-format-original.ts" "$file"
           cmp "$file" "$GITHUB_WORKSPACE/$file"
+      - name: Qualify automatic formatting correction on a disposable Git tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r06"
+          helper=.github/scripts/format-foundation.sh
+          bash -n "$helper"
+          testroot="$(mktemp -d)"
+          trap 'rm -rf -- "$testroot"' EXIT
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -x -C "$testroot"
+          git -C "$testroot" init -q
+          git -C "$testroot" add .
+          git -C "$testroot" -c user.name=qualification -c user.email=qualification@example.invalid commit -qm baseline
+          cleanpatch="$RUNNER_TEMP/r06-clean-format.patch"
+          bash "$helper" patch "$testroot" "$cleanpatch"
+          test ! -s "$cleanpatch"
+          probe=packages/contracts/src/r06-format-probe.ts
+          test ! -e "$testroot/$probe"
+          printf 'export const r06FormatProbe={value:42};\n' > "$testroot/$probe"
+          git -C "$testroot" add "$probe"
+          git -C "$testroot" -c user.name=qualification -c user.email=qualification@example.invalid commit -qm unformatted
+          dirtysha="$(git -C "$testroot" rev-parse HEAD)"
+          dirty="$RUNNER_TEMP/r06-dirty-format.patch"
+          bash "$helper" patch "$testroot" "$dirty"
+          test -s "$dirty"
+          grep -F "$probe" "$dirty"
+          test "$(git -C "$testroot" rev-parse HEAD)" = "$dirtysha"
+          test -z "$(git -C "$testroot" status --porcelain)"
+          git -C "$testroot" apply --check "$dirty"
+          git -C "$testroot" apply "$dirty"
+          grep -Fx 'export const r06FormatProbe = { value: 42 };' "$testroot/$probe"
+          test "$(git -C "$testroot" diff --name-only)" = "$probe"
+          echo 'R06 formatting correction: clean tree unchanged; dirty tree patch verified and original commit preserved'
       - name: Reproduce R05 and qualify source gate
         shell: bash
         run: |
