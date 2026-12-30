@@ -24,7 +24,10 @@ try {
     console: { light: "#6553a5", dark: "#c2b1ff" },
   };
   for (const [experience, themes] of Object.entries(expected)) {
-    const experienceSelect = page.getByRole("combobox", { name: "Experience preview", exact: true });
+    const experienceSelect = page.getByRole("combobox", {
+      name: "Experience preview",
+      exact: true,
+    });
     await experienceSelect.selectOption(experience);
     for (const [theme, brand] of Object.entries(themes)) {
       await page.getByRole("combobox", { name: "Theme", exact: true }).selectOption(theme);
