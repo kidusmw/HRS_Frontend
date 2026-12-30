@@ -636,7 +636,13 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       return (
         typeof name === "string" &&
         (/^HTML.*Element$/.test(name) ||
-          ["Element", "HTMLElement", "HTMLCollection", "HTMLFormControlsCollection", "NodeList"].includes(name))
+          [
+            "Element",
+            "HTMLElement",
+            "HTMLCollection",
+            "HTMLFormControlsCollection",
+            "NodeList",
+          ].includes(name))
       );
     }
     return (
@@ -984,7 +990,7 @@ function selfTest() {
     [
       "views",
       "packages/views/src/r06-form-probe.ts",
-      "export function send(root: HTMLDivElement) { root.querySelector(\"form\")?.submit(); }",
+      'export function send(root: HTMLDivElement) { root.querySelector("form")?.submit(); }',
       "native form submission belongs to the host: submit",
     ],
     [
@@ -996,7 +1002,7 @@ function selfTest() {
     [
       "views",
       "packages/views/src/r06-form-probe.ts",
-      "document.forms.namedItem(\"pay\")?.submit();",
+      'document.forms.namedItem("pay")?.submit();',
       "native form submission belongs to the host: submit",
     ],
     [
@@ -1008,7 +1014,7 @@ function selfTest() {
     [
       "views",
       "packages/views/src/r06-form-probe.ts",
-      "let form; form = document.querySelector(\"form\"); form?.submit();",
+      'let form; form = document.querySelector("form"); form?.submit();',
       "native form submission belongs to the host: submit",
     ],
     [
@@ -1026,19 +1032,19 @@ function selfTest() {
     [
       "views",
       "packages/views/src/R06FormProbe.svelte",
-      "<script lang=\"ts\">function send(node) { node.submit(); }</script><form use:send onsubmit={(event) => event.preventDefault()}></form>",
+      '<script lang="ts">function send(node) { node.submit(); }</script><form use:send onsubmit={(event) => event.preventDefault()}></form>',
       "native form submission belongs to the host: submit",
     ],
     [
       "views",
       "packages/views/src/R06FormProbe.svelte",
-      "<script lang=\"ts\">const send = (node) => node.requestSubmit();</script><form use:send onsubmit={(event) => event.preventDefault()}></form>",
+      '<script lang="ts">const send = (node) => node.requestSubmit();</script><form use:send onsubmit={(event) => event.preventDefault()}></form>',
       "native form submission belongs to the host: requestSubmit",
     ],
     [
       "views",
       "packages/views/src/R06FormProbe.svelte",
-      "<script lang=\"ts\">let root; function send() { root.querySelector(\"form\")?.submit(); }</script><div bind:this={root}></div>",
+      '<script lang="ts">let root; function send() { root.querySelector("form")?.submit(); }</script><div bind:this={root}></div>',
       "native form submission belongs to the host: submit",
     ],
     [
@@ -1518,7 +1524,7 @@ function selfTest() {
     [
       "views",
       "packages/views/src/R06FormProbe.svelte",
-      "<script lang=\"ts\">let { actions }: { actions: { submit: () => void } } = $props(); function action(node: HTMLFormElement) { actions.submit(); }</script><form use:action onsubmit={(event) => event.preventDefault()}></form>",
+      '<script lang="ts">let { actions }: { actions: { submit: () => void } } = $props(); function action(node: HTMLFormElement) { actions.submit(); }</script><form use:action onsubmit={(event) => event.preventDefault()}></form>',
     ],
     [
       "contracts",
