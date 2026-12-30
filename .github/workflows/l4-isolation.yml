@@ -30,9 +30,10 @@ jobs:
           git archive HEAD | tar -x -C "$work/candidate"
           # Generate a candidate lockfile in scratch, not in the checked-out commit.
           cd "$work/candidate"
-          cp bun.lock "$work/evidence/original.lock"
-          bun install --omit=peer --lockfile-only
+          cp "$work/baseline/bun.lock" "$work/evidence/original.lock"
           cp bun.lock "$work/evidence/generated.lock"
+          bun install --omit=peer --lockfile-only
+          cmp bun.lock "$work/evidence/generated.lock"
           echo L4_LOCK_PATCH_BEGIN
           diff -u --label before --label after "$work/evidence/original.lock" "$work/evidence/generated.lock" || test "$?" = 1
           echo L4_LOCK_PATCH_END
@@ -117,6 +118,9 @@ jobs:
             }
             if (dir==='apps/legacy') {
               const chart=createRequire(req.resolve('recharts'));
+              const resolver=createRequire(req.resolve('@hookform/resolvers/zod'));
+              console.log('L4_ZOD_RESOLVER',fs.realpathSync(resolver.resolve('zod/v4/core')));
+              assert.equal(resolver.resolve('zod/v4/core'),req.resolve('zod/v4/core'));
               try { console.log('L4_RECHARTS_TYPES',fs.realpathSync(chart.resolve('@types/react/package.json'))); }
               catch(e) { console.log('L4_RECHARTS_TYPES',e.code); }
             }
