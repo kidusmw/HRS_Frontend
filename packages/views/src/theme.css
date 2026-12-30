@@ -1,0 +1,36 @@
+/* Semantic foundation tokens. Product components own their scoped styles. */
+:root {
+  color-scheme: light;
+  --sf-background: #f5f7fa;
+  --sf-surface: #ffffff;
+  --sf-text: #17212b;
+  --sf-muted: #485564;
+  --sf-border: #a9b4c0;
+  --sf-brand: #126c71;
+  --sf-on-brand: #ffffff;
+  --sf-focus: var(--sf-brand);
+  --sf-radius: 0.5rem;
+  --sf-space: 1rem;
+}
+:root[data-experience="partner"] {
+  --sf-brand: #345fa8;
+}
+:root[data-experience="console"] {
+  --sf-brand: #6553a5;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sf-background: #131921;
+  --sf-surface: #202a35;
+  --sf-text: #f0f3f7;
+  --sf-muted: #b8c4d1;
+  --sf-border: #69798c;
+  --sf-brand: #86c8cf;
+  --sf-on-brand: #13212b;
+}
+:root[data-theme="dark"][data-experience="partner"] {
+  --sf-brand: #94bafa;
+}
+:root[data-theme="dark"][data-experience="console"] {
+  --sf-brand: #c2b1ff;
+}
