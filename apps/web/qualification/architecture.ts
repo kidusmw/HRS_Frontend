@@ -902,7 +902,11 @@ function selfTestNodeRuntime(): void {
         file + ": forbidden shared Node runtime identifier: " + name,
       ]);
       assert.deepEqual(
-        checkSource(scope, file, "export function value(" + name + ": string) { return " + name + "; }"),
+        checkSource(
+          scope,
+          file,
+          "export function value(" + name + ": string) { return " + name + "; }",
+        ),
         [],
       );
       assert.deepEqual(
