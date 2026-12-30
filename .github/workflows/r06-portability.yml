@@ -1,0 +1,142 @@
+name: R06-A shared runtime portability (temporary)
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - '.github/workflows/r06-portability.yml'
+      - 'apps/web/qualification/architecture.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: '1.5.0'
+      - name: Frozen installation in disposable checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/r06"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/r06"
+          git show 01b652696055370cd0f2e54397c9a268d1ff2428:apps/web/qualification/architecture.ts > "$RUNNER_TEMP/r06-baseline.ts"
+          cd "$RUNNER_TEMP/r06"
+          bun run legacy:install
+          cmp bun.lock "$GITHUB_WORKSPACE/bun.lock"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: Reproduce R05 and qualify source gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r06"
+          python3 - <<'PY'
+          import os
+          import pathlib
+          import subprocess
+
+          checker = pathlib.Path("apps/web/qualification/architecture.ts")
+          candidate = checker.read_bytes()
+          baseline = (pathlib.Path(os.environ["RUNNER_TEMP"]) / "r06-baseline.ts").read_bytes()
+          command = ["node", str(checker)]
+          probes = [
+              ("process", "process.env.API_URL"),
+              ("Buffer", 'Buffer.from("stayfinder").toString("base64")'),
+              ("global", "global"),
+              ("__dirname", "__dirname"),
+              ("__filename", "__filename"),
+              ("setImmediate", "setImmediate(() => {})"),
+          ]
+          count = 0
+          for scope in ("contracts", "views"):
+              file = pathlib.Path(f"packages/{scope}/src/r06-node-runtime-probe.ts")
+              assert not file.exists()
+              try:
+                  for name, expr in probes:
+                      file.write_text(f"export const value = {expr};", encoding="utf-8")
+                      checker.write_bytes(baseline)
+                      red = subprocess.run(command, capture_output=True, text=True)
+                      assert red.returncode == 0, red.stdout + red.stderr
+                      checker.write_bytes(candidate)
+                      green = subprocess.run(command, capture_output=True, text=True)
+                      expected = f"{file}: forbidden shared Node runtime identifier: {name}"
+                      assert green.returncode != 0 and expected in green.stderr, green.stdout + green.stderr
+                      print(f"R06-A {scope}/{name}: baseline ACCEPTED, candidate REJECTED", flush=True)
+                      count += 1
+              finally:
+                  checker.write_bytes(candidate)
+                  file.unlink(missing_ok=True)
+          restored = subprocess.run(command, capture_output=True, text=True)
+          print(restored.stdout + restored.stderr, flush=True)
+          assert restored.returncode == 0
+          print(f"R06-A source gate {count}/12 passed")
+          PY
+          cmp apps/web/qualification/architecture.ts "$GITHUB_WORKSPACE/apps/web/qualification/architecture.ts"
+      - name: Reproduce Buffer failure in actual built browser page
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/r06"
+          contract=packages/contracts/src/view.ts
+          page=apps/web/src/routes/+page.svelte
+          cp "$contract" "$RUNNER_TEMP/r06-contract.ts"
+          cp "$page" "$RUNNER_TEMP/r06-page.svelte"
+          trap 'cp "$RUNNER_TEMP/r06-contract.ts" "$contract"; cp "$RUNNER_TEMP/r06-page.svelte" "$page"' EXIT
+          printf '\nexport const r06Probe = Buffer.from("stayfinder").toString("base64");\n' >> "$contract"
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("apps/web/src/routes/+page.svelte")
+          s = p.read_text()
+          assert s.count("import { foundationViewSchema }") == 1
+          s = s.replace("import { foundationViewSchema }", "import { foundationViewSchema, r06Probe }")
+          p.write_text(s + "\n<p>{r06Probe}</p>\n")
+          PY
+          if node apps/web/qualification/architecture.ts > "$RUNNER_TEMP/r06-gate.log" 2>&1; then
+            echo "Injected production contract unexpectedly accepted"
+            exit 1
+          fi
+          grep -F 'packages/contracts/src/view.ts: forbidden shared Node runtime identifier: Buffer' "$RUNNER_TEMP/r06-gate.log"
+          (
+            cd apps/web
+            bun run build
+            bun run playwright install --with-deps chromium
+            node qualification/serve.mjs &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true' EXIT
+            for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+            node --input-type=module <<'NODE'
+          import assert from "node:assert/strict";
+          import { chromium } from "playwright";
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage();
+            const messages = [];
+            page.on("pageerror", error => messages.push(error.message));
+            page.on("console", message => messages.push(message.text()));
+            await page.goto("http://127.0.0.1:4173/");
+            await page.getByText("Internal Error", { exact: false }).first().waitFor({ timeout: 15000 });
+            console.log("Injected Buffer page failed:", await page.locator("body").innerText(), messages);
+            assert.ok(messages.some(message => /Buffer is not defined/.test(message)), "Expected exact Buffer ReferenceError");
+          } finally {
+            await browser.close();
+          }
+          NODE
+          )
+          cp "$RUNNER_TEMP/r06-contract.ts" "$contract"
+          cp "$RUNNER_TEMP/r06-page.svelte" "$page"
+          node apps/web/qualification/architecture.ts
+          cmp "$contract" "$GITHUB_WORKSPACE/$contract"
+          cmp "$page" "$GITHUB_WORKSPACE/$page"

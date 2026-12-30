@@ -52,6 +52,16 @@ const networkAndStorage = [
   "cookie",
   "open",
 ];
+// Node ambient types may be present for tooling and third-party declarations,
+// but shared browser-portable source must not use Node runtime globals.
+const nodeRuntimeGlobals = new Set([
+  "process",
+  "Buffer",
+  "global",
+  "__dirname",
+  "__filename",
+  "setImmediate",
+]);
 const forbiddenGlobals: Record<Scope, Set<string>> = {
   contracts: new Set([
     ...networkAndStorage,
@@ -672,6 +682,8 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (node.name === "require") report("CommonJS require is prohibited");
       if (forbiddenGlobals[scope].has(node.name))
         report("forbidden shared browser/network identifier: " + node.name);
+      if (scope !== "web" && nodeRuntimeGlobals.has(node.name))
+        report("forbidden shared Node runtime identifier: " + node.name);
       if (
         scope === "views" &&
         domRoots.has(node.name) &&
@@ -871,6 +883,36 @@ function selfTestWorkspaceDeclarations(): void {
     }
   }
   console.log("Workspace dependency declaration self-tests: " + count + " cases passed");
+}
+
+function selfTestNodeRuntime(): void {
+  const probes = [
+    ["process", "process.env.API_URL"],
+    ["Buffer", 'Buffer.from("stayfinder").toString("base64")'],
+    ["global", "global"],
+    ["__dirname", "__dirname"],
+    ["__filename", "__filename"],
+    ["setImmediate", "setImmediate(() => {})"],
+  ];
+  let count = 0;
+  for (const scope of ["contracts", "views"] as const) {
+    const file = scopes[scope] + "/src/node-runtime-probe.ts";
+    for (const [name, expression] of probes) {
+      assert.deepEqual(checkSource(scope, file, "export const value = " + expression + ";"), [
+        file + ": forbidden shared Node runtime identifier: " + name,
+      ]);
+      assert.deepEqual(
+        checkSource(scope, file, "export function value(" + name + ": string) { return " + name + "; }"),
+        [],
+      );
+      assert.deepEqual(
+        checkSource(scope, file, "export const value = { " + name + ': "label" };'),
+        [],
+      );
+      count += 3;
+    }
+  }
+  console.log("Shared Node runtime self-tests: " + count + " cases passed");
 }
 
 function selfTest() {
@@ -1495,6 +1537,7 @@ function selfTest() {
 selfTest();
 selfTestWalker();
 selfTestWorkspaceDeclarations();
+selfTestNodeRuntime();
 const violations = (Object.keys(scopes) as Scope[]).flatMap((scope) => scan(scope));
 if (violations.length) {
   console.error(violations.join("\n"));
