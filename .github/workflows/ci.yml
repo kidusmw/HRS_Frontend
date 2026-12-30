@@ -289,7 +289,14 @@ jobs:
           cd "$RUNNER_TEMP/stayfinder-combined/candidate"
           failed=0
           apps/web/node_modules/.bin/oxlint --deny-warnings -c .oxlintrc.foundation.json apps/web/src apps/web/vite.config.ts apps/web/qualification packages/contracts/src packages/views/src || failed=1
-          apps/web/node_modules/.bin/oxfmt --check apps/web/src apps/web/vite.config.ts apps/web/qualification apps/web/tsconfig.json apps/web/package.json packages/contracts/src packages/contracts/tsconfig.json packages/contracts/tsconfig.test.json packages/contracts/package.json packages/views/src packages/views/tsconfig.json packages/views/package.json || failed=1
+          if ! bash .github/scripts/format-foundation.sh check; then
+            failed=1
+            patch="$RUNNER_TEMP/stayfinder-combined/evidence/oxfmt-fix.patch"
+            bash .github/scripts/format-foundation.sh patch "$GITHUB_WORKSPACE" "$patch"
+            if [[ -s "$patch" ]]; then
+              echo "::notice::Oxfmt correction generated: oxfmt-fix.patch in the evidence artifact. Apply to the implementation branch and requalify the committed revision."
+            fi
+          fi
           exit "$failed"
       - name: Verify architecture restrictions with deliberate violations
         if: ${{ !cancelled() && steps.new_node.outcome == 'success' }}

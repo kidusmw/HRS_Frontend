@@ -52,6 +52,16 @@ const networkAndStorage = [
   "cookie",
   "open",
 ];
+// Node ambient types may be present for tooling and third-party declarations,
+// but shared browser-portable source must not use Node runtime globals.
+const nodeRuntimeGlobals = new Set([
+  "process",
+  "Buffer",
+  "global",
+  "__dirname",
+  "__filename",
+  "setImmediate",
+]);
 const forbiddenGlobals: Record<Scope, Set<string>> = {
   contracts: new Set([
     ...networkAndStorage,
@@ -429,8 +439,12 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
   // or a runtime proof of arbitrary object identity.
   const declarations = new WeakMap<BindingScope, Map<string, AstRecord>>();
   const initializers = new WeakMap<AstRecord, AstRecord>();
-  const boundForms = new WeakSet<AstRecord>();
-  const formBindings: { expression: AstRecord; frame: BindingScope }[] = [];
+  const nativeBindings = new WeakSet<AstRecord>();
+  const nativeReferences: { expression: AstRecord; frame: BindingScope }[] = [];
+  const assignments: { target: AstRecord; source: AstRecord; frame: BindingScope }[] = [];
+  const assignedSources = new WeakMap<AstRecord, AstRecord[]>();
+  const functions = new WeakMap<AstRecord, AstRecord>();
+  const actions: { name: string; frame: BindingScope }[] = [];
   function declaration(frame: BindingScope | undefined, name: string): AstRecord | undefined {
     for (let current = frame; current; current = current.parent) {
       if (current.bindings.has(name)) return declarations.get(current)?.get(name);
@@ -502,6 +516,8 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
     }
     if (isFunction) {
       declare(node.id, node.type === "FunctionDeclaration" ? inherited : frame);
+      const identifier = record(node.id);
+      if (identifier?.type === "Identifier") functions.set(identifier, node);
       if (Array.isArray(node.params))
         for (const parameter of node.params) declare(parameter, frame);
     }
@@ -512,17 +528,34 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       declare(node.id, target);
       const identifier = record(node.id);
       const initializer = record(node.init);
-      if (identifier?.type === "Identifier" && initializer)
+      if (identifier?.type === "Identifier" && initializer) {
         initializers.set(identifier, initializer);
+        if (["ArrowFunctionExpression", "FunctionExpression"].includes(String(initializer.type)))
+          functions.set(identifier, initializer);
+      }
     }
-    if (
-      node.type === "BindDirective" &&
-      node.name === "this" &&
-      parent?.type === "RegularElement" &&
-      parent.name === "form"
-    ) {
-      const expression = record(node.expression);
-      if (expression) formBindings.push({ expression, frame });
+    if (node.type === "AssignmentExpression" && node.operator === "=") {
+      const target = record(node.left);
+      const source = record(node.right);
+      if (target && source) assignments.push({ target, source, frame });
+    }
+    if (node.type === "ForOfStatement") {
+      const left = record(node.left);
+      const source = record(node.right);
+      if (source && left?.type === "VariableDeclaration" && Array.isArray(left.declarations)) {
+        for (const entry of left.declarations) {
+          const target = record(record(entry)?.id);
+          if (target) assignments.push({ target, source, frame });
+        }
+      } else if (source && left) assignments.push({ target: left, source, frame });
+    }
+    if (parent?.type === "RegularElement") {
+      if (node.type === "BindDirective" && node.name === "this") {
+        const expression = record(node.expression);
+        if (expression) nativeReferences.push({ expression, frame });
+      }
+      if (node.type === "UseDirective" && typeof node.name === "string")
+        actions.push({ name: node.name, frame });
     }
     if (node.type === "ClassDeclaration" || node.type === "TSEnumDeclaration")
       declare(node.id, frame);
@@ -572,21 +605,50 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       else collect(child, frame, component);
     }
   }
-  for (const { expression, frame } of formBindings) {
+  for (const { expression, frame } of nativeReferences) {
     if (expression.type === "Identifier" && typeof expression.name === "string") {
       const binding = declaration(frame, expression.name);
-      if (binding) boundForms.add(binding);
+      if (binding) nativeBindings.add(binding);
     }
   }
-  function formType(value: unknown): boolean {
+  for (const { target, source, frame } of assignments) {
+    if (target.type === "Identifier" && typeof target.name === "string") {
+      const binding = declaration(frame, target.name);
+      if (binding) {
+        const sources = assignedSources.get(binding) ?? [];
+        sources.push(source);
+        assignedSources.set(binding, sources);
+      }
+    }
+  }
+  for (const { name, frame } of actions) {
+    const binding = declaration(frame, name);
+    const fn = binding && functions.get(binding);
+    const parameter = Array.isArray(fn?.params) ? record(fn.params[0]) : undefined;
+    if (parameter?.type === "Identifier") nativeBindings.add(parameter);
+  }
+  function domType(value: unknown): boolean {
     const node = record(value);
     if (!node) return false;
-    if (node.type === "TSTypeAnnotation") return formType(node.typeAnnotation);
-    if (node.type === "TSTypeReference") return record(node.typeName)?.name === "HTMLFormElement";
+    if (node.type === "TSTypeAnnotation") return domType(node.typeAnnotation);
+    if (node.type === "TSTypeReference") {
+      const name = record(node.typeName)?.name;
+      return (
+        typeof name === "string" &&
+        (/^HTML.*Element$/.test(name) ||
+          [
+            "Element",
+            "HTMLElement",
+            "HTMLCollection",
+            "HTMLFormControlsCollection",
+            "NodeList",
+          ].includes(name))
+      );
+    }
     return (
       ["TSUnionType", "TSIntersectionType"].includes(String(node.type)) &&
       Array.isArray(node.types) &&
-      node.types.some(formType)
+      node.types.some(domType)
     );
   }
   function nativeDom(
@@ -604,9 +666,12 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       const binding = declaration(nextFrame, node.name);
       return (
         !!binding &&
-        (boundForms.has(binding) ||
-          formType(binding.typeAnnotation) ||
-          nativeDom(initializers.get(binding), nextFrame, visiting))
+        (nativeBindings.has(binding) ||
+          domType(binding.typeAnnotation) ||
+          nativeDom(initializers.get(binding), nextFrame, visiting) ||
+          (assignedSources.get(binding) ?? []).some((source) =>
+            nativeDom(source, nextFrame, new Set(visiting)),
+          ))
       );
     }
     if (
@@ -614,8 +679,12 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
         String(node.type),
       )
     )
-      return formType(node.typeAnnotation) || nativeDom(node.expression, nextFrame, visiting);
-    if (node.type === "MemberExpression") return nativeDom(node.object, nextFrame, visiting);
+      return domType(node.typeAnnotation) || nativeDom(node.expression, nextFrame, visiting);
+    if (node.type === "MemberExpression") {
+      // Reserve the native form-owner member when used as a submission receiver.
+      // Ordinary host callbacks named submit remain allowed on non-DOM objects.
+      return propertyName(node) === "form" || nativeDom(node.object, nextFrame, visiting);
+    }
     if (node.type === "CallExpression") {
       const callee = record(node.callee);
       return (
@@ -628,6 +697,7 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
           "createElement",
           "closest",
           "item",
+          "namedItem",
         ].includes(propertyName(callee) ?? "") &&
         nativeDom(callee.object, nextFrame, visiting)
       );
@@ -672,6 +742,8 @@ function checkSource(scope: Scope, file: string, source: string): string[] {
       if (node.name === "require") report("CommonJS require is prohibited");
       if (forbiddenGlobals[scope].has(node.name))
         report("forbidden shared browser/network identifier: " + node.name);
+      if (scope !== "web" && nodeRuntimeGlobals.has(node.name))
+        report("forbidden shared Node runtime identifier: " + node.name);
       if (
         scope === "views" &&
         domRoots.has(node.name) &&
@@ -873,8 +945,114 @@ function selfTestWorkspaceDeclarations(): void {
   console.log("Workspace dependency declaration self-tests: " + count + " cases passed");
 }
 
+function selfTestNodeRuntime(): void {
+  const probes = [
+    ["process", "process.env.API_URL"],
+    ["Buffer", 'Buffer.from("stayfinder").toString("base64")'],
+    ["global", "global"],
+    ["__dirname", "__dirname"],
+    ["__filename", "__filename"],
+    ["setImmediate", "setImmediate(() => {})"],
+  ];
+  let count = 0;
+  for (const scope of ["contracts", "views"] as const) {
+    const file = scopes[scope] + "/src/node-runtime-probe.ts";
+    for (const [name, expression] of probes) {
+      assert.deepEqual(checkSource(scope, file, "export const value = " + expression + ";"), [
+        file + ": forbidden shared Node runtime identifier: " + name,
+      ]);
+      assert.deepEqual(
+        checkSource(
+          scope,
+          file,
+          "export function value(" + name + ": string) { return " + name + "; }",
+        ),
+        [],
+      );
+      assert.deepEqual(
+        checkSource(scope, file, "export const value = { " + name + ': "label" };'),
+        [],
+      );
+      count += 3;
+    }
+  }
+  console.log("Shared Node runtime self-tests: " + count + " cases passed");
+}
+
 function selfTest() {
   const cases: [Scope, string, string, string][] = [
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "export function send(b: HTMLButtonElement) { b.form?.requestSubmit(); }",
+      "native form submission belongs to the host: requestSubmit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      'export function send(root: HTMLDivElement) { root.querySelector("form")?.submit(); }',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "for (const f of document.forms) f.submit();",
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      'document.forms.namedItem("pay")?.submit();',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "document.forms[0]?.requestSubmit();",
+      "native form submission belongs to the host: requestSubmit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      'let form; form = document.querySelector("form"); form?.submit();',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "let f; const form = document.forms[0]; f = form; f.requestSubmit();",
+      "native form submission belongs to the host: requestSubmit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "export function send(button: { form: { submit: () => void } }) { button.form.submit(); }",
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/R06FormProbe.svelte",
+      '<script lang="ts">function send(node) { node.submit(); }</script><form use:send onsubmit={(event) => event.preventDefault()}></form>',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/R06FormProbe.svelte",
+      '<script lang="ts">const send = (node) => node.requestSubmit();</script><form use:send onsubmit={(event) => event.preventDefault()}></form>',
+      "native form submission belongs to the host: requestSubmit",
+    ],
+    [
+      "views",
+      "packages/views/src/R06FormProbe.svelte",
+      '<script lang="ts">let root; function send() { root.querySelector("form")?.submit(); }</script><div bind:this={root}></div>',
+      "native form submission belongs to the host: submit",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "export function send(node: unknown) { (node as HTMLInputElement).form?.submit(); }",
+      "native form submission belongs to the host: submit",
+    ],
     [
       "contracts",
       "packages/contracts/src/probe.ts",
@@ -1319,6 +1497,36 @@ function selfTest() {
   }
   const positiveCases: [Scope, string, string][] = [
     [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "export function save(form: { submit: () => void }) { form.submit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "function factory() { return { submit() {} }; } export function save() { factory().submit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "let actions; actions = { submit() {} }; actions.submit();",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "let form; form = document.forms[0]; export function save(form: { submit: () => void }) { form.submit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/r06-form-probe.ts",
+      "export function save(actions: { submit: () => void }[]) { for (const item of actions) item.submit(); }",
+    ],
+    [
+      "views",
+      "packages/views/src/R06FormProbe.svelte",
+      '<script lang="ts">let { actions }: { actions: { submit: () => void } } = $props(); function action(node: HTMLFormElement) { actions.submit(); }</script><form use:action onsubmit={(event) => event.preventDefault()}></form>',
+    ],
+    [
       "contracts",
       "packages/contracts/src/probe.ts",
       'import { z } from "zod"; export const s = z.string();',
@@ -1495,6 +1703,7 @@ function selfTest() {
 selfTest();
 selfTestWalker();
 selfTestWorkspaceDeclarations();
+selfTestNodeRuntime();
 const violations = (Object.keys(scopes) as Scope[]).flatMap((scope) => scan(scope));
 if (violations.length) {
   console.error(violations.join("\n"));

@@ -2,7 +2,7 @@
 
 ## Scope and candidate
 
-Evidence baseline: `eb4e48dc0b35e07232333cf694388730d5d3049c` (develop). Stable main: `5a9c8ab40abbfc7a0bf47d2866ea5645af6f4326`. This record is not independent approval, main promotion or deployment authorization.
+Historical evidence baseline: `eb4e48dc0b35e07232333cf694388730d5d3049c` (develop). Earlier registers below preserve their original context, including retired npm parity and superseded pending gates; consult the latest R05/R06 disposition at the end and architecture-decisions.md for current status. Stable main: `5a9c8ab40abbfc7a0bf47d2866ea5645af6f4326`. This record is not independent approval, main promotion or deployment authorization.
 
 ## Evidence register
 
@@ -91,3 +91,23 @@ R03 independently passed the combined frontend toolchain but returned REQUEST CH
 - The temporary reproduction/formatter/mutation workflow is removed from the review candidate; its exact scripts remain recoverable from trial revision above. Permanent checker blob `fe209a4be8b636e42443ca323c80fbd2cd8e544a` and existing permanent CI workflow are unchanged by cleanup. No dependency, lock, app code, hosting or backend changes. Final clean exact-head CI and Vercel qualification and independent acceptance remain required.
 
 The owner F04 waiver and R03-accepted L4/L7 deferrals are recorded in [architecture decisions](architecture-decisions.md), not treated as implemented protections or resolved technical debt. R04-D hosted API remains a promotion blocker. No main promotion.
+
+## Fourth independent review — R05 and R06-A/B/C qualification
+
+R05 independently APPROVED the R04 candidate `ca0ab9c889d1de3c955a89c1590faaf6717c3443` after all 18 local permanent steps passed, all three R03 findings closed, 34/34 rejection-site mutations detected and original implementer counts confirmed. Fine-grained single-name mutations were weaker (21 of 26 survived). Original R03 scripts were unavailable. R05 used scratch-only preinstalled Chromium, did not test Firefox/WebKit, real Laravel or Vercel preview settings. Owner authorized PR 85 squash integration; develop `01b652696055370cd0f2e54397c9a268d1ff2428` matches approved tree `3891a10844d68d2fb55a7b25a1deacdb6a0db2f1`. Main stays frozen.
+
+R06 addresses R05's two Medium findings, not another comprehensive foundation redesign. PR [86](https://github.com/kidusmw/HRS_Frontend/pull/86) targets develop.
+
+| Increment | Exact evidence and disposition |
+| --- | --- |
+| R06-A initial | `bf468f495e69010d2e0473c850f450a60ed79a31`: [diagnostic 52714289988](https://github.com/kidusmw/HRS_Frontend/actions/runs/52714289988) passed; [full 52714289885](https://github.com/kidusmw/HRS_Frontend/actions/runs/52714289885) failed Oxfmt only. |
+| R06-A formatted | `4347674f4e5d1a9614dc290c305040e59244a86e`: [diagnostic 52714862336](https://github.com/kidusmw/HRS_Frontend/actions/runs/52714862336) and [full 52714862371](https://github.com/kidusmw/HRS_Frontend/actions/runs/52714862371) passed. |
+| R06-B initial | `b7f626e60b183797700fb136de21bb09f39b4bcf`: [diagnostic 52715840852](https://github.com/kidusmw/HRS_Frontend/actions/runs/52715840852) passed; [full 52715840663](https://github.com/kidusmw/HRS_Frontend/actions/runs/52715840663) failed Oxfmt only. Exact formatter output applied at `defa9e288df35b0d9ba4327a15ca09cbf1cde4fb` (six diff hunks, eight changed lines). |
+| R06-B and formatting | `66356c4f116fdde7452b7043d27c7f080db70db4`: [diagnostic 52716991087](https://github.com/kidusmw/HRS_Frontend/actions/runs/52716991087) and [full 52716991169](https://github.com/kidusmw/HRS_Frontend/actions/runs/52716991169) passed. Disposable clean/dirty Git tree qualification proved patch applicability and original tree preservation. |
+| R06-C cumulative | `44be8063fe90ea0d08a99f8bd3963b9ac17d3cd9`: [diagnostic 52717906429](https://github.com/kidusmw/HRS_Frontend/actions/runs/52717906429) passed in 71 seconds; [full 52717906330](https://github.com/kidusmw/HRS_Frontend/actions/runs/52717906330) passed in 104 seconds with all steps successful; Vercel passed. |
+
+Cumulative counts: 87 negative + 43 positive architecture fixtures, 75 workspace declaration assertions and 36 Node-runtime assertions = 241 permanent cases. R06-A compared actual injected files in both shared source scopes (12/12 baseline accepted, candidate rejected); reproduced the reviewer's 500 page and Buffer ReferenceError in a disposable built browser page, then restored source. R06-B used 12 negative and six positive actual source probes; 11 of the 12 negative cases had been accepted by the R06-A baseline, one was an existing rejection control. All 18 passed as expected. These are reconstructed reported examples and additional controls, not the reviewer's complete original set of 14 indirect cases.
+
+R06-C detected 14/14 targeted checker mutations by assertion failures rather than syntax/parse errors: six individual Node names, DOM type, form member, iteration, named lookup, reassignment, direct action parameter, bound native element and overrestriction of host callbacks. Checker restored byte-for-byte and rescanned successfully. Mutation step took five seconds; not exhaustive coverage. Qualified checker blob `45832cbdc1bb88e40b15d98bf3b8999dd8e7ef41` remains unchanged during cleanup. Temporary workflow removed; complete reproducible diagnostics and mutations remain in Git history at the trial revision above. Permanent formatting helper and CI patch generation remain as an intentional, owner-directed change, not a weakening of formatting or test gates. No application source, dependency, lockfile, backend or hosting configuration change.
+
+R05 Low observations and existing legacy audit debt are recorded in architecture-decisions.md; L4/L7 remain accepted deferrals with explicit activation conditions, F04 waived, not implemented. Final clean exact-head CI, focused independent review and owner integration authorization remain required. Hosted API connectivity and deployment settings remain unqualified, no main promotion authorized.
