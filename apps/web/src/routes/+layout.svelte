@@ -41,7 +41,7 @@
 
 <header class="shell-header">
   <nav aria-label="Foundation navigation">
-    <a href="/">StayFinder</a>
+    <a href="/" data-sveltekit-reload>StayFinder</a>
     <a href="/foundation">Gallery</a>
     <a href="/foundation/console">Console preview</a>
     <a href="/foundation/partner">Partner preview</a>
