@@ -1,5 +1,6 @@
 <script lang="ts">
   import "@stayfinder/views/theme.css";
+  import { page } from "$app/state";
   import { onMount } from "svelte";
   import type { Snippet } from "svelte";
 
@@ -7,6 +8,13 @@
   let theme = $state<"light" | "dark">("light");
   let experience = $state<"marketplace" | "partner" | "console">("marketplace");
   let ready = $state(false);
+  let routeExperience = $derived.by(() => {
+    const id = page.route.id;
+    if (id?.startsWith("/(marketplace)/")) return "marketplace";
+    if (id?.startsWith("/(partner)/")) return "partner";
+    if (id?.startsWith("/(console)/")) return "console";
+    return null;
+  });
 
   onMount(() => {
     theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -22,7 +30,7 @@
   $effect(() => {
     if (!ready) return;
     document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.experience = experience;
+    document.documentElement.dataset.experience = routeExperience ?? experience;
     try {
       localStorage.setItem("stayfinder-theme", theme);
     } catch {
@@ -35,16 +43,21 @@
   <nav aria-label="Foundation navigation">
     <a href="/">StayFinder</a>
     <a href="/foundation">Gallery</a>
+    <a href="/foundation/console">Console preview</a>
+    <a href="/foundation/partner">Partner preview</a>
+    <a href="/foundation/marketplace">Marketplace preview</a>
   </nav>
   <div class="preferences">
-    <div class="preference">
-      <label for="foundation-experience">Experience preview</label>
-      <select id="foundation-experience" bind:value={experience}>
-        <option value="marketplace">Marketplace</option>
-        <option value="partner">Partner</option>
-        <option value="console">Console</option>
-      </select>
-    </div>
+    {#if routeExperience === null}
+      <div class="preference">
+        <label for="foundation-experience">Experience preview</label>
+        <select id="foundation-experience" bind:value={experience}>
+          <option value="marketplace">Marketplace</option>
+          <option value="partner">Partner</option>
+          <option value="console">Console</option>
+        </select>
+      </div>
+    {/if}
     <div class="preference">
       <label for="foundation-theme">Theme</label>
       <select id="foundation-theme" bind:value={theme}>
