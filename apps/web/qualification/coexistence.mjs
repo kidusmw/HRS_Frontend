@@ -9,6 +9,7 @@ const legacy = resolve("../legacy/dist");
 const web = resolve("build");
 const legacyHtml = await readFile(resolve(legacy, "index.html"));
 const webHtml = await readFile(resolve(web, "200.html"));
+/** @type {Record<string, string>} */
 const mime = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -19,14 +20,9 @@ const mime = {
   ".svg": "image/svg+xml",
   ".woff2": "font/woff2",
 };
+/** @param {string} path @param {string} prefix */
 const under = (path, prefix) => path === prefix || path.startsWith(prefix + "/");
-const backend = [
-  "/api",
-  "/sanctum",
-  "/up",
-  "/webhooks",
-  "/payments/chapa",
-];
+const backend = ["/api", "/sanctum", "/up", "/webhooks", "/payments/chapa"];
 const server = createServer(async (req, res) => {
   let path;
   try {
@@ -52,7 +48,8 @@ const server = createServer(async (req, res) => {
   }
   const owner = under(path, "/foundation") || under(path, "/_app") ? "svelte" : "legacy";
   const root = owner === "svelte" ? web : legacy;
-  const asset = under(path, "/_app") || under(path, "/assets") || under(path, "/images") || extname(path);
+  const asset =
+    under(path, "/_app") || under(path, "/assets") || under(path, "/images") || extname(path);
   try {
     if (asset) {
       const file = resolve(root, "." + path);
@@ -76,7 +73,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(404, { "x-trial-owner": owner }).end();
   }
 });
-await new Promise((done) => server.listen(0, "127.0.0.1", done));
+await new Promise((done) => server.listen(0, "127.0.0.1", () => done(undefined)));
 const address = server.address();
 assert.ok(address && typeof address !== "string");
 const origin = "http://127.0.0.1:" + address.port;
@@ -93,13 +90,26 @@ try {
     assert.equal(response.headers.get("x-trial-owner"), "legacy", path);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), legacyHtml, path);
   }
-  for (const path of ["/foundation", "/foundation/console", "/foundation/partner", "/foundation/marketplace", "/foundation/missing-page"]) {
+  for (const path of [
+    "/foundation",
+    "/foundation/console",
+    "/foundation/partner",
+    "/foundation/marketplace",
+    "/foundation/missing-page",
+  ]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 200, path);
     assert.equal(response.headers.get("x-trial-owner"), "svelte", path);
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), webHtml, path);
   }
-  for (const path of ["/api/login", "/api/auth/google/callback?code=synthetic", "/sanctum/csrf-cookie", "/up", "/api/webhooks/chapa", "/payments/chapa/verify"]) {
+  for (const path of [
+    "/api/login",
+    "/api/auth/google/callback?code=synthetic",
+    "/sanctum/csrf-cookie",
+    "/up",
+    "/api/webhooks/chapa",
+    "/payments/chapa/verify",
+  ]) {
     for (const method of ["GET", "POST"]) {
       const response = await fetch(origin + path, { method });
       assert.equal(response.status, 503, path);
@@ -123,7 +133,9 @@ try {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage();
+    /** @type {string[]} */
     const errors = [];
+    /** @type {string[]} */
     const svelteAssets = [];
     page.on("pageerror", (error) => errors.push(error.message));
     page.on("response", (response) => {
@@ -175,7 +187,9 @@ try {
   } finally {
     await browser.close();
   }
-  console.log("Coexistence trial passed: 43 legacy paths, preview routes, assets, backend exclusions and full navigation.");
+  console.log(
+    "Coexistence trial passed: 43 legacy paths, preview routes, assets, backend exclusions and full navigation.",
+  );
 } finally {
   server.closeAllConnections();
   await new Promise((done) => server.close(done));
