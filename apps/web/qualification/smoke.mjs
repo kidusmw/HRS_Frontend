@@ -58,6 +58,42 @@ try {
   await page.getByRole("heading", { name: "Page not found" }).waitFor();
   await page.getByRole("link", { name: "Return to foundation home" }).click();
   await page.getByRole("heading", { name: "StayFinder foundation" }).waitFor();
+  // Experience routes own their theme, not the gallery selector.
+  const experiences = [
+    ["console", "Console"],
+    ["partner", "Partner"],
+    ["marketplace", "Marketplace"],
+  ];
+  for (const [experience, name] of experiences) {
+    await page.getByRole("link", { name: name + " preview", exact: true }).click();
+    await page.getByRole("heading", { name: name + " foundation" }).waitFor();
+    await page.waitForFunction(
+      (experience) => document.documentElement.dataset.experience === experience,
+      experience,
+    );
+    assert.equal(new URL(page.url()).pathname, "/foundation/" + experience);
+    assert.equal(await page.getByRole("combobox", { name: "Experience preview" }).count(), 0);
+    await page.reload();
+    await page.getByRole("heading", { name: name + " foundation" }).waitFor();
+    await page.waitForFunction(
+      (experience) => document.documentElement.dataset.experience === experience,
+      experience,
+    );
+    await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
+  }
+  await page.goBack();
+  await page.getByRole("heading", { name: "Partner foundation" }).waitFor();
+  await page.waitForFunction(() => document.documentElement.dataset.experience === "partner");
+  await page.goForward();
+  await page.getByRole("heading", { name: "Marketplace foundation" }).waitFor();
+  await page.waitForFunction(() => document.documentElement.dataset.experience === "marketplace");
+  await page.goto(new URL("/foundation/console?preview=1", url).href);
+  await page.getByRole("heading", { name: "Console foundation" }).waitFor();
+  await page.waitForFunction(() => document.documentElement.dataset.experience === "console");
+  assert.equal(new URL(page.url()).search, "?preview=1");
+  await page.getByRole("link", { name: "Gallery", exact: true }).click();
+  await page.getByRole("heading", { name: "Foundation route" }).waitFor();
+  await page.getByRole("combobox", { name: "Experience preview" }).waitFor();
   if (errors.length) throw new Error(errors.join("\n"));
 } finally {
   await browser.close();
