@@ -9,4 +9,5 @@
 
 <p>Internal component gallery. Experience previews do not grant access to product routes.</p>
 <FoundationView model={foundationViewSchema.parse({ title: "Foundation route" })} />
-<a href="/">Home</a>
+<a href="/" data-sveltekit-reload>Home</a>
+<a href="/login" data-sveltekit-reload>Legacy sign-in (coexistence trial)</a>

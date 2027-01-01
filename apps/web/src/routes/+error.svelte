@@ -16,5 +16,5 @@
   {:else}
     <p>The application could not load this page.</p>
   {/if}
-  <a href="/">Return to foundation home</a>
+  <a href="/" data-sveltekit-reload>Return to foundation home</a>
 </section>
