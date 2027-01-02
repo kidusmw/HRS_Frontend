@@ -21,13 +21,12 @@ server.middlewares.use(async (req, res, next) => {
       : "Portable server-rendered view";
     const { model, head, body } = renderFixture(title);
     const json = JSON.stringify(model).replaceAll("<", "\\u003c");
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8">${head}</head>
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,">${head}</head>
 <body><main id="portable-root">${body}</main><output id="portable-output"></output>
 <script type="application/json" id="portable-data">${json}</script>
 <script type="module" src="/qualification/portable/client.ts"></script></body></html>`;
-    res
-      .writeHead(200, { "content-type": "text/html; charset=utf-8" })
-      .end(await server.transformIndexHtml(url.pathname, html));
+    const transformed = await server.transformIndexHtml(url.pathname, html);
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(transformed);
   } catch (error) {
     console.error(error);
     res.writeHead(500).end("Portable rendering failed");
@@ -75,13 +74,16 @@ try {
       const input = page.getByRole("textbox", { name: "Guest name" });
       const originalInput = await input.elementHandle();
       const rows = page.locator("tbody td");
+      await rows.last().waitFor();
       assert.deepEqual(await rows.allTextContents(), ["Zara", "Ada", "Mira"]);
       assert.equal(await page.locator("#portable-root[data-hydrated=true]").count(), 0);
 
       release();
       await page.locator("#portable-root[data-hydrated=true]").waitFor();
       assert.ok(await originalHeading.evaluate((el) => el === document.querySelector("h1")));
-      assert.ok(await originalInput.evaluate((el) => el === document.getElementById("qualification-name")));
+      assert.ok(
+        await originalInput.evaluate((el) => el === document.getElementById("qualification-name")),
+      );
       await page.getByRole("button", { name: "Open details" }).click();
       await page.getByRole("dialog").waitFor();
       await page.getByRole("button", { name: "Close details" }).click();
