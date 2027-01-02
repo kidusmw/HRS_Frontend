@@ -227,6 +227,7 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node qualification/smoke.mjs http://127.0.0.1:4173
           node qualification/coexistence.mjs
+          node qualification/portable-hydration.ts
       - name: Deliberate Svelte type failure probes
         if: ${{ !cancelled() && steps.new_build.outcome == 'success' }}
         shell: bash
